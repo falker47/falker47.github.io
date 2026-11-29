@@ -1,6 +1,6 @@
 {
   "username": "falker47",
-  "checkedOn": "2026-11-28",
+  "checkedOn": "2026-11-29",
   "source": "Nexus Mods GraphQL mods(filter: uploaderId)",
   "totalCount": 27,
   "mods": [
@@ -10,7 +10,7 @@
       "kind": "mod",
       "game": "Hogwarts Legacy",
       "category": "Tools and Utilities",
-      "downloads": 10489,
+      "downloads": 10551,
       "endorsements": 156,
       "url": "https://www.nexusmods.com/hogwartslegacy/mods/2414",
       "image": null
@@ -21,8 +21,8 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Immersion",
-      "downloads": 421,
-      "endorsements": 8,
+      "downloads": 422,
+      "endorsements": 9,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192394",
       "image": {
         "src": "/assets/nexus/192394.webp",
@@ -37,7 +37,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 407,
+      "downloads": 409,
       "endorsements": 12,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197092",
       "image": {
@@ -69,7 +69,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Guilds/Factions",
-      "downloads": 253,
+      "downloads": 255,
       "endorsements": 12,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/193883",
       "image": null
@@ -80,7 +80,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 226,
+      "downloads": 227,
       "endorsements": 6,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197145",
       "image": {
@@ -123,7 +123,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Immersion",
-      "downloads": 83,
+      "downloads": 84,
       "endorsements": 3,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192424",
       "image": {
@@ -219,7 +219,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Gameplay",
-      "downloads": 27,
+      "downloads": 28,
       "endorsements": 1,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192264",
       "image": {
