@@ -1,6 +1,6 @@
 {
   "username": "falker47",
-  "checkedOn": "2026-11-29",
+  "checkedOn": "2026-11-30",
   "source": "Nexus Mods GraphQL mods(filter: uploaderId)",
   "totalCount": 27,
   "mods": [
@@ -10,7 +10,7 @@
       "kind": "mod",
       "game": "Hogwarts Legacy",
       "category": "Tools and Utilities",
-      "downloads": 10551,
+      "downloads": 10589,
       "endorsements": 156,
       "url": "https://www.nexusmods.com/hogwartslegacy/mods/2414",
       "image": null
@@ -21,7 +21,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Immersion",
-      "downloads": 422,
+      "downloads": 425,
       "endorsements": 9,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192394",
       "image": {
@@ -37,7 +37,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 409,
+      "downloads": 414,
       "endorsements": 12,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197092",
       "image": {
@@ -53,8 +53,8 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Patches",
-      "downloads": 373,
-      "endorsements": 6,
+      "downloads": 375,
+      "endorsements": 8,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192204",
       "image": {
         "src": "/assets/nexus/192204.webp",
@@ -69,7 +69,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Guilds/Factions",
-      "downloads": 255,
+      "downloads": 256,
       "endorsements": 12,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/193883",
       "image": null
@@ -80,7 +80,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 227,
+      "downloads": 231,
       "endorsements": 6,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197145",
       "image": {
@@ -96,7 +96,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Spells & Enchantments",
-      "downloads": 212,
+      "downloads": 214,
       "endorsements": 7,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/198756",
       "image": null
@@ -107,7 +107,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 145,
+      "downloads": 151,
       "endorsements": 6,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/196979",
       "image": {
@@ -123,7 +123,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Immersion",
-      "downloads": 84,
+      "downloads": 85,
       "endorsements": 3,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192424",
       "image": {
@@ -278,6 +278,22 @@
       }
     },
     {
+      "modId": 192270,
+      "name": "YASTM - Yet Another Soul Trap Manager",
+      "kind": "translation",
+      "game": "Skyrim Special Edition",
+      "category": "Gameplay",
+      "downloads": 23,
+      "endorsements": 0,
+      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192270",
+      "image": {
+        "src": "/assets/nexus/192270.webp",
+        "width": 385,
+        "height": 216,
+        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192270/192270-1789824469-506574347.png"
+      }
+    },
+    {
       "modId": 192165,
       "name": "Enchanter - More Enchantments",
       "kind": "translation",
@@ -291,22 +307,6 @@
         "width": 385,
         "height": 216,
         "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192165/192165-1789820416-156792973.png"
-      }
-    },
-    {
-      "modId": 192270,
-      "name": "YASTM - Yet Another Soul Trap Manager",
-      "kind": "translation",
-      "game": "Skyrim Special Edition",
-      "category": "Gameplay",
-      "downloads": 21,
-      "endorsements": 0,
-      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192270",
-      "image": {
-        "src": "/assets/nexus/192270.webp",
-        "width": 385,
-        "height": 216,
-        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192270/192270-1789824469-506574347.png"
       }
     },
     {
