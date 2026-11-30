@@ -43,8 +43,8 @@ const right = `<g transform="translate(200 22)">
 </g>`;
 
 // Three pictures in one frame: the left panel, the arrow, the right panel, each with its own
-// viewBox. From 600 px they sit side by side as one 360 × 170 drawing; on a phone the panels stack,
-// so the code and the file names stay at 11 px or more.
+// viewBox. From 600 px they sit side by side as one 360 × 170 drawing; a phone shows one panel,
+// whose text stays at 11 px or more.
 const arrow = '<svg class="st-flow" viewBox="152 83 46 10"><path class="st-ch" d="M156 88h33"/><path class="st-ar" d="m188 84 8 4-8 4z"/><circle class="st-pt" cx="156" cy="88" r="2.6"/></svg>';
 const caption = (t, key, x) => html`<text class="studies-label" x="${x}" y="176" text-anchor="middle" data-i18n="${key}">${t(key)}</text>`;
 export const diptych = (t, [art, key], [art2, key2]) => html`<div class="studies-drawing"><svg viewBox="2 12 160 170">${raw(art)}${raw(caption(t, key, 79))}</svg>${raw(arrow)}<svg viewBox="195 12 160 170">${raw(art2)}${raw(caption(t, key2, 271))}</svg></div>`;

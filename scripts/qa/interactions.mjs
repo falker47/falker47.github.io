@@ -486,6 +486,11 @@ async function home(page, origin, lang) {
   assert.equal(await next.getAttribute('aria-disabled'), null, 'The last step is never disabled');
   assert.equal(await next.innerText(), (lang === 'en' ? englishCopy : italianCopy).myProjects, 'On the last paragraph "Avanti" becomes "I miei progetti"');
   const desktop = page.viewportSize().width >= 900;
+  // On a phone each slide and its controls fit one screen under the 64 px header (390 × 664, Safari's bars).
+  if (page.viewportSize().width < 600) {
+    const span = await nav.evaluate(node => node.getBoundingClientRect().bottom - node.parentNode.querySelector('.about-row').getBoundingClientRect().top);
+    assert.ok(span <= 600, `A slide and its controls take ${Math.round(span)} px, more than one 390 × 664 screen`);
+  }
   for (const [index, { text, figure }] of rows.entries()) {
     if (!desktop) assert.ok(figure.top >= text.bottom - 1, `Row ${index + 1}: the figure follows its paragraph`);
     else {
