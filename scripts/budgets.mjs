@@ -2,13 +2,18 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { cssUrls, origin, tags } from './qa/site.mjs';
 import certifications from '../data/certifications.json' with { type: 'json' };
+import nexusMods from '../data/nexus-mods.json' with { type: 'json' };
+
+// The scheduled Nexus refresh publishes new mods on its own, and each card adds about 1,050 bytes
+// (V5 measure: 27 cards, 943 to 1,554). So the home limits grow by 1,200 bytes for each mod beyond
+// those 27, while hand-written code keeps its fixed margin (approved by Maurizio, 30/11/2026).
+export const modAllowance = (count = nexusMods.mods.length) => 1_200 * Math.max(0, count - 27);
 
 // V3: every project, mod and paper is rendered inside the home, so the home has its own code budget.
-// Each published mod adds about 1,050 bytes (V5 measure: 27 cards, 943 to 1,554): the limit leaves
-// room for the list to grow. V5: 252,000 (approved by Maurizio) after the "Su di me" carousel,
-// its fifth slide, extra figures, reviews and three more certificates; then 260,000 (approved),
-// so the scheduled Nexus refresh can add about eight more mods.
-export const limits = { pageBytes: 160_000, homePageBytes: 260_000, homeBytes: 450_000, homeRequests: 15,
+// V5: 252,000 (approved by Maurizio) after the "Su di me" carousel, its fifth slide, extra figures,
+// reviews and three more certificates; then 260,000 (approved). HTML alone: 200,000 (approved).
+export const limits = { pageBytes: 160_000, homePageBytes: 260_000 + modAllowance(),
+  homeHtmlBytes: 200_000 + modAllowance(), homeBytes: 450_000, homeRequests: 15,
   // V4: after the load event the home prefetches the certificate thumbnails, one per certificate.
   deferredBytes: certifications.length * 20_000, deferredRequests: certifications.length };
 export const snapshotUrl = 'https://raw.githubusercontent.com/falker47/falker47.github.io/main/data/nexus-downloads.json';

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { buildAssets, minifyCss, minifyHtml, minifyJs } from './build-assets.mjs';
-import { checkLoad, limits, pageBudget } from './budgets.mjs';
+import { checkLoad, limits, modAllowance, pageBudget } from './budgets.mjs';
 import { auditRoutes } from './qa/audit-routes.mjs';
 import { openSite, tags } from './qa/site.mjs';
 
@@ -68,6 +68,15 @@ test('validator counts delivered bytes once, lazy hero assets and forbidden CSS 
   await writeFile(join(root, 's.css'), '.a{background:url(https://example.org/img.png)}');
   await assert.rejects(budget, /external stylesheet resource/);
   assert.throws(() => checkLoad({ bytes: 1, requests: 16 }), /requests/);
+});
+
+test('the home limits grow with the published mods, never below the approved figures', async () => {
+  assert.equal(modAllowance(20), 0);
+  assert.equal(modAllowance(27), 0);
+  assert.equal(modAllowance(30), 3_600);
+  const mods = JSON.parse(await readFile(new URL('../data/nexus-mods.json', import.meta.url), 'utf8')).mods.length;
+  assert.equal(limits.homePageBytes, 260_000 + modAllowance(mods));
+  assert.equal(limits.homeHtmlBytes, 200_000 + modAllowance(mods));
 });
 
 test('audit includes each existing stub URL and fails closed on missing public or active routes', async t => {
