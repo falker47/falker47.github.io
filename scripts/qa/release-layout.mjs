@@ -25,6 +25,8 @@ async function verify(page, path, lang, width) {
   });
   const row = await page.evaluate(() => {
     const visible = node => node.getClientRects().length > 0 && getComputedStyle(node).visibility === 'visible';
+    const smallest = selector => Math.min(Infinity, ...[...document.querySelectorAll(selector)].filter(visible)
+      .map(node => parseFloat(getComputedStyle(node).fontSize) * node.ownerSVGElement.getBoundingClientRect().width / node.ownerSVGElement.viewBox.baseVal.width));
     const text = document.body.innerText;
     const headlines = [...document.querySelectorAll('h1,h2,h3,h4')].filter(node => visible(node) && !node.closest('.hero'));
     return {
@@ -43,9 +45,10 @@ async function verify(page, path, lang, width) {
         return { title: card.querySelector('h4')?.textContent.trim().slice(0, 30) ?? card.className, width: Math.round(bounds.width),
           spill: card.scrollWidth > card.clientWidth + 1, smallestLink: links.length ? Math.min(...links) : null };
       }),
-      // SVG text, the Ringmin charts and the "Su di me" drawings (code included): at least 11 px as rendered.
-      smallestChartText: Math.min(Infinity, ...[...document.querySelectorAll(':is(.rm-chart,.studies-drawing) text')].filter(visible)
-        .map(node => parseFloat(getComputedStyle(node).fontSize) * node.ownerSVGElement.getBoundingClientRect().width / node.ownerSVGElement.viewBox.baseVal.width)),
+      // SVG text as rendered: the Ringmin charts at least 11 px; the "Su di me" drawings (code included)
+      // 11 px from 600 px, 9 px on a phone, where both panels share the row.
+      smallestChartText: smallest('.rm-chart text'),
+      smallestDrawingText: smallest('.studies-drawing text'),
       primaryActions: [...document.querySelectorAll('.primary-cta')].filter(visible).length,
       obsoleteWording: /Nexus Portfolio|Data Engineer(?:\s|$)|AI & Automation Engineer/i.test(text),
       images: [...document.images].filter(node => node.currentSrc && visible(node)).map(node => {
@@ -72,6 +75,7 @@ async function verify(page, path, lang, width) {
     assert.ok(card.smallestLink === null || card.smallestLink >= 44, path + ' ' + card.title + ' link height');
   }
   assert.ok(row.smallestChartText >= 11, path + ' drawing labels render at ' + row.smallestChartText + 'px');
+  assert.ok(row.smallestDrawingText >= (width < 600 ? 9 : 11), path + ' "Su di me" drawing text renders at ' + row.smallestDrawingText + 'px');
   assert.ok(row.primaryActions <= 1, path + ' primary buttons');
   assert.equal(row.obsoleteWording, false, path + ' outdated copy');
   for (const image of row.images) assert.ok(image.scale <= 1.001, path + ' enlarged ' + JSON.stringify(image));

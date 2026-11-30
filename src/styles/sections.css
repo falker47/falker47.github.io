@@ -65,8 +65,8 @@
 /* The pendulum and its simulation, and the problem reduced to its model (V5), in the line language
    of the hero. */
 :is(.figure-studies,.figure-method) {padding:10px 8px;background:radial-gradient(ellipse at 50% 46%,#25608c6b,transparent 70%) var(--surface)}
-/* Three pictures (left panel, arrow, right panel) make one 360 × 170 drawing; a phone shows one
-   panel (below). */
+/* Three pictures (left panel, arrow, right panel) make one 360 × 170 drawing; a phone draws them
+   closer (below). */
 .studies-drawing {position:relative;width:100%;aspect-ratio:360/170;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .studies-drawing svg {position:absolute;top:0;left:.5556%;width:44.44%}
 .studies-drawing svg:last-child {left:54.17%}
@@ -154,16 +154,21 @@
 .reviews-bar {display:flex;justify-content:center;gap:7px;margin-top:12px}
 .reviews-bar i {flex:none;width:6px;height:6px;border-radius:50%;background:var(--track);transition:background-color .25s}
 .reviews-bar i.on {background:var(--star)}
-/* Two tiles share a phone's row: the mark beside the number, the label under both. Each drawing
-   shows one panel, the pendulum or the model, 162 px wide: every text at 11 px or more. With the
-   tighter text and spacing each slide and its controls fit one 390 × 664 screen under the header. */
+/* Two tiles share a phone's row: the mark beside the number, the label under both. The drawings keep
+   both panels side by side, without their outer margins and with a half-size arrow, so they fill the
+   row (code about 9 px at 390 px); the file names and line numbers match the code. With the tighter
+   text and spacing each slide and its controls fit one 390 × 664 screen under the header. */
 @media(max-width:599px) {
-.studies-drawing {display:grid;justify-items:center;aspect-ratio:auto}
-.studies-drawing svg {position:static;width:162px}
-.figure-studies svg:not(:first-child),.figure-method svg:not(:last-child) {display:none}
+.studies-drawing {display:flex;align-items:flex-start;aspect-ratio:auto}
+.studies-drawing svg {position:static;flex:none;width:49%}
+.studies-drawing svg:first-child {margin-left:-2.45%}
+.studies-drawing svg:last-child {margin-right:-1.38%}
+.studies-drawing .st-flow {width:7.04%;margin:22.51% -.61% 0}
+.st-fl,.st-gt {font-size:8.6px}
 .about-text>p {font-size:17px;line-height:1.5}
 .about-row {padding:12px 0 6px;gap:12px}
 .about-figure {padding:10px}
+:is(.figure-studies,.figure-method) {padding:6px 4px}
 .fact {grid-template-columns:30px minmax(0,1fr);row-gap:8px;column-gap:10px;padding:10px}
 .fact-glyph {grid-row:auto;width:30px;height:30px;border-radius:8px}
 .fact-glyph .icon {width:17px;height:17px}
