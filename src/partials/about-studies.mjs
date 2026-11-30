@@ -17,7 +17,7 @@ const trace = 'M' + x0 + ' ' + (axis - amplitude) + Array.from({ length: 4 }, (_
   return 'C' + [round(from + .3642 * half), y0, round(to - .3642 * half), y1, round(to), y1].join(' ');
 }).join('');
 
-const drawing = `<defs><linearGradient id="studies-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1c415c"/><stop offset="1" stop-color="#0b2034"/></linearGradient>
+const left = `<defs><linearGradient id="studies-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1c415c"/><stop offset="1" stop-color="#0b2034"/></linearGradient>
 <radialGradient id="studies-light"><stop stop-color="#e4f6ff" stop-opacity=".75"/><stop offset=".45" stop-color="#a4dcff" stop-opacity=".35"/><stop offset="1" stop-color="#86d5ff" stop-opacity="0"/></radialGradient></defs>
 <g transform="translate(10 22)">
 <rect class="st-gh" x="8" y="-6" width="138" height="134" rx="7"/><rect class="st-pn" fill="url(#studies-glass)" width="138" height="134" rx="7"/>
@@ -29,9 +29,8 @@ const drawing = `<defs><linearGradient id="studies-glass" x1="0" y1="0" x2="1" y
 <path class="st-br" d="M70 52L${bob.join(' ')}"/><circle fill="url(#studies-light)" cx="${bob[0]}" cy="${bob[1]}" r="18"/>
 <circle class="st-pn bob" fill="url(#studies-glass)" cx="${bob[0]}" cy="${bob[1]}" r="9"/><circle class="st-pt" cx="${bob[0]}" cy="${bob[1]}" r="2.2"/>
 <circle class="st-pt" cx="70" cy="52" r="2.8"/><path class="st-br" d="M70 74a22 22 0 0 0 10.3-2.6"/><text class="st-vr" x="74" y="92">θ</text>
-</g>
-<path class="st-ch" d="M156 88h33"/><path class="st-ar" d="m188 84 8 4-8 4z"/><circle class="st-pt" cx="156" cy="88" r="2.6"/>
-<g transform="translate(200 22)">
+</g>`;
+const right = `<g transform="translate(200 22)">
 <rect class="st-gh" x="8" y="-6" width="142" height="134" rx="7"/><rect class="st-pn" fill="url(#studies-glass)" width="142" height="134" rx="7"/>
 <path class="st-ln" d="M0 17h142"/><circle class="st-pt quiet" cx="10" cy="8.5" r="1.7"/><circle class="st-pt quiet" cx="17" cy="8.5" r="1.7"/><circle class="st-pt quiet" cx="24" cy="8.5" r="1.7"/>
 <text class="st-fl" x="134" y="11.5" text-anchor="end">pendolo.py</text>
@@ -43,8 +42,11 @@ const drawing = `<defs><linearGradient id="studies-glass" x1="0" y1="0" x2="1" y
 <text class="st-vr small" x="129" y="123" text-anchor="end">θ(t)</text>
 </g>`;
 
-export function studiesDrawing({ t }) {
-  return html`<svg class="studies-drawing" viewBox="0 12 360 170" fill="none" focusable="false">${raw(drawing)}
-<text class="studies-label" x="79" y="176" text-anchor="middle" data-i18n="figurePhysics">${t('figurePhysics')}</text>
-<text class="studies-label" x="271" y="176" text-anchor="middle" data-i18n="figureSimulation">${t('figureSimulation')}</text></svg>`;
-}
+// Three pictures in one frame: the left panel, the arrow, the right panel, each with its own
+// viewBox. From 600 px they sit side by side as one 360 × 170 drawing; on a phone the panels stack,
+// so the code and the file names stay at 11 px or more.
+const arrow = '<svg class="st-flow" viewBox="152 83 46 10"><path class="st-ch" d="M156 88h33"/><path class="st-ar" d="m188 84 8 4-8 4z"/><circle class="st-pt" cx="156" cy="88" r="2.6"/></svg>';
+const caption = (t, key, x) => html`<text class="studies-label" x="${x}" y="176" text-anchor="middle" data-i18n="${key}">${t(key)}</text>`;
+export const diptych = (t, [art, key], [art2, key2]) => html`<div class="studies-drawing"><svg viewBox="2 12 160 170">${raw(art)}${raw(caption(t, key, 79))}</svg>${raw(arrow)}<svg viewBox="195 12 160 170">${raw(art2)}${raw(caption(t, key2, 271))}</svg></div>`;
+
+export const studiesDrawing = ({ t }) => diptych(t, [left, 'figurePhysics'], [right, 'figureSimulation']);

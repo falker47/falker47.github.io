@@ -43,8 +43,8 @@ async function verify(page, path, lang, width) {
         return { title: card.querySelector('h4')?.textContent.trim().slice(0, 30) ?? card.className, width: Math.round(bounds.width),
           spill: card.scrollWidth > card.clientWidth + 1, smallestLink: links.length ? Math.min(...links) : null };
       }),
-      // SVG labels: at least 11 px as rendered.
-      smallestChartText: Math.min(Infinity, ...[...document.querySelectorAll('.rm-chart text')].filter(visible)
+      // SVG text, the Ringmin charts and the "Su di me" drawings (code included): at least 11 px as rendered.
+      smallestChartText: Math.min(Infinity, ...[...document.querySelectorAll(':is(.rm-chart,.studies-drawing) text')].filter(visible)
         .map(node => parseFloat(getComputedStyle(node).fontSize) * node.ownerSVGElement.getBoundingClientRect().width / node.ownerSVGElement.viewBox.baseVal.width)),
       primaryActions: [...document.querySelectorAll('.primary-cta')].filter(visible).length,
       obsoleteWording: /Nexus Portfolio|Data Engineer(?:\s|$)|AI & Automation Engineer/i.test(text),

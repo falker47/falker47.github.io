@@ -7,7 +7,8 @@ const home = await readFile(new URL('../_site/index.html', import.meta.url), 'ut
 const dictionaries = { it: JSON.parse(await readFile(new URL('../data/i18n/it.json', import.meta.url), 'utf8')), en: JSON.parse(await readFile(new URL('../data/i18n/en.json', import.meta.url), 'utf8')) };
 
 const plain = markup => markup.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'");
-const studies = () => home.match(/<svg class="studies-drawing" viewBox="([-\d.]+) [-\d.]+ ([\d.]+) [\d.]+"[^]*?<\/svg>/);
+// The first drawing: its left panel, the arrow and its right panel, each an svg with its own viewBox.
+const studies = () => home.match(/<div class="studies-drawing">[^]*?<\/svg><\/div>/);
 
 test('the pendulum drawing shows the exact law and a correct, complete step in Python', () => {
   const svg = studies()[0];
@@ -27,12 +28,11 @@ test('the plotted angle keeps its amplitude, as the undamped step does', () => {
 });
 
 test('the pendulum drawing keeps both labels centred under their panels and inside the frame in both languages', () => {
-  const svg = studies();
-  const [left, width] = [Number(svg[1]), Number(svg[2])];
-  const labels = Object.fromEntries([...svg[0].matchAll(/<text class="studies-label" x="([\d.]+)"[^>]*data-i18n="(\w+)"/g)].map(([, x, key]) => [key, Number(x)]));
-  assert.deepEqual(Object.keys(labels), ['figurePhysics', 'figureSimulation']);
+  const panels = [...studies()[0].matchAll(/<svg viewBox="([-\d.]+) [-\d.]+ ([\d.]+) [\d.]+">[^]*?<text class="studies-label" x="([\d.]+)"[^>]*data-i18n="(\w+)"/g)];
+  assert.deepEqual(panels.map(panel => panel[4]), ['figurePhysics', 'figureSimulation']);
   // 11 px IBM Plex Mono with .09em tracking: about 7.6 user units per character.
-  for (const [key, x] of Object.entries(labels)) for (const lang of ['it', 'en']) {
+  for (const panel of panels) for (const lang of ['it', 'en']) {
+    const [left, width, x] = panel.slice(1, 4).map(Number), key = panel[4];
     const half = dictionaries[lang][key].length * 7.6 / 2;
     assert.ok(x - half >= left + 8 && x + half <= left + width - 8, `${key} (${lang}) fits the frame`);
   }

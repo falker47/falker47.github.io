@@ -65,7 +65,12 @@
 /* The pendulum and its simulation, and the problem reduced to its model (V5), in the line language
    of the hero. */
 :is(.figure-studies,.figure-method) {padding:10px 8px;background:radial-gradient(ellipse at 50% 46%,#25608c6b,transparent 70%) var(--surface)}
-.studies-drawing {display:block;width:100%;height:auto;stroke-linejoin:round;stroke-linecap:round}
+/* Three pictures (left panel, arrow, right panel) make one 360 × 170 drawing; on a phone the panels
+   stack (below). */
+.studies-drawing {position:relative;width:100%;aspect-ratio:360/170;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.studies-drawing svg {position:absolute;top:0;left:.5556%;width:44.44%}
+.studies-drawing svg:last-child {left:54.17%}
+.studies-drawing .st-flow {top:41.76%;left:42.22%;width:12.78%}
 .st-ln {stroke:var(--stroke);stroke-width:1.25}
 .st-ln.trace {opacity:.55}
 .st-br {stroke:#ade3ff;stroke-width:1.55}
@@ -149,8 +154,12 @@
 .reviews-bar {display:flex;justify-content:center;gap:7px;margin-top:12px}
 .reviews-bar i {flex:none;width:6px;height:6px;border-radius:50%;background:var(--track);transition:background-color .25s}
 .reviews-bar i.on {background:var(--star)}
-/* Two tiles share a phone's row: the mark beside the number, the label under both. */
+/* Two tiles share a phone's row: the mark beside the number, the label under both. The drawings'
+   panels stack, each 224 px wide, so the code and the file names keep 11 px; the arrow points down. */
 @media(max-width:599px) {
+.studies-drawing {display:grid;justify-items:center;aspect-ratio:auto}
+.studies-drawing svg {position:static;width:224px}
+.studies-drawing .st-flow {width:36px;margin:18px 0;transform:rotate(90deg)}
 .fact {grid-template-columns:30px minmax(0,1fr);row-gap:8px;column-gap:10px;padding:10px}
 .fact-glyph {grid-row:auto;width:30px;height:30px;border-radius:8px}
 .fact-glyph .icon {width:17px;height:17px}
@@ -181,11 +190,13 @@
 .work-tabs button {font:400 15px/1.3 var(--serif);text-align:left;background:none;border:0;border-bottom:2px solid transparent;padding:10px 0;min-height:48px;color:var(--muted)}
 .work-tabs button[aria-selected=true] {color:var(--blue);border-bottom-color:var(--blue)}
 .work-tabs button:hover {color:var(--paper)}
-.work-tabs button:focus-visible {outline-offset:-3px}
+/* The focus ring goes round the label, not the cell: the label starts at the cell's edge. */
+.work-tabs button:focus-visible {outline:0}
+.work-tabs button:focus-visible>span {outline:2px solid var(--blue);outline-offset:4px;border-radius:2px}
 .work-panel:focus-visible {outline:1px solid var(--blue);outline-offset:6px}
 .work-panel h3 {font:24px var(--serif);color:var(--blue);margin:16px 0 8px}
 .work-enhanced .panel-heading,.picker-enhanced .picker-heading {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%)}
-.category-intro {font:400 14px/1.5 var(--serif);color:var(--paper);max-width:780px;margin:0 0 12px;letter-spacing:-.01em}
+.category-intro {font:400 14px/1.5 var(--serif);color:var(--paper);max-width:780px;margin:0 0 12px;letter-spacing:-.01em;text-wrap:pretty}
 
 /* The counts are the category toggles; the colour marks borders and labels only. */
 .cat-app {--cat:var(--cat-app)}

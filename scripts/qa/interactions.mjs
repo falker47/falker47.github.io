@@ -112,6 +112,17 @@ async function checkCardButtons(scope, name) {
   }
 }
 
+// The "scorri" hint and the arrows show only while the rail has cards out of view (phones scroll by
+// touch, without arrows).
+async function railFollows(page, picker, name, scrolling) {
+  await page.waitForFunction(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))));
+  const scrolls = await picker.locator('.picker-group:visible .rail-track').evaluate(node => node.scrollWidth > node.clientWidth + 2);
+  if (scrolling !== undefined) assert.equal(scrolls, scrolling, name + ' rail scrolls');
+  const hint = picker.locator('.picker-count:visible .scroll-hint');
+  if (await hint.count()) assert.equal(await hint.isVisible(), scrolls, name + ' scroll hint');
+  if (page.viewportSize().width >= 600) assert.equal(await picker.locator('.picker-group:visible .rail-step:visible').count(), scrolls ? 2 : 0, name + ' arrows');
+}
+
 // The counts are the toggles: one group of cards shows at a time.
 async function checkPickers(page) {
   tileMeasure = undefined;
@@ -135,6 +146,7 @@ async function checkPickers(page) {
       assert.equal(await picker.locator('.picker-toggle[aria-pressed="true"]').getAttribute('data-group'), group);
       const expected = Number(await picker.locator('.picker-toggle[data-group="' + group + '"] .result-value').innerText());
       assert.equal(await picker.locator('.picker-group:visible .card').count(), expected, group + ' cards match the count');
+      await railFollows(page, picker, group);
     }
     // The arrows move the row on wider screens; a phone scrolls it by touch.
     const rail = picker.locator('.picker-group:visible .rail');
@@ -157,6 +169,14 @@ async function checkPickers(page) {
     // The count line beside the toggles follows the category.
     if (panel === 'software') {
       assert.deepEqual(await picker.locator('.picker-count:visible').evaluateAll(nodes => nodes.map(node => node.dataset.group)), [groups[0]]);
+      // App shows its four cards whole at 1440 px; narrower, its rail scrolls again and the hint comes back.
+      if (page.viewportSize().width >= 1000) {
+        const size = page.viewportSize();
+        await page.setViewportSize({ width: 800, height: size.height });
+        await railFollows(page, picker, 'app at 800 px', true);
+        await page.setViewportSize(size);
+        await railFollows(page, picker, 'app');
+      }
       // V5: a project with its own page shows "Scheda" on its cover, and the cover opens that page.
       await picker.locator('.picker-toggle[data-group="app"]').click();
       const covers = await picker.locator('.picker-group:visible .card').evaluateAll(cards => cards.map(card => {

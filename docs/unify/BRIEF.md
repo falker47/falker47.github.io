@@ -19,6 +19,6 @@
   - Lezioni: the two rating cards and the lessons card.
   - All groups are rendered at build time. Scripts only show one tab and one category at a time, so the content exists without them.
 - Project pages (`/research/`, `/projects/prof-gecko/`, `/projects/camaleonte/`, `/projects/social-viewer/` with `test/` and `privacy/`, `/uses/`): shared header; breadcrumb "← I miei progetti" → `/#progetti` ("← Home" on `/uses/`, "← Social Viewer" on its two subpages); one card with the cover, a label, h1, lead, three facts (Tipo / Tecnologie / Dove) and the links; then short blocks under ruled headings. The Social Viewer privacy page keeps the original text byte for byte.
-- `/projects/` is a redirect stub to `/#progetti`. Shared footer on the pages: name, handle, Email, GitHub, LinkedIn, ORCID and "Strumenti che uso" (`/uses/`).
+- `/projects/` is a redirect stub to `/#progetti`. Shared footer on the pages: name, handle, Email, GitHub, LinkedIn, ORCID and "Cosa uso" (`/uses/`).
 - Languages: IT rendered by default, EN through the flags on the same URL. Every visible string and accessible label exists in both.
 - Data: `data/projects.json`, `data/mods.json` (covers and repositories of the three featured mods), `data/nexus-mods.json` and `data/nexus-downloads.json` (written by the Nexus refresh), `data/ringmin.json` (written by `scripts/import-ringmin.mjs`), `data/research.json`, `data/certifications.json`, `data/tutoring.json`, `data/i18n/{it,en}.json`. Counts are always computed, never typed.

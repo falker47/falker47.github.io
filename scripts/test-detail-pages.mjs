@@ -135,7 +135,7 @@ test('every page links its signature to the home and lists "Cosa uso" last in th
     assert.ok(nav, route.path + ': header navigation');
     const links = tags(nav).filter(node => node.name === 'a');
     assert.equal(links.at(-1).attrs.href, '/uses/', route.path + ': "Cosa uso" comes last');
-    assert.match(nav, /<a href="\/uses\/"[^>]*><span data-i18n="navUsesShort">Cosa uso<\/span><\/a>/, route.path);
+    assert.match(nav, /<a href="\/uses\/"[^>]*><span data-i18n="navUses">Cosa uso<\/span><\/a>/, route.path);
     assert.deepEqual(links.filter(node => node.attrs['aria-current'] === 'page').map(node => node.attrs.href), route.path === '/uses/' ? ['/uses/'] : [], route.path + ': current item');
     // The Social Viewer privacy text keeps its own policy footer; the site footer follows it.
     const footer = source.match(/<footer class="(?:site-footer|footer wrap)"[^]*?<\/footer>/)?.[0];

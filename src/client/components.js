@@ -71,16 +71,24 @@
     bar.hidden = false;
   }
 
-  // Rails: the arrows move by one card; touch and keyboard scroll natively.
+  // Rails: the arrows move by one card; touch and keyboard scroll natively. A rail that shows all its
+  // cards hides the arrows and its "scorri" hint; the observer brings them back when it scrolls again
+  // (a resize, or its category shown).
   for (const rail of document.querySelectorAll('.rail')) {
     const track = rail.querySelector('.rail-track');
     const steps = Array.from(rail.querySelectorAll('.rail-step'));
+    const group = rail.closest('.picker-group');
+    const hint = group && rail.closest('.picker').querySelector('.picker-count[data-group="' + group.dataset.group + '"] .scroll-hint');
     function update() {
       const end = track.scrollWidth - track.clientWidth - 2;
-      steps.forEach(step => { step.disabled = Number(step.dataset.step) < 0 ? track.scrollLeft <= 2 : track.scrollLeft >= end; });
+      if (!track.clientWidth) return;
+      if (hint) hint.hidden = end <= 0;
+      steps.forEach(step => {
+        step.hidden = end <= 0;
+        step.disabled = Number(step.dataset.step) < 0 ? track.scrollLeft <= 2 : track.scrollLeft >= end;
+      });
     }
     steps.forEach(step => {
-      step.hidden = false;
       step.addEventListener('click', () => {
         const card = track.querySelector('.card');
         const width = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth;

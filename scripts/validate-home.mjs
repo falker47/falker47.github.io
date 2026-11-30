@@ -266,7 +266,7 @@ function checkAbout(source) {
     .map(([, chapter, name, key, value, figure]) => [chapter, decode(name), key, decode(value), figure]);
   assert.deepEqual(rows, [['aboutStudies', 'studies'], ['aboutWork', 'work'], ['aboutMethod', 'method'], ['aboutApproach', 'approach'], ['aboutSpare', 'spare']]
     .map(([key, figure], index) => [chapters[index], italianCopy[chapters[index]], key, italianCopy[key], figure]), 'About rows in order');
-  const method = about.match(/<figure class="about-figure figure-method" aria-hidden="true"><svg class="studies-drawing"[^>]*>([^]*?)<\/svg><\/figure>/);
+  const method = about.match(/<figure class="about-figure figure-method" aria-hidden="true"><div class="studies-drawing">([^]*?)<\/div><\/figure>/);
   assert.ok(method, 'The method drawing is decorative, in the pendulum language');
   assert.deepEqual([...method[1].matchAll(/data-i18n="(\w+)">([^<]+)</g)].map(match => [match[1], match[2]]), [['figureProblem', italianCopy.figureProblem], ['figureModel', italianCopy.figureModel]], 'Method labels');
   assert.match(method[1], /<text class="studies-eq"[^>]*>y = a x \+ b<\/text>/, 'The model is a straight line');

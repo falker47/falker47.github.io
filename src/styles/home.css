@@ -88,7 +88,7 @@ h1 {font-size:clamp(46px,4.05vw,61px);margin:32px 0;line-height:1.06}
 .portrait {width:56px;height:56px;border-radius:12px;box-shadow:none}
 .person-name {font-size:19px;letter-spacing:-.025em}
 .person-handle {font-size:11px;margin-top:4px}
-.identity-intro {font-size:14px;line-height:1.6;color:var(--muted);margin:16px 0 0;max-width:560px}
+.identity-intro {font-size:14px;line-height:1.6;color:var(--muted);margin:16px 0 0;max-width:560px;text-wrap:pretty}
 .contacts {gap:8px;margin-top:16px}
 .contact {min-height:44px;border-color:#36546e;font-size:12px}
 .contact-mail {flex-basis:44px}

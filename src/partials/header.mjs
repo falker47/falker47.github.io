@@ -9,7 +9,7 @@ export const sections = [
   ['#progetti', 'workTitle'],
   ['#ricerca', 'research'],
   ['#chi-sono', 'navAbout'],
-  ['/uses/', 'navUsesShort'],
+  ['/uses/', 'navUses'],
 ];
 
 /**

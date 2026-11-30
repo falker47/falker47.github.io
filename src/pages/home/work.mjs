@@ -94,9 +94,10 @@ ${join(sections)}
 </div>`;
 }
 
-// Beside the software toggles: "App · 4 progetti · scorri per vederli tutti", one line per category.
+// Beside the software toggles: "App · 4 progetti · scorri per vederli tutti", one line per category;
+// the hint shows only while the rail has more cards than it shows (components.js).
 function softwareNote(t) {
-  return categories.map(category => html`<p class="sample-count picker-count" data-group="${category.id}" hidden>${label(t, category.name)} <span aria-hidden="true">·</span> ${category.items.length} ${label(t, 'projectsWord')} <span aria-hidden="true">·</span> ${label(t, 'scrollHint')}</p>`).join('');
+  return categories.map(category => html`<p class="sample-count picker-count" data-group="${category.id}" hidden>${label(t, category.name)} <span aria-hidden="true">·</span> ${category.items.length} ${label(t, 'projectsWord')}<span class="scroll-hint"> <span aria-hidden="true">·</span> ${label(t, 'scrollHint')}</span></p>`).join('');
 }
 
 const maxDownloads = Math.max(...nexus.mods.map(mod => mod.downloads));
@@ -117,7 +118,7 @@ function modCard(t, mod) {
   return html`<li class="card mod-card${translation ? ' translation' : ''}">
 ${raw(head)}
 <div class="card-body"><h4>${mod.name}</h4>
-<p class="card-meta"><span class="pill">${shortGame(mod.game)}</span><span class="card-stack">${mod.category ?? mod.game}</span></p>
+<p class="card-meta"><span class="pill">${shortGame(mod.game)}</span><span class="card-stack" lang="en">${mod.category ?? mod.game}</span></p>
 <p class="mod-stats"><strong>${number(mod.downloads)}</strong> <span>${label(t, 'downloadsWord')} · ${number(mod.endorsements)} ${label(t, 'endorsementsWord')}</span></p>
 <div class="mod-bar" aria-hidden="true"><span style="width:${width}%"></span></div>
 <p class="card-links">${join(links)}</p></div></li>`;
