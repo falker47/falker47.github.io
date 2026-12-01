@@ -2,6 +2,7 @@ import { aboutSection } from './home/about.mjs';
 import { workSection } from './home/work.mjs';
 import { html, raw, translatedText } from '../lib/html.mjs';
 import { primaryCta } from '../partials/components.mjs';
+import it from '../../data/i18n/it.json' with { type: 'json' };
 
 export const jobTitle = 'AI Engineer';
 
@@ -38,7 +39,7 @@ export const graph = [
       "@id": "https://falker47.github.io/#profile-image"
     },
     "jobTitle": jobTitle,
-    "description": "Porto l'AI in due aziende, dalla chimica agli investimenti. Sviluppo applicazioni e strumenti, creo mod per videogiochi e faccio ricerca matematica indipendente.",
+    "description": it.intro,
     "sameAs": [
       "https://github.com/falker47",
       "https://www.linkedin.com/in/mauriziofalconi/",
@@ -62,7 +63,7 @@ export const graph = [
     "contentUrl": "https://falker47.github.io/assets/images/maurizio-falconi-native.webp",
     "url": "https://falker47.github.io/assets/images/maurizio-falconi-native.webp",
     "name": "Maurizio Falconi (falker47)",
-    "caption": "Maurizio Falconi, known online as falker47"
+    "caption": "Ritratto di Maurizio Falconi (falker47)"
   }
 ];
 

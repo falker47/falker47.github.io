@@ -40,7 +40,7 @@ function detailRoute(page) {
 export const routes = [
   {
     path: '/',
-    title: `${profile.name} (${profile.handle}) — ${profile.role}`,
+    title: it['title./'],
     descriptionKey: 'intro',
     styles: ['/styles/home.css', '/styles/sections.css'],
     image: '/assets/images/maurizio-falconi-native.webp',
@@ -48,7 +48,7 @@ export const routes = [
     render,
   },
   {
-    path: '/404.html', title: 'Pagina non trovata · Maurizio Falconi', noindex: true,
+    path: '/404.html', title: it['title./404.html'], noindex: true,
     descriptionKey: 'missingReason', styles: ['/styles/status.css'],
     image: profile.photo.src, render: notFound,
   },

@@ -85,10 +85,10 @@ test('indexable subpages name the author in the document title, not in the headi
   for (const path of ['/research/', '/projects/prof-gecko/', '/projects/camaleonte/', '/uses/', '/projects/social-viewer/', '/projects/social-viewer/privacy/']) {
     const { source, elements } = pageAt(path);
     const title = source.match(/<title[^>]*>([^<]*)<\/title>/)[1];
-    assert.match(title, / · Maurizio Falconi$/, path + ' title');
+    assert.match(title, / | Maurizio Falconi$/, path + ' title');
     assert.equal(elements.find(el => el.attrs.property === 'og:title').attrs.content, title, path + ' og:title');
     const language = elements.find(el => el.attrs.id === 'site-language').attrs;
-    for (const lang of ['it', 'en']) assert.match(language['data-title-' + lang], / · Maurizio Falconi$/, path + ' ' + lang);
+    for (const lang of ['it', 'en']) assert.match(language['data-title-' + lang], / | Maurizio Falconi$/, path + ' ' + lang);
     assert.doesNotMatch(source.match(/<h1\b[^>]*>([^]*?)<\/h1>/)[1], /Maurizio Falconi/, path + ' heading');
   }
 });

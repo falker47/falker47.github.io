@@ -12,7 +12,7 @@ export const page = {
   entities: (url, author) => [{
     '@type': 'SoftwareApplication', '@id': url + '#app', name: project.title, url: live,
     applicationCategory: 'ReferenceApplication', operatingSystem: 'Web', inLanguage: ['it', 'en'],
-    image: new URL(project.cover.variants.at(-1).src, url).href, description: project.description.en, author,
+    image: new URL(project.cover.variants.at(-1).src, url).href, description: project.description.it, author,
   }],
 };
 

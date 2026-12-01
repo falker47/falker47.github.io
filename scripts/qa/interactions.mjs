@@ -241,7 +241,7 @@ async function checkCertificates(page) {
   await dialog.waitFor();
   const image = dialog.locator('.viewer-stage img');
   assert.ok(await image.evaluate(img => img.decode().then(() => img.naturalWidth > 0)));
-  const heading = card => `${card.title} — ${card.issuer}, ${card.year}`;
+  const heading = card => `${card.title} | ${card.issuer}, ${card.year}`;
   assert.equal(await dialog.locator('h3').innerText(), heading(certificates.at(-1)));
   assert.equal(await image.getAttribute('alt'), await trigger.locator('img').getAttribute('alt'));
   const count = () => dialog.locator('.viewer-count').innerText();

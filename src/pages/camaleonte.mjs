@@ -13,7 +13,7 @@ export const page = {
   entities: (url, author) => [{
     '@type': 'SoftwareApplication', '@id': url + '#app', name: project.title, url: link('demo'), sameAs: [link('store')],
     applicationCategory: 'GameApplication', operatingSystem: 'Web, Android',
-    image: new URL(project.cover.variants.at(-1).src, url).href, description: project.description.en, author,
+    image: new URL(project.cover.variants.at(-1).src, url).href, description: project.description.it, author,
   }],
 };
 

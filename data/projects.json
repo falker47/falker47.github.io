@@ -85,12 +85,12 @@
       "en": "Web and Google Play"
     },
     "summary": {
-      "it": "Un party game di deduzione per 3–12 giocatori su un solo telefono, anche offline.",
-      "en": "Bluff and spot the odd player out as 3–12 people share one phone. You can play offline."
+      "it": "Un party game di deduzione da 3 a 12 giocatori su un solo telefono, anche offline.",
+      "en": "Bluff and spot the odd player out as 3 to 12 people share one phone. You can play offline."
     },
     "description": {
-      "it": "Party game di deduzione per 3–12 giocatori su un solo dispositivo, giocabile anche offline. Ruoli speciali e punteggio persistente; disponibile come PWA e su Play Store.",
-      "en": "Camaleonte is a social deduction game for 3–12 people on one device. It works offline, includes special roles and saves your scores between games. Play it as a web app or get it on Google Play."
+      "it": "Party game di deduzione da 3 a 12 giocatori su un solo dispositivo, giocabile anche offline. Ruoli speciali e punteggio persistente; disponibile come PWA e su Play Store.",
+      "en": "Camaleonte is a social deduction game for 3 to 12 people on one device. It works offline, includes special roles and saves your scores between games. Play it as a web app or get it on Google Play."
     },
     "cover": {
       "src": "/assets/projects/camaleonte-480.webp",
@@ -209,7 +209,7 @@
         "type": "test",
         "url": "/projects/social-viewer/test/",
         "label": {
-          "it": "Prova l'app",
+          "it": "Prova l’app",
           "en": "Try the test build"
         }
       },
