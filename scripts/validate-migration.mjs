@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { origin, routes } from '../src/routes.mjs';
-import { indexable } from '../src/lib/sitemap.mjs';
+import { indexable, projectSites } from '../src/lib/sitemap.mjs';
 import { decode } from './qa/site.mjs';
 
 function hasNoindex(elements) {
@@ -49,6 +49,22 @@ export async function validateSitemap(site, xml, declared = routes) {
     'Sitemap must contain each indexable route exactly once');
 }
 
+// The project sitemap lists only sites of other repositories: none of its paths is built here.
+export async function validateProjectSitemap(site, xml, expected = projectSites()) {
+  const listed = [];
+  for (const record of xml.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<url\b[^>]*>([\s\S]*?)<\/url\s*>/g)) {
+    const locations = [...record[1].matchAll(/<loc\b[^>]*>\s*([^<]+?)\s*<\/loc\s*>/g)];
+    assert.equal(locations.length, 1, 'One page location per sitemap record');
+    const url = new URL(decode(locations[0][1]));
+    assert.equal(url.href, origin + url.pathname, 'Canonical project sitemap origin and path');
+    assert.ok(!routes.some(route => route.path === url.pathname), url.pathname + ': a route of this site');
+    await assert.rejects(site.resolveFile(url), /Missing site file/, url.pathname + ': built by this site');
+    listed.push(url.pathname);
+  }
+  assert.deepEqual(listed.sort(), expected.map(route => route.path).sort(),
+    'Project sitemap must contain each project site exactly once');
+}
+
 export async function validateMigration(site) {
   for (const redirect of site.map.redirects) {
     const source = await site.resolveFile(new URL(redirect.from, origin));
@@ -57,6 +73,8 @@ export async function validateMigration(site) {
     else console.warn(`Pending route ${redirect.to} (${redirect.from}): not declared in src/routes.mjs`);
   }
   await validateSitemap(site, await readFile(join(site.root, 'sitemap.xml'), 'utf8'));
+  await validateProjectSitemap(site, await readFile(join(site.root, 'sitemap-projects.xml'), 'utf8'));
   const directives = (await readFile(join(site.root, 'robots.txt'), 'utf8')).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  assert.deepEqual(directives, ['User-agent: *', 'Allow: /', 'Sitemap: ' + origin + '/sitemap.xml']);
+  assert.deepEqual(directives, ['User-agent: *', 'Allow: /', 'Sitemap: ' + origin + '/sitemap.xml',
+    'Sitemap: ' + origin + '/sitemap-projects.xml']);
 }

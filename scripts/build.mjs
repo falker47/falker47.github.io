@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { buildAssets, minifyHtml, minifyJs } from './build-assets.mjs';
 import { routes } from '../src/routes.mjs';
 import { redirectPage } from '../src/pages/redirect.mjs';
-import { contentDate, sitemap } from '../src/lib/sitemap.mjs';
+import { contentDate, projectSites, sitemap } from '../src/lib/sitemap.mjs';
 import { layout } from '../src/partials/layout.mjs';
 import { translatedText } from '../src/lib/html.mjs';
 import { formatStats } from './nexus-downloads.mjs';
@@ -52,6 +52,7 @@ try {
   await cp(join(root, 'robots.txt'), join(next, 'robots.txt'));
   const template = await readFile(join(root, 'sitemap.xml'), 'utf8');
   await writeFile(join(next, 'sitemap.xml'), sitemap(template, routes, await contentDate(root)));
+  await writeFile(join(next, 'sitemap-projects.xml'), sitemap(template, projectSites()));
   await cp(join(root, 'legacy/Nexus-portfolio/assets'), join(next, 'Nexus-portfolio/assets'), { recursive: true });
   const pages = new Set();
   if (includeStyleguide) {
