@@ -23,6 +23,9 @@ const drawings = {
   // V5: a terminal prompt for the software figure; a central circle and the circles tangent to it for the research link.
   terminal: '<path d="m6 7.5 4.5 4.5L6 16.5m7 1h5.5"/>',
   ringmin: '<circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity=".35"/><circle cx="19" cy="12" r="3"/><circle cx="12" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="12" cy="5" r="3"/>',
+  // The footer's line marks for the OEIS (its four letters in their square, as on its logo) and the lessons.
+  oeis: '<circle cx="7" cy="7" r="3.5"/><path d="M19.5 3.5H14v7h5.5M14 7h4.5M7 13.5v7M19.5 14.8c-.5-.8-1.6-1.3-2.9-1.3-1.6 0-2.8.8-2.8 1.8 0 2.4 5.9 1.4 5.9 3.9 0 1-1.3 1.8-3 1.8-1.3 0-2.5-.5-3.1-1.4"/>',
+  lessons: '<path d="m2 9 10-4.5L22 9l-10 4.5Z"/><path d="M6 11v4.5c0 1.4 2.7 3 6 3s6-1.6 6-3V11M22 9v5"/>',
 };
 
 export const iconNames = Object.keys(drawings);

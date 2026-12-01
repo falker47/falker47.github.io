@@ -312,7 +312,32 @@
   // Deep links. #progetti opens "I miei progetti" on its first tab, #ricerca on
   // the Research tab; a target inside a closed disclosure opens it first. The
   // page scrolls once the opening animation has ended, 76 px below the top.
-  const offset = 76;
+  const offset = 76, bar = 64;
+  let revealing = false;
+  // A section the reader opens comes into view: its title 76 px below the top. "Su di me" shows the
+  // whole slide and its controls: when the title does not fit with them (a phone), the carousel
+  // takes the screen under the header, centred in what is left.
+  function frame(details) {
+    const carousel = details.querySelector('.about-carousel');
+    const room = innerHeight - bar;
+    let top = details.getBoundingClientRect().top - offset;
+    if (carousel && details.getBoundingClientRect().height > room - (offset - bar)) {
+      const box = carousel.getBoundingClientRect();
+      top = box.top - bar - Math.max(0, (room - box.height) / 2);
+    }
+    return top + scrollY;
+  }
+  // Only an opening asked by the reader on the title row (a deep link scrolls on its own), once the
+  // opening animation has ended and the section has its full height.
+  for (const details of document.querySelectorAll('details.about, details.work')) {
+    let asked = false;
+    details.querySelector(':scope > summary').addEventListener('click', () => { asked = !revealing; });
+    details.addEventListener('toggle', () => {
+      const go = () => scrollTo({ top: frame(details), behavior: reduced.matches ? 'auto' : 'smooth' });
+      if (asked && details.open) Promise.all((details.getAnimations ? details.getAnimations() : []).map(animation => animation.finished)).then(go, go);
+      asked = false;
+    });
+  }
   function reveal(hash, smooth) {
     let target;
     try { target = hash.length > 1 ? document.querySelector(hash) : null; } catch { return false; }
@@ -329,11 +354,13 @@
     if (carousel && carousel.aboutGo) carousel.aboutGo(Array.from(slide.parentNode.children).indexOf(slide), false);
     const anchor = panel ? details : target;
     function arrive() {
-      const top = anchor.getBoundingClientRect().top + scrollY - offset;
+      const top = anchor === details ? frame(details) : anchor.getBoundingClientRect().top + scrollY - offset;
       scrollTo({ top, behavior: smooth && !reduced.matches ? 'smooth' : 'auto' });
     }
     if (details.open) { arrive(); return true; }
+    revealing = true;
     details.querySelector(':scope > summary').click();
+    revealing = false;
     const running = details.getAnimations ? details.getAnimations() : [];
     if (!details.open) details.open = true;
     Promise.all(running.map(animation => animation.finished)).then(arrive, arrive);

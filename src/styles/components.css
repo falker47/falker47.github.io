@@ -66,20 +66,29 @@
   .language { gap: 4px; }
 }
 
+/* The footer of every page: the signature, then every place to find me, in the style of the hero's
+   identity card: muted labels with monochrome 16 px marks, the label lighting up and underlined on
+   hover. On a phone the signature heads three columns of links; from 700 px the links run beside it. */
 .site-footer {
-  display: flex; align-items: center; justify-content: space-between; gap: 20px;
-  padding-block: 24px; border-top: 1px solid var(--rule);
+  display: grid; gap: 8px; padding-block: 20px 28px; border-top: 1px solid var(--rule);
 }
-.site-footer .footer-home { display: grid; gap: 0; color: var(--paper); }
+.site-footer .footer-home { justify-self: start; display: grid; gap: 0; color: var(--paper); }
 .footer-name { margin: 0; font: 600 16px/1.4 var(--name); }
 .footer-handle { margin: 0; color: var(--muted); font: 12px/1.5 var(--mono); }
 .footer-home .footer-name { text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color .16s, color .16s; }
 .site-footer .footer-home:is(:hover, :focus-visible, [data-preview="hover"]) .footer-name { color: var(--blue); text-decoration-color: currentColor; }
-.site-footer nav { display: flex; align-items: center; flex-wrap: wrap; gap: 0 24px; }
+.site-footer nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
 .site-footer a, .text-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
-.site-footer a { color: var(--secondary); font-size: 14px; }
-.site-footer .icon { color: var(--stroke); width: 16px; }
-.site-footer .brand { color: var(--stroke); }
+.site-footer nav a { min-width: 0; gap: 7px; color: var(--muted); font-size: 13px; transition: color .2s; }
+.site-footer nav :is(.icon, .brand) { width: 16px; height: 16px; }
+.site-footer nav a:is(:hover, :focus-visible, [data-preview="hover"]) { color: var(--paper); text-decoration: underline; text-underline-offset: 5px; }
+/* On the home the last section's rule already closes the page above the footer. */
+.home + .site-footer { border-top: 0; padding-top: 8px; }
+@media (min-width: 700px) {
+  .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px 40px; padding-block: 24px; }
+  .site-footer nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 24px; }
+  .site-footer nav a { font-size: 14px; }
+}
 
 /* Platform marks (data/brands.json) left of an external action: one-colour marks take the
    text colour and turn to the brand colour on hover; several-colour marks keep their own. */
@@ -178,10 +187,6 @@ a[data-brand]:is(:hover, :focus-visible, [data-preview="hover"]) .brand { color:
 .status-panel h3 { margin: 8px 0; }
 .status-code { color: var(--accent); font: var(--label)/1.4 var(--mono); letter-spacing: var(--tracking); text-transform: uppercase; }
 .text-link { min-height: var(--target); color: var(--blue); }
-@media (max-width: 699px) {
-  .site-footer { display: grid; gap: 8px; }
-  .site-footer nav { gap: 0 16px; }
-}
 @media (forced-colors: active) {
   .brand-type strong { background: none; color: CanvasText; }
   .language button[aria-pressed="true"] { outline: 1px solid Highlight; }

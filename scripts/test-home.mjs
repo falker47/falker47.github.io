@@ -121,7 +121,11 @@ test('Su di me shows each paragraph beside its figure, the facts from data and o
   assert.throws(() => validateHomeCatalogue(home.replace('<span data-i18n="chapterPath">', '<span data-i18n="chapterWork">')), /About rows|chapter/);
   assert.throws(() => validateHomeCatalogue(home.replace('<span class="about-step-end" hidden>', '<span class="about-step-end">')), /last label/);
   assert.throws(() => validateHomeCatalogue(home.replace('>y = a x + b</text>', '>y = f(x)</text>')), /straight line/);
-  assert.throws(() => validateHomeCatalogue(home.replace('<nav class="research-links about-actions"', '<p class="philosophy">Il mio obiettivo</p><nav class="research-links about-actions"')), /quote/);
+  assert.throws(() => validateHomeCatalogue(home.replace('<div class="about-nav" hidden>', '<p class="philosophy">Il mio obiettivo</p><div class="about-nav" hidden>')), /quote/);
+  // The profile links moved to the footer; the identity card keeps #contatti and its platform marks.
+  assert.throws(() => validateHomeCatalogue(home.replace('<div class="about-nav" hidden>', '<nav class="about-actions"></nav><div class="about-nav" hidden>')), /footer/);
+  assert.throws(() => validateHomeCatalogue(home.replace(/(<footer class="site-footer wrap">[^]*?)<a href="\/research\/">[^]*?<\/a>/, '$1')), /Footer links/);
+  assert.throws(() => validateHomeCatalogue(home.replace(' data-brand="linkedin"><svg class="brand brand-linkedin"', '><svg class="icon"')), /Card marks/);
   assert.throws(() => validateHomeCatalogue(home.replace('<div class="about-rows">', '<div class="about-rows journey">')), /Percorso/);
   assert.throws(() => validateHomeCatalogue(home.replace(/(<img src="\/assets\/certifications\/[^"]+-thumb-300\.webp" srcset=")[^"]+/, '$1x.webp 300w')), /./);
   assert.throws(() => validateHomeCatalogue(home.replace(/<button type="button" class="deck-card" style="--r:9\.0deg[^]*?<\/button>/, '')), /One card per certificate/);

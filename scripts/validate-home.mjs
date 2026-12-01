@@ -82,7 +82,20 @@ function checkStructure(source) {
   const tabs = [...source.matchAll(/<button id="tab-([\w-]+)" role="tab"/g)].map(match => match[1]);
   assert.deepEqual(tabs, ['software', 'modding', 'research', 'teaching']);
   assert.match(panel(source, 'research'), /<h3 class="panel-heading" id="ricerca">/, '#ricerca is the Research tab');
-  assert.match(source, /<footer class="footer wrap"><p><a class="footer-home" href="\/">Maurizio Falconi <span aria-hidden="true">·<\/span> @falker47<\/a><\/p><\/footer>/, 'The signature links to the home');
+  assert.match(source, /<footer class="site-footer wrap"><a class="footer-home" href="\/"><span class="footer-name">Maurizio Falconi<\/span><span class="footer-handle">@falker47<\/span><\/a>/, 'The signature links to the home');
+  // The footer holds every place to find me, in the monochrome style of the identity card: GitHub's
+  // mark, line icons for the rest. On the home #contatti stays on the card.
+  const footer = source.match(/<footer class="site-footer wrap">[^]*?<\/footer>/)[0];
+  assert.deepEqual([...footer.matchAll(/<a href="([^"]+)"><svg class="(?:icon|brand brand-github)"[^>]*><use href="#(?:icon|brand)-([\w-]+)"\/><\/svg><span[^>]*>([^<]+)<\/span><\/a>/g)].map(match => [match[1], match[2], decode(match[3])]), [
+    [identity.links.linkedin, 'linkedin', 'LinkedIn'], [identity.links.github, 'github', 'GitHub'], ['mailto:' + identity.email, 'mail', 'Email'],
+    ['/research/', 'ringmin', italianCopy.research], [identity.links.oeis, 'oeis', 'OEIS'], [identity.links.orcid, 'orcid', 'ORCID'],
+    [identity.links.tutoring, 'lessons', italianCopy.tutoring], ['/uses/', 'file', italianCopy.navUses],
+  ], 'Footer links');
+  assert.ok(!footer.includes('id="contatti"') && source.includes('<nav class="contacts" id="contatti"'), '#contatti is the identity card');
+  // The card's GitHub and LinkedIn wear their platform marks; the mail keeps its line icon.
+  const card = source.match(/<nav class="contacts"[^]*?<\/nav>/)[0];
+  assert.deepEqual(buttons(card.replace(/<a class="contact[^"]*" href="([^"]+)"/g, '<a href="$1"')).map(button => [button.href, button.brand, button.mark]),
+    [[identity.links.github, 'github', 'github'], [identity.links.linkedin, 'linkedin', 'linkedin'], ['mailto:' + identity.email, null, null]], 'Card marks');
 }
 
 // Software: the three counts are the toggles; each group lists its projects in data order.
@@ -319,20 +332,9 @@ function checkAbout(source) {
     tutoring.reviews.map(review => [review.text, review.name, monthYear(review.date, 'it'), monthYear(review.date, 'en')]), 'Reviews from data');
   assert.equal(strip[5], '<i class="on"></i>' + '<i></i>'.repeat(tutoring.reviews.length - 1), 'One bar segment per review');
   const order = ['data-i18n="aboutStudies"', 'figure-studies', 'data-i18n="aboutWork"', 'class="credentials"', 'data-i18n="aboutMethod"', 'figure-method', 'data-i18n="aboutApproach"', 'fact-github', 'fact-modding', 'fact-app', 'fact-tool', 'fact-game',
-    'data-i18n="aboutSpare"', 'fact-research', 'fact-tutoring', 'class="reviews"', 'class="about-nav"', 'class="research-links about-actions"'].map(part => about.indexOf(part));
-  assert.ok(order.every(index => index >= 0) && order.every((index, i) => !i || index > order[i - 1]), 'About order: each figure after its paragraph, then the controls and links');
-  // The profile row keeps its arrow on every link. V5: each shows the mark of the place it opens:
-  // LinkedIn, GitHub, OEIS and ORCID their own, the lessons the Letuelezioni logo, the research the
-  // circles of Ringmin.
-  const profile = about.match(/<nav class="research-links about-actions"[^]*?<\/nav>/)[0];
-  const profileLinks = buttons(profile.replace(/<a href="([^"]+)" class="about-action about-action-profile"/g, '<a href="$1"'));
-  for (const button of profileLinks) {
-    assert.equal(button.brand, expectedBrand(button.href), 'About link ' + button.href);
-    assert.equal(button.mark, expectedBrand(button.href), 'About link mark ' + button.href);
-  }
-  assert.deepEqual(profileLinks.map(button => button.mark).filter(Boolean), ['linkedin', 'github', 'oeis', 'orcid'], 'Profile marks');
-  assert.match(profile, /<a href="\/research\/" class="about-action about-action-profile"><svg class="about-action-icon"[^>]*><use href="#icon-ringmin"\/><\/svg>/, 'The research link shows the Ringmin circles');
-  assert.match(profile, /<a href="https:\/\/www\.letuelezioni\.it\/[^"]+" class="about-action about-action-profile"><img class="about-action-icon" src="\/assets\/images\/letuelezioni\.png" width="18" height="18" alt="" loading="lazy">/, 'The lessons link shows the Letuelezioni logo');
+    'data-i18n="aboutSpare"', 'fact-research', 'fact-tutoring', 'class="reviews"', 'class="about-nav"'].map(part => about.indexOf(part));
+  assert.ok(order.every(index => index >= 0) && order.every((index, i) => !i || index > order[i - 1]), 'About order: each figure after its paragraph, then the controls');
+  assert.ok(!about.includes('about-action') && !about.includes('research-links'), 'The profile links live in the footer');
   const deck = tags(about).filter(node => node.name === 'button' && node.attrs.class === 'deck-card');
   assert.equal(deck.length, certificates.length, 'One card per certificate');
   for (const [index, card] of deck.entries()) {

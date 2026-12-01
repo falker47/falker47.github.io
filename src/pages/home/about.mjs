@@ -7,27 +7,8 @@ import { aggregateRating, formatScore } from '../../lib/rating.mjs';
 import { methodDrawing } from '../../partials/about-method.mjs';
 import { studiesDrawing } from '../../partials/about-studies.mjs';
 import { certificateDeck, label, localized } from '../../partials/components.mjs';
-import { brand, brandFor, brandInk, icon } from '../../partials/icons.mjs';
+import { brand, icon } from '../../partials/icons.mjs';
 import { categories, emblem } from './work.mjs';
-
-const arrow = '<svg class="about-action-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M6 18 18 6M7 6h11v11"/></svg>';
-// V5: every profile link shows the mark of the place it opens. LinkedIn, GitHub, OEIS and ORCID
-// have their own (data/brands.json); the lessons open Letuelezioni, the research this site's
-// research page, drawn as the circles of Ringmin.
-const icons = {
-  research: '<svg class="about-action-icon" aria-hidden="true" focusable="false"><use href="#icon-ringmin"/></svg>',
-  tutoring: '<img class="about-action-icon" src="/assets/images/letuelezioni.png" width="18" height="18" alt="" loading="lazy">',
-};
-
-// The master's profile row. Research opens the research page of this site.
-const actions = [
-  ['linkedin', profile.links.linkedin, 'LinkedIn'],
-  ['github', profile.links.github, 'GitHub'],
-  ['research', '/research/', 'research'],
-  ['oeis', profile.links.oeis, 'OEIS'],
-  ['orcid', profile.links.orcid, 'ORCID'],
-  ['tutoring', 'https://www.letuelezioni.it/insegnanti/maurizio-falconi.htm', 'tutoring'],
-];
 
 // The figures beside the paragraphs, all counted from the data at build time. The Nexus total
 // is the live counter of the Modding tab (same key, same snapshot); the rating is the weighted
@@ -117,15 +98,6 @@ const aboutTeaser = { it: `Fisica, dati e AI · ${certificateCount.it} certifica
 export function aboutSection(ctx) {
   const { t, copy } = ctx;
   const rows = aboutRows.map(row => aboutRow(ctx, row)).join('');
-  const links = actions.map(([glyph, href, name]) => {
-    const title = name === 'research' || name === 'tutoring'
-      ? html`<span class="about-action-title" data-i18n="${name}">${t(name)}</span>`
-      : html`<span class="about-action-title">${name}</span>`;
-    // GitHub, OEIS and ORCID show their own marks and take their colour on hover.
-    const mark = brandFor(href);
-    const style = mark ? html` style="--brand:${brandInk(mark)}" data-brand="${mark}"` : '';
-    return html`<a href="${href}" class="about-action about-action-profile"${raw(style)}>${mark ? brand(mark) : raw(icons[glyph])}${raw(title)}${raw(arrow)}</a>`;
-  }).join('');
-  return html`<details class="about" id="chi-sono"><summary><h2>${label(t, 'about')}</h2><span class="section-teaser">${localized(aboutTeaser)}</span></summary><div class="about-content"><div class="about-carousel"><div class="about-rows">${raw(rows)}</div>${raw(carouselNav(t, copy))}</div>
-<nav class="research-links about-actions" aria-label="${copy.it.researchProfiles}" data-label="researchProfiles">${raw(links)}</nav></div></details>`;
+  // The profile links live in the footer of every page.
+  return html`<details class="about" id="chi-sono"><summary><h2>${label(t, 'about')}</h2><span class="section-teaser">${localized(aboutTeaser)}</span></summary><div class="about-content"><div class="about-carousel"><div class="about-rows">${raw(rows)}</div>${raw(carouselNav(t, copy))}</div></div></details>`;
 }

@@ -147,7 +147,7 @@ test('featured mods, certificates, research, tutoring and profile have their req
   tutoring.ratings.forEach(r => https(r.url));
   for (const key of ['name', 'handle', 'role']) string(profile[key]);
   assert.match(profile.email, /^[^@\s]+@[^@\s]+\.[^@\s]+$/);
-  for (const key of ['github', 'linkedin', 'orcid', 'oeis', 'scholar']) https(profile.links[key]);
+  for (const key of ['github', 'linkedin', 'orcid', 'oeis', 'scholar', 'tutoring']) https(profile.links[key]);
 });
 
 // RIFF chunk lengths include padding only between chunks. Decode the actual VP8 frame size

@@ -409,6 +409,44 @@ async function checkCarouselMotion(browser, origin, viewport) {
   } finally { await context.close(); }
 }
 
+// A section opened from its title row comes into view once its opening animation has ended: "Su di
+// me" with its whole slide and controls under the 64 px header (on a 390 × 664 phone the title gives
+// way to them), "I miei progetti" with its title 76 px below the top, unless the page ends first.
+async function checkOpening(browser, origin, viewport) {
+  const context = await browser.newContext({ viewport, locale: 'it', reducedMotion: 'no-preference', serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    await visit(page, origin, '/', 'it');
+    const still = async () => {
+      for (let previous = -1, tries = 0; tries < 30; tries++) {
+        const y = await page.evaluate(() => scrollY);
+        if (y === previous) return;
+        previous = y;
+        await page.waitForTimeout(250);
+      }
+    };
+    const size = viewport.width + ' × ' + viewport.height;
+    await page.locator('#chi-sono > summary').click();
+    await settled(page, '#chi-sono');
+    await still();
+    const about = await page.evaluate(() => {
+      const box = document.querySelector('.about-carousel').getBoundingClientRect();
+      const title = document.querySelector('#chi-sono').getBoundingClientRect();
+      return { top: box.top, bottom: box.bottom, title: title.top, fits: title.height <= innerHeight - 76, end: scrollY >= document.documentElement.scrollHeight - innerHeight - 1, view: innerHeight };
+    });
+    assert.ok(about.top >= 63 && about.bottom <= about.view + 1, `${size}: "Su di me" shows its slide and controls (${Math.round(about.top)}–${Math.round(about.bottom)} px)`);
+    if (about.fits && !about.end) assert.ok(Math.abs(about.title - offset) <= 2, `${size}: "Su di me" stops at ${Math.round(about.title)} px`);
+    await page.locator('#chi-sono > summary').click();
+    await page.waitForFunction(() => !document.querySelector('#chi-sono').open);
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.locator('details.work > summary').click();
+    await settled(page, 'details.work');
+    await still();
+    const work = await page.evaluate(() => ({ top: document.querySelector('details.work').getBoundingClientRect().top, end: scrollY >= document.documentElement.scrollHeight - innerHeight - 1 }));
+    assert.ok(Math.abs(work.top - offset) <= 2 || (work.end && work.top >= offset - 2), `${size}: "I miei progetti" stops at ${Math.round(work.top)} px`);
+  } finally { await context.close(); }
+}
+
 async function checkNoScript(browser, origin, viewport) {
   const context = await browser.newContext({ viewport, javaScriptEnabled: false, locale: 'it' });
   try {
@@ -445,7 +483,9 @@ async function home(page, origin, lang) {
   await checkPickers(page);
   await page.locator('#chi-sono > summary').click();
   await settled(page, '#chi-sono');
-  assert.equal(await page.locator('.about-actions a[href="/research/"]').count(), 1);
+  // The profile links live in the footer of every page.
+  assert.equal(await page.locator('#chi-sono a[href="/research/"]').count(), 0);
+  assert.equal(await page.locator('.site-footer a[href="/research/"]').count(), 1);
   // V5: the rows of "Su di me" are the slides of a carousel, each paragraph with its figure. From
   // 900 px the figure sits right of its paragraph on every slide; below, it follows the paragraph.
   // "Indietro" and "Avanti" move one slide, the counter and the progress bar follow. Every slide is
@@ -597,6 +637,8 @@ await withBrowser(async (browser, origin) => {
         if (lang === 'it') {
           await checkNoScript(browser, origin, viewport);
           await checkCarouselMotion(browser, origin, viewport);
+          await checkOpening(browser, origin, viewport);
+          if (viewport.width < 600) await checkOpening(browser, origin, { width: 390, height: 664 });
         }
       } else if (route === '/styleguide/') await guide(page);
       verifyNetwork();

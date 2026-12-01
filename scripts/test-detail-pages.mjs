@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import research from '../data/research.json' with { type: 'json' };
 import projects from '../data/projects.json' with { type: 'json' };
 import { origin, routes } from '../src/routes.mjs';
+import { footerLinks } from '../src/partials/footer.mjs';
 import { tags } from './qa/site.mjs';
 
 function pageAt(path) {
@@ -137,8 +138,10 @@ test('every page links its signature to the home and lists "Cosa uso" last in th
     assert.equal(links.at(-1).attrs.href, '/uses/', route.path + ': "Cosa uso" comes last');
     assert.match(nav, /<a href="\/uses\/"[^>]*><span data-i18n="navUses">Cosa uso<\/span><\/a>/, route.path);
     assert.deepEqual(links.filter(node => node.attrs['aria-current'] === 'page').map(node => node.attrs.href), route.path === '/uses/' ? ['/uses/'] : [], route.path + ': current item');
-    // The Social Viewer privacy text keeps its own policy footer; the site footer follows it.
-    const footer = source.match(/<footer class="(?:site-footer|footer wrap)"[^]*?<\/footer>/)?.[0];
+    // The Social Viewer privacy text keeps its own policy footer; the site footer follows it. One
+    // footer on every page: the signature, then the same links, "Cosa uso" last.
+    const footer = source.match(/<footer class="site-footer(?: wrap)?"[^]*?<\/footer>/)?.[0];
     assert.ok(footer && /<a class="footer-home" href="\/">/.test(footer), route.path + ': the signature links to the home');
+    assert.deepEqual(tags(footer).filter(node => node.name === 'a').map(node => node.attrs.href).slice(1), footerLinks.map(([, href]) => href), route.path + ': footer links');
   }
 });

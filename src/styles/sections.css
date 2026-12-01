@@ -1,7 +1,6 @@
 /* Home sections below the hero (V3), from the approved prototype: "Chi sono" and
    "I miei progetti" open and close on the neutral surface. Closed, both rows keep
-   the heights the master had, so the first screen still ends with the two rows
-   and the signature. */
+   the heights the master had, so the first screen still ends with the two rows. */
 .about,.work {border-bottom:1px solid var(--rule);padding:4px 0}
 .work {margin:0 0 8px}
 /* The two section titles in the serif of the tabs and the hero, then what the section holds, then the
@@ -17,10 +16,6 @@
 :is(.about,.work)>summary:is(:hover,:focus-visible) {background:color-mix(in srgb,var(--paper) 4%,transparent)}
 :is(.about,.work)>summary:is(:hover,:focus-visible) h2 {color:var(--blue)}
 :is(.about,.work)>summary:is(:hover,:focus-visible)::after {border-color:var(--blue)}
-.footer {display:flex;justify-content:center;align-items:center;padding-block:16px 24px;color:var(--muted);font-size:13px}
-.footer p {display:flex;align-items:center;gap:9px;margin:0;min-height:32px;white-space:nowrap}
-.footer-home {display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--muted);text-decoration:underline 1px transparent;text-underline-offset:4px;transition:color .16s,text-decoration-color .16s}
-.footer-home:is(:hover,:focus-visible) {color:var(--blue);text-decoration-color:currentColor}
 
 /* Chi sono */
 .about-content {padding:0 0 24px}
@@ -177,20 +172,6 @@
 .fact-value {font-size:22px}
 .fact-label {grid-column:1/-1}
 }
-.about-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;width:100%}
-.about-actions .about-action {min-width:0;min-height:44px;display:grid;grid-template-columns:18px minmax(0,1fr) 12px;align-items:center;gap:6px;padding:8px 2px;border-bottom:1px solid #304d65;color:var(--blue);transition:color .16s ease,border-color .16s ease,background-color .16s ease}
-.about-actions .about-action-title {min-width:0;font:12px/1.35 var(--sans)}
-.about-actions .about-action-icon {display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.about-actions .about-action-arrow {display:block;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.about-actions .about-action:hover {color:var(--paper);border-color:var(--blue);background:#9bdcff08}
-.about-actions .about-action .brand {width:18px;height:18px}
-.about-actions .about-action[data-brand]:hover {border-color:var(--brand)}
-/* V5: the marks in their own colours; the white behind LinkedIn's letters and ORCID's iD. */
-.about-actions [data-brand=linkedin] .brand {color:#0a66c2;background:linear-gradient(#fff,#fff) 50%/76% 76% no-repeat}
-.about-actions [data-brand=github] .brand {color:#f1f4f5}
-.about-actions [data-brand=orcid] .brand {color:#a6ce39;border-radius:50%;background:radial-gradient(circle,#fff 62%,transparent 64%)}
-.about-actions a[href="/research/"] .about-action-icon {color:#a78bfa;stroke-width:1.4}
-.about-actions img.about-action-icon {border-radius:4px}
 .credentials {margin-top:22px}
 
 /* I miei progetti */
@@ -361,8 +342,6 @@ a.result:hover .result-label {color:var(--paper)}
 
 @media(min-width:600px) {
 .figure-work .deck-fan {--step:min(46px,(100% - var(--w) - 24px) / (var(--n) - 1));width:100%}
-.footer {padding-block:20px 28px}
-.about-actions {grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 24px}
 .rail-track {grid-auto-columns:calc((100% - 24px)/2.25);gap:12px}
 .rail-mods .rail-track {grid-auto-columns:min(calc((100% - 24px)/2.25),386px)}
 .rail-steps {display:flex}
@@ -412,8 +391,6 @@ a.result:hover .result-label {color:var(--paper)}
 @media(min-width:1000px) {
 .about,.work {margin:0;padding:0}
 :is(.about,.work)>summary {min-height:50px}
-.footer {padding-block:6px}
-.about-actions {grid-template-columns:repeat(6,minmax(0,1fr));column-gap:16px}
 .work-content {padding:8px 24px 20px}
 .rail-track {grid-auto-columns:calc((100% - 48px)/4.2)}
 .rail-mods .rail-track {grid-auto-columns:min(calc((100% - 48px)/4.2),386px)}
@@ -427,7 +404,6 @@ a.result:hover .result-label {color:var(--paper)}
 }
 @media(min-width:1000px) and (max-height:740px) {
 :is(.about,.work)>summary {min-height:46px}
-.footer {padding-block:4px}
 }
 /* Phones: the line of contents under the title, the plus on the title's line; the chapter names
    only for screen readers, the segment in the middle of its 44 px target. */
