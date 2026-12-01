@@ -82,11 +82,11 @@ function checkStructure(source) {
   const tabs = [...source.matchAll(/<button id="tab-([\w-]+)" role="tab"/g)].map(match => match[1]);
   assert.deepEqual(tabs, ['software', 'modding', 'research', 'teaching']);
   assert.match(panel(source, 'research'), /<h3 class="panel-heading" id="ricerca">/, '#ricerca is the Research tab');
-  assert.match(source, /<footer class="site-footer wrap"><a class="footer-home" href="\/"><span class="footer-name">Maurizio Falconi<\/span><span class="footer-handle">@falker47<\/span><\/a>/, 'The signature links to the home');
+  assert.match(source, /<footer class="site-footer wrap"><a class="footer-home" href="\/"><span><span class="footer-name">Maurizio Falconi<\/span> <span class="footer-handle">- falker47<\/span><\/span><\/a>/, 'The signature links to the home, on one line');
   // The footer holds every place to find me, in the monochrome style of the identity card: GitHub's
-  // mark, line icons for the rest. On the home #contatti stays on the card.
+  // mark, line icons for the rest, each with its name in a label. On the home #contatti stays on the card.
   const footer = source.match(/<footer class="site-footer wrap">[^]*?<\/footer>/)[0];
-  assert.deepEqual([...footer.matchAll(/<a href="([^"]+)"><svg class="(?:icon|brand brand-github)"[^>]*><use href="#(?:icon|brand)-([\w-]+)"\/><\/svg><span[^>]*>([^<]+)<\/span><\/a>/g)].map(match => [match[1], match[2], decode(match[3])]), [
+  assert.deepEqual([...footer.matchAll(/<a href="([^"]+)"><svg class="(?:icon|brand brand-github)"[^>]*><use href="#(?:icon|brand)-([\w-]+)"\/><\/svg><span class="footer-label"[^>]*>([^<]+)<\/span><\/a>/g)].map(match => [match[1], match[2], decode(match[3])]), [
     [identity.links.linkedin, 'linkedin', 'LinkedIn'], [identity.links.github, 'github', 'GitHub'], ['mailto:' + identity.email, 'mail', 'Email'],
     ['/research/', 'ringmin', italianCopy.research], [identity.links.oeis, 'oeis', 'OEIS'], [identity.links.orcid, 'orcid', 'ORCID'],
     [identity.links.tutoring, 'lessons', italianCopy.tutoring], ['/uses/', 'file', italianCopy.navUses],

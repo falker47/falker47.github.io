@@ -66,28 +66,46 @@
   .language { gap: 4px; }
 }
 
-/* The footer of every page: the signature, then every place to find me, in the style of the hero's
-   identity card: muted labels with monochrome 16 px marks, the label lighting up and underlined on
-   hover. On a phone the signature heads three columns of links; from 700 px the links run beside it. */
+/* The footer of every page, in one row: the signature, then every place to find me in the style of
+   the hero's identity card (monochrome marks; a label lights up and is underlined on hover). Below
+   1200 px the links show their marks only, their names left for screen readers; a phone also leaves
+   out the signature. So the home, both sections closed, shows header to footer on one screen. */
 .site-footer {
-  display: grid; gap: 8px; padding-block: 20px 28px; border-top: 1px solid var(--rule);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 32px;
+  padding-block: 16px 24px; border-top: 1px solid var(--rule);
 }
-.site-footer .footer-home { justify-self: start; display: grid; gap: 0; color: var(--paper); }
-.footer-name { margin: 0; font: 600 16px/1.4 var(--name); }
-.footer-handle { margin: 0; color: var(--muted); font: 12px/1.5 var(--mono); }
+.site-footer .footer-home { flex: none; color: var(--paper); white-space: nowrap; }
+.footer-name { font: 600 15px/1.4 var(--name); }
+.footer-handle { color: var(--muted); font: 12px/1.5 var(--mono); }
 .footer-home .footer-name { text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color .16s, color .16s; }
 .site-footer .footer-home:is(:hover, :focus-visible, [data-preview="hover"]) .footer-name { color: var(--blue); text-decoration-color: currentColor; }
-.site-footer nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+.site-footer nav { display: flex; gap: 0 4px; }
 .site-footer a, .text-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
-.site-footer nav a { min-width: 0; gap: 7px; color: var(--muted); font-size: 13px; transition: color .2s; }
-.site-footer nav :is(.icon, .brand) { width: 16px; height: 16px; }
+.site-footer nav a { justify-content: center; min-width: var(--target); gap: 7px; color: var(--muted); font-size: 14px; transition: color .2s; }
+.site-footer nav :is(.icon, .brand) { width: 18px; height: 18px; }
+.footer-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .site-footer nav a:is(:hover, :focus-visible, [data-preview="hover"]) { color: var(--paper); text-decoration: underline; text-underline-offset: 5px; }
 /* On the home the last section's rule already closes the page above the footer. */
-.home + .site-footer { border-top: 0; padding-top: 8px; }
-@media (min-width: 700px) {
-  .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px 40px; padding-block: 24px; }
-  .site-footer nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 24px; }
-  .site-footer nav a { font-size: 14px; }
+.home + .site-footer { border-top: 0; padding-block: 4px; }
+@media (max-width: 599px) {
+  .site-footer .footer-home { display: none; }
+  /* The marks share the row and half of each gutter, 44 px wide or more; the narrowest phones
+     take them in two rows of four. */
+  .site-footer nav { flex: 1; gap: 0; margin-inline: -8px; }
+  .site-footer nav a { flex: 1 1 0; }
+  .home + .site-footer { padding-block: 0 2px; }
+}
+@media (max-width: 367px) {
+  .site-footer nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .site-footer nav { gap: 0 24px; }
+  .site-footer nav a { min-width: 0; }
+  .site-footer nav :is(.icon, .brand) { width: 16px; height: 16px; }
+  .footer-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+@media (min-width: 1000px) and (max-height: 740px) {
+  .home + .site-footer { padding-block: 3px; }
 }
 
 /* Platform marks (data/brands.json) left of an external action: one-colour marks take the

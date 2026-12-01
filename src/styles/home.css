@@ -437,16 +437,24 @@ h1 {font-size:clamp(46px,4.05vw,61px);margin:32px 0;line-height:1.06}
 @media(min-width:1000px) and (max-height:740px) {
 .hero-lead h1 {font-size:34px}
 }
-/* Phones (review of 28/11): the first screen holds the title, the action, the identity card and
-   both section rows, as on the desktop. The diagram needs more height than a phone has, so it
-   stays from 600 px; the title takes two lines and the card a little less air. */
+/* Phones (review of 28/11): the first screen holds the title, the action, the identity card,
+   both section rows and, since 01/12, the footer's row of marks, as on the desktop. The diagram
+   needs more height than a phone has, so it stays from 600 px; the title takes two lines and the
+   card a little less air. */
 @media(max-width:599px) {
 .engine-figure {display:none}
-.hero {gap:20px}
-.hero-lead h1 {margin-bottom:16px}
+.hero {gap:14px;padding-top:8px}
+.hero-lead h1 {margin-bottom:12px}
 .hero-lead h1>span {text-wrap:balance}
 .hero-lead h1>span>br {display:none}
 .identity-intro {line-height:1.55;margin-top:14px}
 .contacts {margin-top:12px;padding-top:4px}
-.hero-band>.wrap {padding-bottom:16px}
+.hero-band>.wrap {padding-bottom:10px}
+}
+/* Tablets (review of 01/12): header to footer on one screen (768×1024), the title on two lines
+   and the diagram a little smaller. */
+@media(min-width:600px) and (max-width:999px) {
+.hero {gap:24px}
+.hero-lead h1>span>br {display:none}
+.mobile-engine {max-width:320px}
 }
