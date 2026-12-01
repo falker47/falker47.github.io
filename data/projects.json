@@ -518,8 +518,8 @@
       "React"
     ],
     "where": {
-      "it": "Web, ospitati su Netlify",
-      "en": "Web, hosted on Netlify"
+      "it": "Web, su GitHub Pages",
+      "en": "Web, on GitHub Pages"
     },
     "summary": {
       "it": "Modifica i salvataggi di Pokémon Mystery Dungeon o consulta la guida al quiz della personalità.",
@@ -553,19 +553,19 @@
     },
     "links": [
       {
-        "type": "repo",
-        "url": "https://github.com/falker47/PokemonMysteryDungeon-SavEditor",
+        "type": "demo",
+        "url": "https://falker47.github.io/PokemonMysteryDungeon-Tools/",
         "label": {
-          "it": "Save Editor",
-          "en": "Save Editor"
+          "it": "Apri",
+          "en": "Open PMD Tools"
         }
       },
       {
-        "type": "demo",
-        "url": "https://pokemonmysterydungeon-reversequiz.netlify.app/",
+        "type": "repo",
+        "url": "https://github.com/falker47/PokemonMysteryDungeon-Tools",
         "label": {
-          "it": "Reverse Quiz",
-          "en": "Reverse Quiz"
+          "it": "Repo GitHub",
+          "en": "Source on GitHub"
         }
       }
     ],
