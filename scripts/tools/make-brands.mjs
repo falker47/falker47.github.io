@@ -28,8 +28,6 @@ const simple = [
   ['arxiv', 'siArxiv', 'https://arxiv.org/about/brand'],
   ['zenodo', 'siZenodo', 'https://about.zenodo.org'],
   ['orcid', 'siOrcid', 'https://info.orcid.org/brand-guidelines/'],
-  // The identity card's mail link: the address is a Gmail one.
-  ['gmail', 'siGmail', 'https://about.google/brand-resource-center/'],
 ];
 
 // Official files kept outside the repository; the hash pins the exact bytes used.
@@ -56,6 +54,12 @@ const official = {
     source: 'https://static.arxiv.org/static/design-system/latest/logos/arxiv-logo.svg', colour: '#aa142d',
     paths: [3, 4, 5], viewBox: '70.44 0 111.12 111.12',
     licence: 'Registered trademark of arXiv (Cornell University); shown unaltered, in its colours on a light ground, only to identify links to arXiv.',
+  },
+  // The identity card's mail link (the address is on Gmail): Google's own product logo, in its four colours.
+  gmail: {
+    title: 'Gmail', file: 'gmail-2020q4-192px.svg', sha256: '4a255e631f5e08a0426ec385148d216eb5fe42c82ffa8097b7e44622c6862a6e',
+    source: 'https://fonts.gstatic.com/s/i/productlogos/gmail_2020q4/v8/192px.svg', colour: '#ea4335',
+    licence: 'Trademark of Google LLC; shown unaltered, in its colours on a white tile, only to identify a Gmail address.',
   },
 };
 
