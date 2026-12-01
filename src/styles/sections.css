@@ -6,12 +6,14 @@
 /* The two section titles in the serif of the tabs and the hero, then what the section holds, then the
    open/close mark: a plus drawn in a circle like the site's round controls, its upright stroke folding
    away when open. The whole row reacts to the pointer and the focus. Below 700 px the line of
-   contents goes under the title. */
+   contents goes under the title. The serif's capitals sit above the middle of its line, so the title
+   drops by half its top padding: as much air from the rule above to the capitals as from the
+   baseline to the rule below (01/12). */
 :is(.about,.work)>summary {list-style:none;display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;row-gap:2px;min-height:56px;margin-inline:-12px;padding:4px 12px;border-radius:12px;cursor:pointer;color:var(--paper);transition:background-color .16s}
 :is(.about,.work)>summary::-webkit-details-marker {display:none}
 :is(.about,.work)>summary::after {content:'';order:3;flex:none;box-sizing:border-box;width:32px;height:32px;border:1px solid var(--control-line);border-radius:50%;background:linear-gradient(var(--blue),var(--blue)) center/12px 2px no-repeat,linear-gradient(var(--blue),var(--blue)) center/2px 12px no-repeat;transition:background-size .2s,border-color .16s}
 :is(.about,.work)[open]>summary::after {background-size:12px 2px,2px 0}
-:is(.about,.work)>summary h2 {order:1;margin:0;font:400 24px/1.2 var(--serif);letter-spacing:-.01em;transition:color .16s}
+:is(.about,.work)>summary h2 {order:1;margin:0;padding-top:.125em;font:400 24px/1.2 var(--serif);letter-spacing:-.01em;transition:color .16s}
 .section-teaser {order:2;margin-left:auto;font:12px/1.4 var(--mono);color:var(--muted)}
 :is(.about,.work)>summary:is(:hover,:focus-visible) {background:color-mix(in srgb,var(--paper) 4%,transparent)}
 :is(.about,.work)>summary:is(:hover,:focus-visible) h2 {color:var(--blue)}
@@ -390,7 +392,8 @@ a.result:hover .result-label {color:var(--paper)}
 }
 @media(min-width:1000px) {
 .about,.work {margin:0;padding:0}
-:is(.about,.work)>summary {min-height:50px}
+/* 18 px from the rule above to the capitals and from the baseline to the rule below. */
+:is(.about,.work)>summary {min-height:53px}
 .work-content {padding:8px 24px 20px}
 .rail-track {grid-auto-columns:calc((100% - 48px)/4.2)}
 .rail-mods .rail-track {grid-auto-columns:min(calc((100% - 48px)/4.2),386px)}
@@ -411,8 +414,10 @@ a.result:hover .result-label {color:var(--paper)}
 /* Tighter rows, so the footer's row of marks still fits the first screen (01/12). */
 .about,.work {padding:2px 0}
 .work {margin-bottom:0}
-:is(.about,.work)>summary {padding-block:3px}
-:is(.about,.work)>summary h2 {font-size:22px}
+/* The title and its line of contents a pixel up: 10 px from the rule above to the capitals and
+   from the last baseline to the rule below. */
+:is(.about,.work)>summary {padding-block:2px 4px}
+:is(.about,.work)>summary h2 {padding-top:0;font-size:22px}
 :is(.about,.work)>summary::after {order:2;margin-left:auto}
 .section-teaser {order:3;flex-basis:100%;margin-left:0}
 .about-chapter {background-position:0 20px}

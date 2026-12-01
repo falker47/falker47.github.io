@@ -82,7 +82,7 @@ function checkStructure(source) {
   const tabs = [...source.matchAll(/<button id="tab-([\w-]+)" role="tab"/g)].map(match => match[1]);
   assert.deepEqual(tabs, ['software', 'modding', 'research', 'teaching']);
   assert.match(panel(source, 'research'), /<h3 class="panel-heading" id="ricerca">/, '#ricerca is the Research tab');
-  assert.match(source, /<footer class="site-footer wrap"><a class="footer-home" href="\/"><span><span class="footer-name">Maurizio Falconi<\/span> <span class="footer-handle">- falker47<\/span><\/span><\/a>/, 'The signature links to the home, on one line');
+  assert.match(source, /<footer class="site-footer wrap"><a class="footer-home" href="\/"><span><span class="footer-name">Maurizio Falconi<\/span> <span class="footer-handle">falker47<\/span><\/span><\/a>/, 'The signature links to the home, on one line');
   // The footer holds every place to find me, in the monochrome style of the identity card: GitHub's
   // mark, line icons for the rest, each with its name in a label. On the home #contatti stays on the card.
   const footer = source.match(/<footer class="site-footer wrap">[^]*?<\/footer>/)[0];
@@ -92,10 +92,10 @@ function checkStructure(source) {
     [identity.links.tutoring, 'lessons', italianCopy.tutoring], ['/uses/', 'file', italianCopy.navUses],
   ], 'Footer links');
   assert.ok(!footer.includes('id="contatti"') && source.includes('<nav class="contacts" id="contatti"'), '#contatti is the identity card');
-  // The card's GitHub and LinkedIn wear their platform marks; the mail keeps its line icon.
+  // The card's three links wear their platform marks: GitHub, LinkedIn and, for the address, Gmail.
   const card = source.match(/<nav class="contacts"[^]*?<\/nav>/)[0];
   assert.deepEqual(buttons(card.replace(/<a class="contact[^"]*" href="([^"]+)"/g, '<a href="$1"')).map(button => [button.href, button.brand, button.mark]),
-    [[identity.links.github, 'github', 'github'], [identity.links.linkedin, 'linkedin', 'linkedin'], ['mailto:' + identity.email, null, null]], 'Card marks');
+    [[identity.links.github, 'github', 'github'], [identity.links.linkedin, 'linkedin', 'linkedin'], ['mailto:' + identity.email, 'gmail', 'gmail']], 'Card marks');
 }
 
 // Software: the three counts are the toggles; each group lists its projects in data order.

@@ -8,6 +8,7 @@ External action buttons show the mark of the platform they open, left of the lab
 | Google Play | Simple Icons `siGoogleplay` (source: Google Partner Marketing Hub) | simple-icons 16.38.1 | CC0-1.0; Google brand guidelines apply |
 | arXiv | Simple Icons `siArxiv` (source: arxiv.org) | simple-icons 16.38.1 | CC0-1.0; [arXiv brand](https://arxiv.org/about/brand) |
 | Zenodo | Simple Icons `siZenodo` (source: about.zenodo.org) | simple-icons 16.38.1 | CC0-1.0 |
+| Gmail | Simple Icons `siGmail` (source: Google product logos) | simple-icons 16.38.1 | CC0-1.0; Google brand guidelines apply. One-colour mark: the identity card paints it Gmail red `#ea4335` on its mail link |
 | ORCID | Simple Icons `siOrcid` (source: ORCID iD icon graphics on figshare) | simple-icons 16.38.1 | CC0-1.0; [ORCID brand guidelines](https://info.orcid.org/brand-guidelines/) |
 | Nexus Mods | Official emblem, `https://next.nexusmods.com/assets/images/default/logo-emblem.svg` | Retrieved 2026-11-24 in a browser; SHA-256 `039ea05b89f10092b7b684052fa1d02832bd1a606358534ed8767c80f4888418` | Trademark of Black Tree Gaming Ltd. No licence is granted; the emblem is shown unaltered, at icon size, only to identify links to Nexus Mods |
 | OEIS | Official favicon, `https://oeis.org/favicon.svg` | Retrieved 2026-11-24; SHA-256 `94f32c8db8859225dc65a159f65ac3fe7ef475440a846bc4a410c7cdaae60182` | Mark of The OEIS Foundation Inc.; site content CC BY-SA 4.0 ([End-User License Agreement](https://oeis.org/wiki/The_OEIS_End-User_License_Agreement)). Shown unaltered to identify links to oeis.org |

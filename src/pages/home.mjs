@@ -201,7 +201,7 @@ ${raw(primaryCta(t, 'cta', '#progetti'))}</div>
 <div class="person"><span class="portrait-frame"><img class="portrait" src="/assets/images/maurizio-falconi-native.webp" loading="lazy" width="256" height="256" alt="Maurizio Falconi"></span><div class="person-copy"><p class="person-name">Maurizio Falconi</p><p class="person-handle">@falker47</p><p class="person-role">${jobTitle}</p></div></div>
 <p class="identity-intro" data-i18n="intro">${t('intro')}</p>
 
-<nav class="contacts" id="contatti" aria-label="${copy.it.contacts}" data-label="contacts"><a class="contact" href="https://github.com/falker47" data-brand="github">${brand('github')}<span>GitHub</span></a><a class="contact" href="https://www.linkedin.com/in/mauriziofalconi/" data-brand="linkedin">${brand('linkedin')}<span>LinkedIn</span></a><a class="contact contact-mail" href="mailto:maurizio.falconi47@gmail.com" aria-label="${copy.it.email}" data-label="email" title="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>Email</span></a></nav>
+<nav class="contacts" id="contatti" aria-label="${copy.it.contacts}" data-label="contacts"><a class="contact" href="https://github.com/falker47" data-brand="github">${brand('github')}<span>GitHub</span></a><a class="contact" href="https://www.linkedin.com/in/mauriziofalconi/" data-brand="linkedin">${brand('linkedin')}<span>LinkedIn</span></a><a class="contact contact-mail" href="mailto:maurizio.falconi47@gmail.com" aria-label="${copy.it.email}" data-label="email" title="Email" data-brand="gmail">${brand('gmail')}<span>Email</span></a></nav>
 </div></div>
 </section></div></div>
 <div class="home-sections wrap">

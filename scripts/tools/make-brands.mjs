@@ -28,6 +28,8 @@ const simple = [
   ['arxiv', 'siArxiv', 'https://arxiv.org/about/brand'],
   ['zenodo', 'siZenodo', 'https://about.zenodo.org'],
   ['orcid', 'siOrcid', 'https://info.orcid.org/brand-guidelines/'],
+  // The identity card's mail link: the address is a Gmail one.
+  ['gmail', 'siGmail', 'https://about.google/brand-resource-center/'],
 ];
 
 // Official files kept outside the repository; the hash pins the exact bytes used.

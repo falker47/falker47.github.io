@@ -16,7 +16,7 @@ export const footerLinks = [
   ['file', '/uses/', 'navUses'],
 ];
 
-// One footer on every page, in one row: the signature "Maurizio Falconi - falker47", a link to the
+// One footer on every page, in one row: the signature "Maurizio Falconi falker47", a link to the
 // home, then the links; each keeps its name in a label that only wide screens show. On the home the
 // identity card holds #contatti, so the footer's list takes the id only on the other pages.
 export function footer({ route, t, copy }) {
@@ -25,6 +25,6 @@ export function footer({ route, t, copy }) {
     const text = /^[A-Z]/.test(name) ? html`<span class="footer-label">${name}</span>` : html`<span class="footer-label" data-i18n="${name}">${t(name)}</span>`;
     return html`<a href="${href}">${glyph === 'github' ? brand('github') : icon(glyph)}${raw(text)}</a>`;
   }).join('');
-  return html`<footer class="site-footer${home ? ' wrap' : ''}"><a class="footer-home" href="/"><span><span class="footer-name">${profile.name}</span> <span class="footer-handle">- ${profile.handle}</span></span></a>
+  return html`<footer class="site-footer${home ? ' wrap' : ''}"><a class="footer-home" href="/"><span><span class="footer-name">${profile.name}</span> <span class="footer-handle">${profile.handle}</span></span></a>
 <nav${raw(home ? '' : ' id="contatti"')} aria-label="${copy.it.navContact}" data-label="navContact">${raw(links)}</nav></footer>`;
 }
