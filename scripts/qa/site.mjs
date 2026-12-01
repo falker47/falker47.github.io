@@ -76,7 +76,7 @@ export async function* walk(dir) {
 
 // These project sites share the github.io hostname but are deployed by separate repositories.
 const siblingSites = new Set(['camaleonte','SOMMATRIX','ZEROfilez','IBAN-Checker','Codice-Fiscale',
-  'Crack-the-Code','our-soundtrack','mauriziofalconi-ripetizioni']);
+  'Crack-the-Code','our-soundtrack','mauriziofalconi-ripetizioni','PokemonMysteryDungeon-Tools']);
 
 export async function openSite(root = siteRoot, declaredRoutes = routes) {
   const map = JSON.parse(await readFile(join(root, 'data/redirects.json'), 'utf8'));
