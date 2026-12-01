@@ -273,7 +273,7 @@
     function show(position) {
       current = (position + cards.length) % cards.length;
       const card = cards[current];
-      title.textContent = card.dataset.title + ' | ' + card.dataset.meta.replace(' · ', ', ');
+      title.textContent = card.dataset.title + ' - ' + card.dataset.meta.replace(' · ', ', ');
       index.textContent = String(current + 1);
       image.width = Number(card.dataset.width);
       image.height = Number(card.dataset.height);

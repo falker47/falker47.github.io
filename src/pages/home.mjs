@@ -63,7 +63,7 @@ export const graph = [
     "contentUrl": "https://falker47.github.io/assets/images/maurizio-falconi-native.webp",
     "url": "https://falker47.github.io/assets/images/maurizio-falconi-native.webp",
     "name": "Maurizio Falconi (falker47)",
-    "caption": "Ritratto di Maurizio Falconi (falker47)"
+    "caption": "Foto di Maurizio Falconi (falker47)"
   }
 ];
 
