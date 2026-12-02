@@ -99,7 +99,10 @@
      take them in two rows of four. */
   .site-footer nav { flex: 1; gap: 0; margin-inline: -8px; }
   .site-footer nav a { flex: 1 1 0; }
-  .home + .site-footer { padding-block: 6px 2px; }
+  /* More air between the last section's rule and the signature (02/12), taken from the empty top
+     of the 44 px marks and from the padding below them, so the footer still fits at 390×664. */
+  .home + .site-footer { padding-block: 14px 0; }
+  .home + .site-footer nav { margin-top: -5px; }
 }
 @media (max-width: 367px) {
   .site-footer nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
