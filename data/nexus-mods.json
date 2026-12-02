@@ -1,6 +1,6 @@
 {
   "username": "falker47",
-  "checkedOn": "2026-11-30",
+  "checkedOn": "2026-12-02",
   "source": "Nexus Mods GraphQL mods(filter: uploaderId)",
   "totalCount": 27,
   "mods": [
@@ -10,8 +10,8 @@
       "kind": "mod",
       "game": "Hogwarts Legacy",
       "category": "Tools and Utilities",
-      "downloads": 10589,
-      "endorsements": 156,
+      "downloads": 10636,
+      "endorsements": 157,
       "url": "https://www.nexusmods.com/hogwartslegacy/mods/2414",
       "image": null
     },
@@ -21,7 +21,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Immersion",
-      "downloads": 425,
+      "downloads": 428,
       "endorsements": 9,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192394",
       "image": {
@@ -37,7 +37,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 414,
+      "downloads": 415,
       "endorsements": 12,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197092",
       "image": {
@@ -53,7 +53,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Patches",
-      "downloads": 375,
+      "downloads": 378,
       "endorsements": 8,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192204",
       "image": {
@@ -69,7 +69,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Guilds/Factions",
-      "downloads": 256,
+      "downloads": 257,
       "endorsements": 12,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/193883",
       "image": null
@@ -80,7 +80,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 231,
+      "downloads": 235,
       "endorsements": 6,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197145",
       "image": {
@@ -96,8 +96,8 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Spells & Enchantments",
-      "downloads": 214,
-      "endorsements": 7,
+      "downloads": 216,
+      "endorsements": 8,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/198756",
       "image": null
     },
@@ -123,7 +123,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Immersion",
-      "downloads": 85,
+      "downloads": 86,
       "endorsements": 3,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192424",
       "image": {
@@ -171,7 +171,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Quests and Adventures",
-      "downloads": 38,
+      "downloads": 39,
       "endorsements": 1,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192318",
       "image": {
@@ -198,6 +198,22 @@
       }
     },
     {
+      "modId": 192264,
+      "name": "Hearthfire Multiple Adoptions Expanded",
+      "kind": "translation",
+      "game": "Skyrim Special Edition",
+      "category": "Gameplay",
+      "downloads": 31,
+      "endorsements": 1,
+      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192264",
+      "image": {
+        "src": "/assets/nexus/192264.webp",
+        "width": 385,
+        "height": 216,
+        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192264/192264-1789821454-1654082245.png"
+      }
+    },
+    {
       "modId": 192352,
       "name": "My Home is Your Home (MHiYH 2plus) - SSE",
       "kind": "translation",
@@ -211,22 +227,6 @@
         "width": 385,
         "height": 216,
         "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192352/192352-1789824097-307206086.png"
-      }
-    },
-    {
-      "modId": 192264,
-      "name": "Hearthfire Multiple Adoptions Expanded",
-      "kind": "translation",
-      "game": "Skyrim Special Edition",
-      "category": "Gameplay",
-      "downloads": 28,
-      "endorsements": 1,
-      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192264",
-      "image": {
-        "src": "/assets/nexus/192264.webp",
-        "width": 385,
-        "height": 216,
-        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192264/192264-1789821454-1654082245.png"
       }
     },
     {
@@ -390,6 +390,22 @@
       }
     },
     {
+      "modId": 198611,
+      "name": "Jiub's Opus",
+      "kind": "translation",
+      "game": "Skyrim Special Edition",
+      "category": "Patches",
+      "downloads": 7,
+      "endorsements": 0,
+      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/198611",
+      "image": {
+        "src": "/assets/nexus/198611.webp",
+        "width": 385,
+        "height": 216,
+        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/198611/198611-1794261136-438379732.png"
+      }
+    },
+    {
       "modId": 197077,
       "name": "Better Telekinesis - NG",
       "kind": "translation",
@@ -403,22 +419,6 @@
         "width": 385,
         "height": 216,
         "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/197077/197077-1793129994-872817297.png"
-      }
-    },
-    {
-      "modId": 198611,
-      "name": "Jiub's Opus",
-      "kind": "translation",
-      "game": "Skyrim Special Edition",
-      "category": "Patches",
-      "downloads": 6,
-      "endorsements": 0,
-      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/198611",
-      "image": {
-        "src": "/assets/nexus/198611.webp",
-        "width": 385,
-        "height": 216,
-        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/198611/198611-1794261136-438379732.png"
       }
     }
   ]
