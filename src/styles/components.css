@@ -76,7 +76,7 @@
   padding-block: 16px 24px; border-top: 1px solid var(--rule);
 }
 .site-footer .footer-home { flex: none; color: var(--paper); white-space: nowrap; }
-.footer-name { font: 600 15px/1.4 var(--name); }
+.footer-name { font: 600 13px/1.4 var(--name); }
 .footer-handle { color: var(--muted); font: 12px/1.5 var(--mono); }
 .footer-home .footer-name { text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color .16s, color .16s; }
 .site-footer .footer-home:is(:hover, :focus-visible, [data-preview="hover"]) .footer-name { color: var(--blue); text-decoration-color: currentColor; }
