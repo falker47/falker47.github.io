@@ -1,6 +1,6 @@
 {
   "username": "falker47",
-  "checkedOn": "2026-12-02",
+  "checkedOn": "2026-12-03",
   "source": "Nexus Mods GraphQL mods(filter: uploaderId)",
   "totalCount": 27,
   "mods": [
@@ -10,7 +10,7 @@
       "kind": "mod",
       "game": "Hogwarts Legacy",
       "category": "Tools and Utilities",
-      "downloads": 10636,
+      "downloads": 10676,
       "endorsements": 157,
       "url": "https://www.nexusmods.com/hogwartslegacy/mods/2414",
       "image": null
@@ -37,7 +37,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 415,
+      "downloads": 419,
       "endorsements": 12,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197092",
       "image": {
@@ -53,7 +53,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Patches",
-      "downloads": 378,
+      "downloads": 380,
       "endorsements": 8,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192204",
       "image": {
@@ -69,7 +69,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Guilds/Factions",
-      "downloads": 257,
+      "downloads": 258,
       "endorsements": 12,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/193883",
       "image": null
@@ -80,7 +80,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 235,
+      "downloads": 242,
       "endorsements": 6,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197145",
       "image": {
@@ -96,7 +96,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Spells & Enchantments",
-      "downloads": 216,
+      "downloads": 221,
       "endorsements": 8,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/198756",
       "image": null
@@ -107,7 +107,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 151,
+      "downloads": 154,
       "endorsements": 6,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/196979",
       "image": {
@@ -139,7 +139,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Spells & Enchantments",
-      "downloads": 77,
+      "downloads": 79,
       "endorsements": 1,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/196616",
       "image": {
@@ -171,7 +171,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Quests and Adventures",
-      "downloads": 39,
+      "downloads": 41,
       "endorsements": 1,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192318",
       "image": {
@@ -187,7 +187,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Weapons",
-      "downloads": 32,
+      "downloads": 34,
       "endorsements": 0,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192150",
       "image": {
@@ -203,7 +203,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Gameplay",
-      "downloads": 31,
+      "downloads": 32,
       "endorsements": 1,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192264",
       "image": {
@@ -219,7 +219,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Followers & Companions - Creatures",
-      "downloads": 31,
+      "downloads": 32,
       "endorsements": 0,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192352",
       "image": {
@@ -235,7 +235,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Utilities",
-      "downloads": 26,
+      "downloads": 28,
       "endorsements": 0,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192291",
       "image": {
@@ -251,7 +251,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Miscellaneous",
-      "downloads": 24,
+      "downloads": 25,
       "endorsements": 3,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197146",
       "image": {
@@ -262,12 +262,28 @@
       }
     },
     {
+      "modId": 192165,
+      "name": "Enchanter - More Enchantments",
+      "kind": "translation",
+      "game": "Skyrim Special Edition",
+      "category": "Skills and Leveling",
+      "downloads": 24,
+      "endorsements": 0,
+      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192165",
+      "image": {
+        "src": "/assets/nexus/192165.webp",
+        "width": 385,
+        "height": 216,
+        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192165/192165-1789820416-156792973.png"
+      }
+    },
+    {
       "modId": 192168,
       "name": "Soarin' Over Skyrim 1.4.6",
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Magic - Spells & Enchantments",
-      "downloads": 23,
+      "downloads": 24,
       "endorsements": 0,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192168",
       "image": {
@@ -294,28 +310,12 @@
       }
     },
     {
-      "modId": 192165,
-      "name": "Enchanter - More Enchantments",
-      "kind": "translation",
-      "game": "Skyrim Special Edition",
-      "category": "Skills and Leveling",
-      "downloads": 22,
-      "endorsements": 0,
-      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192165",
-      "image": {
-        "src": "/assets/nexus/192165.webp",
-        "width": 385,
-        "height": 216,
-        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192165/192165-1789820416-156792973.png"
-      }
-    },
-    {
       "modId": 192290,
       "name": "Smart Cast - Faster checks edition (Turbo mod)",
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 20,
+      "downloads": 21,
       "endorsements": 0,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192290",
       "image": {
@@ -347,7 +347,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Cheats and God items",
-      "downloads": 19,
+      "downloads": 20,
       "endorsements": 0,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/193424",
       "image": {
@@ -379,7 +379,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Followers & Companions",
-      "downloads": 11,
+      "downloads": 13,
       "endorsements": 0,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/194441",
       "image": {
