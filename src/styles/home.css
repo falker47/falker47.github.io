@@ -442,15 +442,19 @@ h1 {font-size:clamp(46px,4.05vw,61px);margin:32px 0;line-height:1.06}
 /* Phones (review of 28/11): the first screen holds the title, the action, the identity card,
    both section rows and, since 01/12, the footer's row of marks, as on the desktop (since 02/12
    with the signature above them). The diagram needs more height than a phone has, so it stays from
-   600 px; the title takes two lines and the card a little less air. */
+   600 px; the title takes two lines and the card a little less air. Since 04/12 the title sits 8 px
+   lower under the header; to keep the footer in, the card gives back 14 px: 2 px above its paragraph,
+   2 px between its rule and the contacts, 10 px under them (their 44 px targets already leave air
+   around the labels). */
 @media(max-width:599px) {
 .engine-figure {display:none}
-.hero {gap:10px;padding-top:5px}
+.hero {gap:10px;padding-top:13px}
+.identity-core {padding-bottom:8px}
 .hero-lead h1 {margin-bottom:8px}
 .hero-lead h1>span {text-wrap:balance}
 .hero-lead h1>span>br {display:none}
-.identity-intro {line-height:1.5;margin-top:12px}
-.contacts {margin-top:10px;padding-top:4px}
+.identity-intro {line-height:1.5;margin-top:10px}
+.contacts {margin-top:10px;padding-top:2px}
 .hero-band>.wrap {padding-bottom:8px}
 }
 /* Tablets (review of 01/12): header to footer on one screen (768×1024), the title on two lines

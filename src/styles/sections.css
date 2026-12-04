@@ -411,8 +411,10 @@ a.result:hover .result-label {color:var(--paper)}
 /* Phones: the line of contents under the title, the plus on the title's line; the chapter names
    only for screen readers, the segment in the middle of its 44 px target. */
 @media(max-width:699px) {
-/* Tighter rows, so the footer's row of marks still fits the first screen (01/12). */
+/* Tighter rows, so the footer's row of marks still fits the first screen (01/12). "Su di me" takes
+   6 px more under the hero band, whose edge weighs more than a rule (04/12). */
 .about,.work {padding:2px 0}
+.about {padding-top:8px}
 .work {margin-bottom:0}
 /* The title and its line of contents a pixel up: 10 px from the rule above to the capitals and
    from the last baseline to the rule below. */
