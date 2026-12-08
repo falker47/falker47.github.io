@@ -117,8 +117,9 @@
   .facts dt { font-size: var(--label); line-height: 1.7; }
   .facts dd { font-size: 15px; line-height: 1.5; }
   .detail-links { gap: 0 28px; margin-top: 8px; }
-  .detail-fold > summary h2 { font-size: 22px; }
-  .fold-teaser { display: block; }
+  /* The title keeps its line; the line of contents beside it wraps when the row is short. */
+  .detail-fold > summary h2 { flex-shrink: 0; font-size: 22px; }
+  .fold-teaser { display: block; min-width: 0; text-wrap: balance; }
   .detail-fold > summary:has(.fold-teaser)::after { margin-left: 0; }
 }
 @media (min-width: 900px) {
