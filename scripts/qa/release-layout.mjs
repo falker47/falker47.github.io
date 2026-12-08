@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { auditRoutes } from './audit-routes.mjs';
-import { homeStates, options, qaRequire, viewports, visitReviewState, withBrowser } from './browser.mjs';
+import { homeStates, options, qaRequire, viewports, visit, visitReviewState, withBrowser } from './browser.mjs';
 import { isolateNetwork } from './network.mjs';
 import { localPath, siteRoot } from './serve.mjs';
 
@@ -112,18 +112,47 @@ await withBrowser(async (browser, origin) => {
       } finally { await page.close(); }
     }
   }
-  // First screen: with both sections closed, the home shows everything from the header to the footer
-  // without scrolling: the title, the action, the identity card, the two section rows and the footer's
-  // row, on an iPhone under Safari's bars (390×664), a tablet (768×1024) and the desktop.
+  // First screen (no needless vertical scrolling, 08/12): with its sections and rows closed, every page
+  // shows everything from the header to the footer without scrolling, and no control waits below the
+  // screen's edge, on an iPhone under Safari's bars (390×664), a tablet (768×1024) and two desktops.
+  // On the home that is the title, the action, the identity card, the two section rows and the footer's
+  // row. The tester page counts each of its two paths, open, as a screen of its own.
   const screens = [{ width: 390, height: 664 }, { width: 768, height: 1024 }, { width: 1280, height: 720 }, viewports[0]];
-  for (const lang of langs) for (const viewport of screens) {
+  // Long by nature, so they may scroll, with their first actions in view: the Social Viewer privacy
+  // policy (the full text of both editions, its sections already folded; the editions' switch on top)
+  // and, on a phone, the four recommendations one under the other (the first with its Amazon link).
+  const longByNature = new Map([
+    ['/projects/social-viewer/privacy/', { when: () => true, inView: '.policy-editions a' }],
+    ['/uses/', { when: viewport => viewport.width < 600, inView: '.detail-pick a' }],
+  ]);
+  const tester = '/projects/social-viewer/test/';
+  const firstScreens = [...routes.filter(route => !route.stub && route.path !== '/styleguide/').map(route => route.path),
+    tester + '#returning', tester + '#first-time'];
+  for (const path of firstScreens) for (const lang of langs) for (const viewport of screens) {
     const page = await browser.newPage({ viewport, locale: lang, reducedMotion: 'reduce', deviceScaleFactor: 1, serviceWorkers: 'block' });
     try {
       const network = await isolateNetwork(page.context(), origin);
-      await visitReviewState(page, origin, '/', lang);
-      const bottom = Math.round(await page.locator('.site-footer').evaluate(node => node.getBoundingClientRect().bottom));
-      const row = { path: '/ first screen', lang, width: viewport.width, height: viewport.height, footerBottom: bottom };
-      if (bottom > viewport.height) row.error = 'The footer ends at ' + bottom + ' px, below the first screen';
+      await visit(page, origin, path, lang);
+      const long = longByNature.get(path);
+      const measured = await page.evaluate(inView => {
+        const shown = node => node.checkVisibility({ visibilityProperty: true });
+        const below = [...document.querySelectorAll('a[href], button, summary, input, select, textarea')]
+          .filter(node => shown(node) && node.getBoundingClientRect().bottom > innerHeight + .5)
+          .map(node => (node.textContent.trim() || node.getAttribute('aria-label') || node.tagName).replace(/\s+/g, ' ').slice(0, 30));
+        const first = inView && [...document.querySelectorAll(inView)].find(shown);
+        return {
+          overflow: Math.max(0, document.documentElement.scrollHeight - innerHeight),
+          footerBottom: Math.round(document.querySelector('.site-footer').getBoundingClientRect().bottom),
+          below, firstActionBottom: first ? Math.round(first.getBoundingClientRect().bottom) : null,
+        };
+      }, long?.inView);
+      const row = { path: path + ' first screen', lang, width: viewport.width, height: viewport.height, ...measured };
+      if (long?.when(viewport)) {
+        row.longByNature = true;
+        if (!(measured.firstActionBottom <= viewport.height)) row.error = 'Its first action (' + long.inView + ') is below the first screen';
+      } else if (measured.overflow || measured.below.length) {
+        row.error = 'Scrolls ' + measured.overflow + ' px past the first screen; below its edge: ' + (measured.below.join(', ') || 'no control');
+      }
       rows.push(row);
       network();
     } finally { await page.close(); }

@@ -1,8 +1,8 @@
 import projects from '../../data/projects.json' with { type: 'json' };
 import research from '../../data/research.json' with { type: 'json' };
-import { html, raw } from '../lib/html.mjs';
+import { html } from '../lib/html.mjs';
 import { label } from '../partials/components.mjs';
-import { action, detailPage, projectFacts, section } from '../partials/detail-page.mjs';
+import { action, detailPage, folds, projectFacts, section } from '../partials/detail-page.mjs';
 
 const project = projects.find(item => item.id === research.id);
 const repository = research.repositories.find(item => item.project === research.id).url;
@@ -24,17 +24,16 @@ export const page = {
   ],
 };
 
-// The same texts as the Research tab of the home, followed by the arXiv title and a longer summary.
+// Each paper is a row that opens, titled as in the Research tab of the home ("Paper I · arXiv …" as
+// its line of contents): the result, the line, then the arXiv title and a longer summary.
 function publication(t, paper) {
   const home = 'paper' + paper.number, key = 'researchPaper' + paper.number;
-  return html`<li class="detail-paper">
-    <p class="detail-meta">Paper ${paper.number} · arXiv ${paper.arxiv}</p>
-    <h3>${label(t, home + 'Title')}</h3>
+  return section(t, home + 'Title', html`<div class="detail-paper">
     <p class="detail-result">${label(t, home + 'Highlight')}</p>
     <p>${label(t, home + 'Line')}</p>
     <p class="detail-source" lang="en"><a href="${paper.url}">${label(t, key + 'Title')} <span aria-hidden="true">↗</span></a></p>
     <p>${label(t, key + 'Summary')}</p>
-  </li>`;
+  </div>`, 'paper-' + paper.number.toLowerCase(), html`Paper ${paper.number} · arXiv ${paper.arxiv}`);
 }
 
 export function render(ctx) {
@@ -44,10 +43,12 @@ export function render(ctx) {
     kicker: 'research', media: project.cover, altKey: 'researchImageAlt',
     spec: projectFacts(t, project),
     actions: [action(t, repo.url, 'researchRepoLink'), action(t, research.zenodo.url, 'researchZenodoLink')],
-    body: [
-      section(t, 'researchProgramName', html`<p>${label(t, 'researchProgramSummary')}</p>`, 'ringmin'),
-      section(t, 'researchPublications', html`<ol class="detail-list">${raw(research.papers.map(paper => publication(t, paper)).join('\n'))}</ol>`, 'pubblicazioni'),
-      section(t, 'researchReproTitle', html`<p>${label(t, 'researchReproText')}</p>`, 'riproducibilita'),
-    ].join('\n'),
+    // The programme and how to reproduce it share the first row; each paper has its own.
+    body: folds([
+      section(t, 'researchProgramName', html`<p>${label(t, 'researchProgramSummary')}</p>
+    <h3 id="riproducibilita">${label(t, 'researchReproTitle')}</h3>
+    <p>${label(t, 'researchReproText')}</p>`, 'ringmin'),
+      ...research.papers.map(paper => publication(t, paper)),
+    ]),
   });
 }

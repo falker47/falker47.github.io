@@ -3,23 +3,20 @@ import projects from '../../../data/projects.json' with { type: 'json' };
 import it from '../../../data/i18n/it.json' with { type: 'json' };
 import { html, raw } from '../../lib/html.mjs';
 import { actionLink, label, localized, primaryCta } from '../../partials/components.mjs';
-import { cover as coverFigure, crumb, projectFacts, section } from '../../partials/detail-page.mjs';
+import { cover as coverFigure, crumb, folds, projectFacts, section } from '../../partials/detail-page.mjs';
 import { renderTest } from './test.mjs';
 
 const project = projects.find(item => item.id === 'social-viewer');
 const link = type => project.links.find(item => item.type === type).url;
 const privacy = readFileSync(new URL('./privacy.html', import.meta.url), 'utf8');
-// Every rendition up to the original, so the cover fills its column (5 of 12 parts from 900 px).
 const cover = project.cover;
-const max = Math.max(...cover.variants.filter(v => v.width <= cover.nativeWidth).map(v => v.width));
-const coverSizes = `(min-width: 900px) min(${max}px, calc((min(100vw, 1504px) - 170px) * 0.42)), min(${max}px, calc(100vw - 32px))`;
 
 function renderProduct(ctx) {
   const { t } = ctx;
   return html`<main id="main" tabindex="-1" class="sv sv-product detail-page">
   ${raw(crumb(ctx))}
-  <article class="detail-top detail-narrow" aria-labelledby="page-title">
-    ${raw(coverFigure(cover, { sizes: coverSizes }))}
+  <article class="detail-top" aria-labelledby="page-title">
+    ${raw(coverFigure(cover))}
     <div class="detail-text"><p class="detail-kicker">${label(t, 'apps')}</p>
       <h1 id="page-title">${project.title}</h1>
       <p class="detail-lead">${localized(project.summary)}</p>
@@ -31,9 +28,9 @@ function renderProduct(ctx) {
       </div>
     </div>
   </article>
-  ${raw(section(t, 'svHowTitle', html`<ul class="detail-list sv-points">
+  ${raw(folds([section(t, 'svHowTitle', html`<ul class="detail-list sv-points">
     ${raw(['svShare', 'svRead', 'svHistory'].map(key => html`<li><p>${label(t, key)}</p></li>`).join(''))}
-  </ul>`, 'come-funziona'))}
+  </ul>`, 'come-funziona')]))}
 </main>`;
 }
 

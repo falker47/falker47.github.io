@@ -86,8 +86,10 @@
 .site-footer nav :is(.icon, .brand) { width: 18px; height: 18px; }
 .footer-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .site-footer nav a:is(:hover, :focus-visible, [data-preview="hover"]) { color: var(--paper); text-decoration: underline; text-underline-offset: 5px; }
-/* On the home the last section's rule already closes the page above the footer. */
+/* On the home the last section's rule already closes the page above the footer; the other pages
+   close as tightly (08/12). */
 .home + .site-footer { border-top: 0; padding-block: 4px; }
+.page > .site-footer { padding-block: 8px 12px; }
 .footer-sign { display: none; margin: 0; text-align: center; }
 @media (max-width: 599px) {
   .site-footer { flex-wrap: wrap; row-gap: 0; }
@@ -102,6 +104,8 @@
   /* More air between the last section's rule and the signature (02/12), taken from the empty top
      of the 44 px marks and from the padding below them, so the footer still fits at 390×664. */
   .home + .site-footer { padding-block: 14px 0; }
+  /* The other pages end as tightly, so their first screen keeps the footer too (08/12). */
+  .page > .site-footer { padding-block: 8px 0; }
   .home + .site-footer nav { margin-top: -5px; }
 }
 @media (max-width: 367px) {

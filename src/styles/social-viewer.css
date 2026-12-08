@@ -4,7 +4,7 @@ body:has(.sv) .site-footer { margin-top: auto; }
 .sv {
   --blue: var(--social-accent);
   width: 100%; max-width: 1120px; margin-inline: auto;
-  padding-block: 8px clamp(28px, 4vw, 64px);
+  padding-block: 8px 16px;
 }
 .sv-kicker, .sv-status, .sv-step-number, .policy-editions, .policy-heading .meta, .sv-test .sv-kicker {
   font: 400 var(--label)/1.5 var(--mono);
@@ -16,9 +16,9 @@ body:has(.sv) .site-footer { margin-top: auto; }
   display: inline-flex; align-items: center; gap: 8px; min-height: var(--target);
 }
 .sv-test-head h1 a:hover, .policy-brand a:hover { color: var(--social-accent); }
-.sv-product { max-width: none; padding-block: 8px 64px; }
+.sv-product { max-width: none; padding-block: 0 16px; }
 .sv-product .detail-kicker { color: var(--social-accent); }
-.sv-product .sv-actions { gap: 8px 24px; margin-top: 16px; }
+.sv-product .sv-actions { gap: 4px 24px; margin-top: 10px; }
 .sv-product .primary-cta { --blue: var(--social-accent); }
 .sv-points li p { color: var(--secondary); }
 
@@ -53,6 +53,8 @@ body:has(.sv) .site-footer { margin-top: auto; }
   scroll-margin-block-start: 100vh;
 }
 .sv-path-panel:target { display: block; }
+/* Once a path is open, its steps take the room of the help line. */
+.sv-picker:has(.sv-path-panel:target) .sv-help { display: none; }
 .sv-steps { margin: 12px 0 8px; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
 .sv-steps a { display: flex; gap: 12px; border-bottom: 1px solid var(--rule); text-decoration: none; font-weight: 600; }
 .sv-step-number { color: var(--muted); min-width: 2ch; }
@@ -96,7 +98,7 @@ html[data-lang="en"] .sv-policy [data-panel="it"] { display: none; }
 .policy-footer a { display: inline-flex; align-items: center; min-height: var(--target); }
 
 @media (max-width: 759px) {
-  .sv { padding-block: 16px 28px; }
+  .sv:not(.sv-product) { padding-block: 8px 16px; }
   .sv-test-head h1 { margin-block: 4px 8px; }
   .sv-test { grid-template-columns: minmax(0, 1fr); grid-template-areas: "crumb" "head" "picker" "facts" "foot"; gap: 12px; }
   .sv-test-head h1 { font-size: 32px; }
@@ -111,7 +113,20 @@ html[data-lang="en"] .sv-policy [data-panel="it"] { display: none; }
   .policy-heading .meta { display: grid; }
 }
 @media (max-width: 599px) {
-  /* On a phone the title already links back to Social Viewer; keep both paths in one screen. */
-  .sv-test { grid-template-areas: "head" "picker" "facts" "foot"; }
-  .sv-test > .detail-crumbs { display: none; }
+  /* On a phone the title already links back to Social Viewer and the site's footer follows the
+     page, so the crumb and the studio line give way: the page holds the first screen (08/12). Once a
+     path is open its steps take the room of the lead and of the help line. */
+  .sv-test { grid-template-areas: "head" "picker" "facts"; }
+  .sv-test > .detail-crumbs, .sv-test-foot { display: none; }
+  .sv-test:has(.sv-path-panel:target) :is(.sv-lead, .sv-test-meta) { display: none; }
+  .sv-test:has(.sv-path-panel:target) { gap: 8px; padding-bottom: 4px; }
+  .sv-test:has(.sv-path-panel:target) .sv-test-head h1 { margin-block: 0; font-size: 28px; }
+  .sv-test:has(.sv-path-panel:target) .sv-picker { padding: 12px; }
+  .sv-test:has(.sv-path-panel:target) .sv-steps { margin-block: 6px; }
+  .sv-test:has(.sv-path-panel:target) .sv-requirements div { padding-block: 2px; }
+  /* The question stays for screen readers, and the note that only repeats the steps gives way to
+     the reminder about the Google email. */
+  .sv-test:has(.sv-path-panel:target) .sv-picker h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sv-path-panel > p:first-child:not(:has(strong)), .sv-path-panel > p:first-child > :is([data-i18n="svFirstNote"], br) { display: none; }
+  .sv-test:has(.sv-path-panel:target) .sv-choices { margin-top: 8px; }
 }

@@ -1,7 +1,7 @@
 import uses from '../../data/uses.json' with { type: 'json' };
 import { html, raw } from '../lib/html.mjs';
 import { label } from '../partials/components.mjs';
-import { action, detailPage, facts, section } from '../partials/detail-page.mjs';
+import { detailPage, facts, folds, section } from '../partials/detail-page.mjs';
 import { icon } from '../partials/icons.mjs';
 
 const variants = [480, 960, 1440].map(width => ({
@@ -28,15 +28,18 @@ function recommendation(t, item) {
 
 export function render(ctx) {
   const { t } = ctx;
+  // A slim top (the cover as a thumbnail, the facts in a row), then the four picks two by two, the
+  // Amazon statement always in view and the editorial criterion as a row that opens.
   return detailPage(ctx, {
-    compact: true, kicker: 'usesPageKicker', media: cover, altKey: 'usesImageAlt',
-    back: { href: '/', text: 'Home' },
+    className: 'detail-uses', kicker: 'usesPageKicker', media: cover, altKey: 'usesImageAlt',
+    back: { href: '/', text: 'Home' }, sizes: '(min-width: 600px) 160px, 136px',
     spec: facts(t, [
       ['specKind', label(t, 'usesSpecKind')], ['usesSpecCount', String(picks.length)], ['specWhere', label(t, 'usesSpecWhere')],
     ]),
-    actions: [action(t, '#consigli', 'usesSeePicks')],
-    body: section(t, 'usesPicksTitle', html`<ul class="detail-list detail-picks">${raw(picks.map(item => recommendation(t, item)).join('\n'))}</ul>`, 'consigli')
-      + section(t, 'usesEditorialTitle', html`<p>${label(t, 'usesEditorialText')}</p>`, 'criterio')
-      + section(t, 'usesDisclosureTitle', html`<p>${label(t, 'usesDisclosure')}</p>`, 'affiliazione'),
+    actions: [],
+    body: html`<section class="uses-picks" id="consigli" aria-labelledby="consigli-title"><h2 id="consigli-title" class="sr-only">${label(t, 'usesPicksTitle')}</h2>
+    <ul class="detail-list detail-picks">${raw(picks.map(item => recommendation(t, item)).join('\n'))}</ul></section>
+  <section class="uses-note" id="affiliazione" aria-labelledby="affiliazione-title"><h2 id="affiliazione-title">${label(t, 'usesDisclosureTitle')}</h2> <p>${label(t, 'usesDisclosure')}</p></section>`
+      + folds([section(t, 'usesEditorialTitle', html`<p>${label(t, 'usesEditorialText')}</p>`, 'criterio')]),
   });
 }

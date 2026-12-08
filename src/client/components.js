@@ -317,9 +317,15 @@
   // A section the reader opens comes into view: its title 76 px below the top. "Su di me" shows the
   // whole slide and its controls: when the title does not fit with them (a phone), the carousel
   // takes the screen under the header, centred in what is left.
+  // A row of a project page moves the page only as far as its text needs, its title never under the
+  // header.
   function frame(details) {
     const carousel = details.querySelector('.about-carousel');
     const room = innerHeight - bar;
+    if (details.matches('.detail-fold')) {
+      const box = details.getBoundingClientRect();
+      return scrollY + Math.min(Math.max(0, box.bottom - innerHeight + 16), box.top - offset);
+    }
     let top = details.getBoundingClientRect().top - offset;
     if (carousel && details.getBoundingClientRect().height > room - (offset - bar)) {
       const box = carousel.getBoundingClientRect();
@@ -329,7 +335,7 @@
   }
   // Only an opening asked by the reader on the title row (a deep link scrolls on its own), once the
   // opening animation has ended and the section has its full height.
-  for (const details of document.querySelectorAll('details.about, details.work')) {
+  for (const details of document.querySelectorAll('details.about, details.work, details.detail-fold')) {
     let asked = false;
     details.querySelector(':scope > summary').addEventListener('click', () => { asked = !revealing; });
     details.addEventListener('toggle', () => {
