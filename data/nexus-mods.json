@@ -1,6 +1,6 @@
 {
   "username": "falker47",
-  "checkedOn": "2026-12-07",
+  "checkedOn": "2026-12-08",
   "source": "Nexus Mods GraphQL mods(filter: uploaderId)",
   "totalCount": 27,
   "mods": [
@@ -10,8 +10,8 @@
       "kind": "mod",
       "game": "Hogwarts Legacy",
       "category": "Tools and Utilities",
-      "downloads": 10809,
-      "endorsements": 162,
+      "downloads": 10831,
+      "endorsements": 163,
       "url": "https://www.nexusmods.com/hogwartslegacy/mods/2414",
       "image": null
     },
@@ -21,7 +21,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Immersion",
-      "downloads": 438,
+      "downloads": 439,
       "endorsements": 9,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192394",
       "image": {
@@ -53,7 +53,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Patches",
-      "downloads": 388,
+      "downloads": 392,
       "endorsements": 8,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192204",
       "image": {
@@ -69,7 +69,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Guilds/Factions",
-      "downloads": 261,
+      "downloads": 263,
       "endorsements": 12,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/193883",
       "image": null
@@ -80,8 +80,8 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 248,
-      "endorsements": 6,
+      "downloads": 253,
+      "endorsements": 7,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197145",
       "image": {
         "src": "/assets/nexus/197145.webp",
@@ -96,7 +96,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Spells & Enchantments",
-      "downloads": 230,
+      "downloads": 234,
       "endorsements": 8,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/198756",
       "image": null
@@ -139,7 +139,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Spells & Enchantments",
-      "downloads": 85,
+      "downloads": 86,
       "endorsements": 1,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/196616",
       "image": {
@@ -235,7 +235,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Utilities",
-      "downloads": 31,
+      "downloads": 32,
       "endorsements": 0,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192291",
       "image": {
@@ -243,6 +243,22 @@
         "width": 385,
         "height": 216,
         "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192291/192291-1789816344-565831651.png"
+      }
+    },
+    {
+      "modId": 197146,
+      "name": "DMMF - Multilingual Notifications",
+      "kind": "mod",
+      "game": "Skyrim Special Edition",
+      "category": "Miscellaneous",
+      "downloads": 27,
+      "endorsements": 3,
+      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197146",
+      "image": {
+        "src": "/assets/nexus/197146.webp",
+        "width": 385,
+        "height": 216,
+        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/197146/197146-1793175810-735769804.png"
       }
     },
     {
@@ -275,22 +291,6 @@
         "width": 385,
         "height": 216,
         "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192168/192168-1789657146-1635287359.png"
-      }
-    },
-    {
-      "modId": 197146,
-      "name": "DMMF - Multilingual Notifications",
-      "kind": "mod",
-      "game": "Skyrim Special Edition",
-      "category": "Miscellaneous",
-      "downloads": 26,
-      "endorsements": 3,
-      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197146",
-      "image": {
-        "src": "/assets/nexus/197146.webp",
-        "width": 385,
-        "height": 216,
-        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/197146/197146-1793175810-735769804.png"
       }
     },
     {
