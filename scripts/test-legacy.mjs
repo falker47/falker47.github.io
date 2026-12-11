@@ -8,11 +8,11 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import profile from '../data/profile.json' with { type: 'json' };
 import manifest from '../legacy/sha256.json' with { type: 'json' };
-import { sitemap } from '../src/lib/sitemap.mjs';
+import { projectSites, sitemap } from '../src/lib/sitemap.mjs';
 import { origin, routes } from '../src/routes.mjs';
 import { startServer } from './qa/serve.mjs';
 import { openSite, routeFor, siteRoot, tags, walk } from './qa/site.mjs';
-import { validateCanonical, validateSitemap } from './validate-migration.mjs';
+import { validateCanonical, validateProjectSitemap, validateSitemap } from './validate-migration.mjs';
 import { legacyTarget } from '../src/pages/redirect.mjs';
 
 const site = await openSite();
@@ -122,6 +122,20 @@ test('sitemap reflects canonical indexable routes, dates and the new portrait', 
   assert.ok(preview.includes('<loc>' + origin + '/research/</loc>'));
   assert.ok(preview.includes('<lastmod>2026-10-01</lastmod>'));
   for (const { path } of extra.slice(1)) assert.ok(!preview.includes(origin + path));
+});
+
+test('project sitemap lists the sites other repositories publish on this origin, undated', async () => {
+  const xml = await readFile(join(siteRoot, 'sitemap-projects.xml'), 'utf8');
+  await validateProjectSitemap(site, xml);
+  for (const path of ['/IBAN-Checker/', '/camaleonte/', '/mauriziofalconi-ripetizioni/'])
+    assert.ok(xml.includes('<loc>' + origin + path + '</loc>'), path);
+  assert.ok(!xml.includes('<lastmod>'));
+  await assert.rejects(validateProjectSitemap(site, xml.replace(origin + '/IBAN-Checker/', origin + '/research/')));
+  await assert.rejects(validateProjectSitemap(site, xml.replace(/<url>[\s\S]*?<\/url>/, '')));
+  const shown = { links: [{ type: 'demo', url: origin + '/A/' }, { type: 'repo', url: origin + '/R/' },
+    { type: 'demo', url: 'https://profgecko.vercel.app/' }] };
+  const hidden = { hidden: true, links: [{ type: 'demo', url: origin + '/B/' }] };
+  assert.deepEqual(projectSites([shown, hidden], origin + '/A/'), [{ path: '/A/' }]);
 });
 
 test('validator rejects mismatched refresh, noindex stubs and non-self canonicals', () => {
