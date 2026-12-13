@@ -1,6 +1,6 @@
 {
   "username": "falker47",
-  "checkedOn": "2026-12-12",
+  "checkedOn": "2026-12-13",
   "source": "Nexus Mods GraphQL mods(filter: uploaderId)",
   "totalCount": 27,
   "mods": [
@@ -10,10 +10,26 @@
       "kind": "mod",
       "game": "Hogwarts Legacy",
       "category": "Tools and Utilities",
-      "downloads": 10939,
-      "endorsements": 164,
+      "downloads": 10978,
+      "endorsements": 166,
       "url": "https://www.nexusmods.com/hogwartslegacy/mods/2414",
       "image": null
+    },
+    {
+      "modId": 197092,
+      "name": "Slow Time Edit Extended",
+      "kind": "mod",
+      "game": "Skyrim Special Edition",
+      "category": "Magic - Gameplay",
+      "downloads": 450,
+      "endorsements": 14,
+      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197092",
+      "image": {
+        "src": "/assets/nexus/197092.webp",
+        "width": 385,
+        "height": 216,
+        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/197092/197092-1793137809-522329059.png"
+      }
     },
     {
       "modId": 192394,
@@ -32,28 +48,12 @@
       }
     },
     {
-      "modId": 197092,
-      "name": "Slow Time Edit Extended",
-      "kind": "mod",
-      "game": "Skyrim Special Edition",
-      "category": "Magic - Gameplay",
-      "downloads": 446,
-      "endorsements": 14,
-      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197092",
-      "image": {
-        "src": "/assets/nexus/197092.webp",
-        "width": 385,
-        "height": 216,
-        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/197092/197092-1793137809-522329059.png"
-      }
-    },
-    {
       "modId": 192204,
       "name": "Soarin' Over Skyrim - Configurable Flight Speed - MCM",
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Patches",
-      "downloads": 405,
+      "downloads": 406,
       "endorsements": 9,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192204",
       "image": {
@@ -69,7 +69,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Guilds/Factions",
-      "downloads": 270,
+      "downloads": 271,
       "endorsements": 12,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/193883",
       "image": null
@@ -80,7 +80,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 264,
+      "downloads": 265,
       "endorsements": 7,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197145",
       "image": {
@@ -107,7 +107,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 168,
+      "downloads": 169,
       "endorsements": 6,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/196979",
       "image": {
@@ -171,7 +171,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Quests and Adventures",
-      "downloads": 46,
+      "downloads": 47,
       "endorsements": 1,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192318",
       "image": {
