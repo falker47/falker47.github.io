@@ -1,6 +1,6 @@
 {
   "username": "falker47",
-  "checkedOn": "2026-12-13",
+  "checkedOn": "2026-12-14",
   "source": "Nexus Mods GraphQL mods(filter: uploaderId)",
   "totalCount": 27,
   "mods": [
@@ -10,7 +10,7 @@
       "kind": "mod",
       "game": "Hogwarts Legacy",
       "category": "Tools and Utilities",
-      "downloads": 10978,
+      "downloads": 11016,
       "endorsements": 166,
       "url": "https://www.nexusmods.com/hogwartslegacy/mods/2414",
       "image": null
@@ -21,7 +21,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 450,
+      "downloads": 452,
       "endorsements": 14,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197092",
       "image": {
@@ -37,7 +37,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Immersion",
-      "downloads": 446,
+      "downloads": 447,
       "endorsements": 9,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192394",
       "image": {
@@ -53,7 +53,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Patches",
-      "downloads": 406,
+      "downloads": 410,
       "endorsements": 9,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192204",
       "image": {
@@ -80,7 +80,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 265,
+      "downloads": 268,
       "endorsements": 7,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197145",
       "image": {
@@ -107,7 +107,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 169,
+      "downloads": 172,
       "endorsements": 6,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/196979",
       "image": {
@@ -123,7 +123,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Immersion",
-      "downloads": 93,
+      "downloads": 95,
       "endorsements": 3,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192424",
       "image": {
@@ -171,7 +171,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Quests and Adventures",
-      "downloads": 47,
+      "downloads": 50,
       "endorsements": 1,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192318",
       "image": {
@@ -198,6 +198,22 @@
       }
     },
     {
+      "modId": 192352,
+      "name": "My Home is Your Home (MHiYH 2plus) - SSE",
+      "kind": "translation",
+      "game": "Skyrim Special Edition",
+      "category": "Followers & Companions - Creatures",
+      "downloads": 37,
+      "endorsements": 0,
+      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192352",
+      "image": {
+        "src": "/assets/nexus/192352.webp",
+        "width": 385,
+        "height": 216,
+        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192352/192352-1789824097-307206086.png"
+      }
+    },
+    {
       "modId": 192264,
       "name": "Hearthfire Multiple Adoptions Expanded",
       "kind": "translation",
@@ -214,22 +230,6 @@
       }
     },
     {
-      "modId": 192352,
-      "name": "My Home is Your Home (MHiYH 2plus) - SSE",
-      "kind": "translation",
-      "game": "Skyrim Special Edition",
-      "category": "Followers & Companions - Creatures",
-      "downloads": 36,
-      "endorsements": 0,
-      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192352",
-      "image": {
-        "src": "/assets/nexus/192352.webp",
-        "width": 385,
-        "height": 216,
-        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192352/192352-1789824097-307206086.png"
-      }
-    },
-    {
       "modId": 192291,
       "name": "Dress Up Lover's NPC Outfit Changer - SE",
       "kind": "translation",
@@ -243,6 +243,22 @@
         "width": 385,
         "height": 216,
         "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192291/192291-1789816344-565831651.png"
+      }
+    },
+    {
+      "modId": 192270,
+      "name": "YASTM - Yet Another Soul Trap Manager",
+      "kind": "translation",
+      "game": "Skyrim Special Edition",
+      "category": "Gameplay",
+      "downloads": 31,
+      "endorsements": 0,
+      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192270",
+      "image": {
+        "src": "/assets/nexus/192270.webp",
+        "width": 385,
+        "height": 216,
+        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192270/192270-1789824469-506574347.png"
       }
     },
     {
@@ -291,22 +307,6 @@
         "width": 385,
         "height": 216,
         "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192168/192168-1789657146-1635287359.png"
-      }
-    },
-    {
-      "modId": 192270,
-      "name": "YASTM - Yet Another Soul Trap Manager",
-      "kind": "translation",
-      "game": "Skyrim Special Edition",
-      "category": "Gameplay",
-      "downloads": 26,
-      "endorsements": 0,
-      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192270",
-      "image": {
-        "src": "/assets/nexus/192270.webp",
-        "width": 385,
-        "height": 216,
-        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192270/192270-1789824469-506574347.png"
       }
     },
     {
