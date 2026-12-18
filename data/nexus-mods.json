@@ -1,6 +1,6 @@
 {
   "username": "falker47",
-  "checkedOn": "2026-12-17",
+  "checkedOn": "2026-12-18",
   "source": "Nexus Mods GraphQL mods(filter: uploaderId)",
   "totalCount": 27,
   "mods": [
@@ -10,7 +10,7 @@
       "kind": "mod",
       "game": "Hogwarts Legacy",
       "category": "Tools and Utilities",
-      "downloads": 11098,
+      "downloads": 11120,
       "endorsements": 169,
       "url": "https://www.nexusmods.com/hogwartslegacy/mods/2414",
       "image": null
@@ -21,7 +21,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 454,
+      "downloads": 457,
       "endorsements": 16,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197092",
       "image": {
@@ -37,7 +37,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Immersion",
-      "downloads": 448,
+      "downloads": 449,
       "endorsements": 9,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192394",
       "image": {
@@ -53,7 +53,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Patches",
-      "downloads": 410,
+      "downloads": 414,
       "endorsements": 10,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192204",
       "image": {
@@ -61,6 +61,22 @@
         "width": 385,
         "height": 216,
         "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192204/192204-1790639694-885257545.png"
+      }
+    },
+    {
+      "modId": 197145,
+      "name": "Instant Spell Casting - Player Only (DMMF)",
+      "kind": "mod",
+      "game": "Skyrim Special Edition",
+      "category": "Magic - Gameplay",
+      "downloads": 272,
+      "endorsements": 7,
+      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197145",
+      "image": {
+        "src": "/assets/nexus/197145.webp",
+        "width": 385,
+        "height": 216,
+        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/197145/197145-1793174790-1372822650.png"
       }
     },
     {
@@ -75,28 +91,12 @@
       "image": null
     },
     {
-      "modId": 197145,
-      "name": "Instant Spell Casting - Player Only (DMMF)",
-      "kind": "mod",
-      "game": "Skyrim Special Edition",
-      "category": "Magic - Gameplay",
-      "downloads": 271,
-      "endorsements": 7,
-      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197145",
-      "image": {
-        "src": "/assets/nexus/197145.webp",
-        "width": 385,
-        "height": 216,
-        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/197145/197145-1793174790-1372822650.png"
-      }
-    },
-    {
       "modId": 198756,
       "name": "Giant Shockwaves",
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Spells & Enchantments",
-      "downloads": 246,
+      "downloads": 250,
       "endorsements": 9,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/198756",
       "image": null
@@ -107,7 +107,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 173,
+      "downloads": 175,
       "endorsements": 8,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/196979",
       "image": {
@@ -155,7 +155,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Player homes",
-      "downloads": 57,
+      "downloads": 58,
       "endorsements": 1,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192171",
       "image": {
@@ -251,7 +251,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Gameplay",
-      "downloads": 31,
+      "downloads": 32,
       "endorsements": 0,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192270",
       "image": {
