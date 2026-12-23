@@ -17,7 +17,7 @@ body {
 button { font: inherit; color: inherit; }
 :where(button:disabled) { cursor: default; }
 :where(img) { max-width: 100%; }
-/* Reserve chrome and choose one SVG before a large route sheet arrives. The
+/* Reserve the chrome before a large route sheet arrives. The
    zero-specificity defaults allow the page's own rules to refine its layout. */
 :where(.icon-sprite) { position: absolute; }
 :where(.site-header) { position: sticky; top: 0; z-index: 20; background: var(--header-bg); border-bottom: 1px solid var(--rule); }
@@ -25,16 +25,6 @@ button { font: inherit; color: inherit; }
 :where(.site-brand) { display: flex; align-items: center; gap: 10px; margin-inline-end: auto; color: var(--paper); text-decoration: none; }
 :where(.site-nav) { display: flex; }
 :where(.menu-button) { display: none; }
-:where(.hero-band) { position: relative; background: var(--hero-bg); border-bottom: 1px solid var(--rule); }
-html:lang(it) .hero-lead h1 [lang="en"], html:lang(en) .hero-lead h1 [lang="it"] { display: none !important; }
-@media (max-width: 999px) {
-  :where(.desktop-engine) { display: none; }
-  :where(.hero) { display: grid; gap: 24px; padding-top: 16px; }
-  :where(.hero-lead h1) { font: 400 clamp(34px,10.7vw,46px)/1.08 var(--serif); letter-spacing: -.045em; margin: 0 0 20px; }
-  :where(.hero-lead h1 span, .hero-lead h1 em) { display: block; }
-  :where(.hero-lead h1 em) { color: var(--blue); }
-}
-@media (min-width: 1000px) { :where(.mobile-engine) { display: none; } }
 [hidden] { display: none !important; }
 @media (scripting: enabled) {
   /* Scripts show one tab and one category at a time: hide the others before they run. */

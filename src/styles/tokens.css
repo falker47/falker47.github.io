@@ -41,7 +41,13 @@
   --bg: #0f1014;
   --surface: #171a21;
   --surface-raised: #1f232c;
+  /* The hero band: its ground, its grid, the fade into the page; then the stem of its map and the
+     face of a drawing (--accent at 14% on the ground). */
   --hero-bg: #0a1424;
+  --hero-grid: #9bdcff09;
+  --hero-fade: #0f101488;
+  --hero-stem: #81bfe58c;
+  --hero-panel: #162842;
   --paper: #f1f4f5;
   --secondary: #c9d7e2;
   --muted: #adbfce;
@@ -62,12 +68,17 @@
   --nexus: #f97316;
   --nexus-amber: #fbbf24;
   --nexus-light: #fdba74;
+  /* The Research and Lessons tabs, the ink and the stronger line of each; Modding's ink is --nexus-light. */
+  --tab-research: #c4b5fd;
+  --tab-research-line: #a78bfa;
+  --tab-teaching: #86efac;
+  --tab-teaching-line: #4ade80;
   --star: #facc15;
   /* Hover ink of a platform mark; each external action sets its own from data/brands.json. */
   --brand: var(--paper);
   /* The pressed category pill; #panel-modding switches it to the Nexus orange. */
   --panel-accent: var(--blue);
-  /* The colour of a "Chi sono" figure: the section it opens. */
+  /* The colour of a "Su di me" figure or of a door of the hero: the section it opens. */
   --tone: var(--blue);
   --cat: var(--cat-app);
   --serif: "Gelasio", Georgia, serif;
@@ -90,19 +101,19 @@
    takes the Nexus Mods orange, Research a violet and Lessons a green. src/client/components.js
    sets data-accent on the disclosure; text inks stay at 4.5:1 or more on every dark surface. */
 .work[data-accent="modding"] {
-  --blue: #fdba74;
+  --blue: var(--nexus-light);
   --stroke: #fb923c;
   --accent: #fb923c;
 }
 .work[data-accent="research"] {
-  --blue: #c4b5fd;
-  --stroke: #a78bfa;
-  --accent: #a78bfa;
+  --blue: var(--tab-research);
+  --stroke: var(--tab-research-line);
+  --accent: var(--tab-research-line);
 }
 .work[data-accent="teaching"] {
-  --blue: #86efac;
-  --stroke: #4ade80;
-  --accent: #4ade80;
+  --blue: var(--tab-teaching);
+  --stroke: var(--tab-teaching-line);
+  --accent: var(--tab-teaching-line);
 }
 @media (min-width: 700px) {
   :root {

@@ -9,16 +9,23 @@ import certificates from '../data/certifications.json' with { type: 'json' };
 import identity from '../data/profile.json' with { type: 'json' };
 import snapshot from '../data/nexus-downloads.json' with { type: 'json' };
 import italianCopy from '../data/i18n/it.json' with { type: 'json' };
-import { decode, tags } from './qa/site.mjs';
+import englishCopy from '../data/i18n/en.json' with { type: 'json' };
+import { decode, headerLinks, tags } from './qa/site.mjs';
 import { routes } from '../src/routes.mjs';
 import { aggregateRating, formatScore } from '../src/lib/rating.mjs';
 
-// The V3 home: header bar, hero, "Chi sono" and "I miei progetti". Every project,
+// The home: header bar, hero (who I am, and the map of the four doors), "Su di me" and "I miei progetti". Every project,
 // published mod and paper is rendered inside the page and read back from the data here.
 const text = markup => decode(markup.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
 const visible = projects.filter(item => !item.hidden).sort((a, b) => a.order - b.order);
 const pages = new Set(routes.map(route => route.path));
 const italian = value => new Intl.NumberFormat('it-IT').format(value);
+// What the hero's doors and the closed "I miei progetti" count.
+const count = id => visible.filter(item => item.category === id).length;
+const software = count('app') + count('game') + count('tool');
+const rating = aggregateRating(tutoring.ratings);
+// A JSON block of the page: its dictionary, its English catalogue.
+const json = (source, id) => JSON.parse(tags(source).find(node => node.name === 'script' && node.attrs.id === id).body);
 const hrefs = markup => tags(markup).filter(node => node.name === 'a').map(node => node.attrs.href);
 const panel = (source, id) => {
   const match = source.match(new RegExp('<section class="work-panel" id="panel-' + id + '"[^]*?(?=<section class="work-panel"|</div></div></details>)'));
@@ -65,16 +72,15 @@ function checkTiles(markup, label, expected) {
 }
 
 function checkStructure(source) {
-  for (const removed of ['masthead', 'register-row', 'register-tabs', 'filter-chips', 'tavola', 'sheet-frame', 'portfolio-cta', 'project-gallery', 'more-certificates']) {
-    assert.ok(!new RegExp('class="[^"]*\\b' + removed + '\\b').test(source), 'Home must not render ' + removed);
+  for (const removed of ['masthead', 'register-row', 'register-tabs', 'filter-chips', 'tavola', 'sheet-frame', 'portfolio-cta', 'project-gallery', 'more-certificates',
+    'primary-cta', 'engine-art', 'identity', 'hero-glow', 'hero-lead']) {
+    assert.ok(!new RegExp('class="(?:[^"]* )?' + removed + '[ "]').test(source), 'Home must not render ' + removed);
   }
   const header = source.match(/<header class="site-header">[^]*?<\/header>/)?.[0];
   assert.ok(header, 'The header bar opens the home');
-  assert.deepEqual(hrefs(header.match(/<nav class="site-nav"[^]*?<\/nav>/)[0]), ['#progetti', '#ricerca', '#chi-sono', '/uses/'], 'Header links: the three home sections, then /uses/');
+  assert.deepEqual(hrefs(header.match(/<nav class="site-nav"[^]*?<\/nav>/)[0]), headerLinks, 'Header links: the two sections, then the Research and Lessons tabs');
   assert.ok(!header.includes('aria-current'), 'No header link is current on the home');
   assert.match(header, /<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav"/, 'Phone menu button');
-  assert.match(source, /<div class="hero-band">[^]*?<section class="hero" /, 'The hero sits in its own band');
-  assert.match(source, /<a class="cta primary-cta" href="#progetti">/, 'The hero action opens the projects');
   assert.match(source, /<details class="about" id="chi-sono"[ >]/);
   assert.match(source, /<details class="work" id="progetti"[ >]/);
   assert.equal([...source.matchAll(/<details class="(?:about|work)"/g)].length, 2, 'two collapsed disclosures');
@@ -82,20 +88,76 @@ function checkStructure(source) {
   const tabs = [...source.matchAll(/<button id="tab-([\w-]+)" role="tab"/g)].map(match => match[1]);
   assert.deepEqual(tabs, ['software', 'modding', 'research', 'teaching']);
   assert.match(panel(source, 'research'), /<h3 class="panel-heading" id="ricerca">/, '#ricerca is the Research tab');
+  // The closed row says what the section holds in all; the hero's doors say it one area at a time.
+  assert.equal(text(source.match(/<details class="work"[^]*?<span class="section-teaser">([^]*?)<\/span><\/summary>/)[1]),
+    `${software + snapshot.modCount + research.papers.length} progetti · ${tabs.length} ambiti`, 'Projects row: the total from data');
   assert.match(source, /<footer class="site-footer wrap"><a class="footer-home" href="\/"><span><span class="footer-name">Maurizio Falconi<\/span> <span class="footer-handle">falker47<\/span><\/span><\/a>/, 'The signature links to the home, on one line');
-  // The footer holds every place to find me, in the monochrome style of the identity card: GitHub's
-  // mark, line icons for the rest, each with its name in a label. On the home #contatti stays on the card.
+  // On the home the footer leaves out LinkedIn, GitHub and Email, which the hero shows on the same
+  // screen: five links, line icons with their names, under a list name of its own. #contatti is the hero's.
   const footer = source.match(/<footer class="site-footer wrap">[^]*?<\/footer>/)[0];
-  assert.deepEqual([...footer.matchAll(/<a href="([^"]+)"><svg class="(?:icon|brand brand-github)"[^>]*><use href="#(?:icon|brand)-([\w-]+)"\/><\/svg><span class="footer-label"[^>]*>([^<]+)<\/span><\/a>/g)].map(match => [match[1], match[2], decode(match[3])]), [
-    [identity.links.linkedin, 'linkedin', 'LinkedIn'], [identity.links.github, 'github', 'GitHub'], ['mailto:' + identity.email, 'mail', 'Email'],
+  assert.deepEqual([...footer.matchAll(/<a href="([^"]+)"><svg class="icon"[^>]*><use href="#icon-([\w-]+)"\/><\/svg><span class="footer-label"[^>]*>([^<]+)<\/span><\/a>/g)].map(match => [match[1], match[2], decode(match[3])]), [
     ['/research/', 'ringmin', italianCopy.research], [identity.links.oeis, 'oeis', 'OEIS'], [identity.links.orcid, 'orcid', 'ORCID'],
-    [identity.links.tutoring, 'lessons', italianCopy.tutoring], ['/uses/', 'file', italianCopy.navUses],
+    [identity.links.tutoring, 'lessons', 'Letuelezioni'], ['/uses/', 'file', italianCopy.navUses],
   ], 'Footer links');
-  assert.ok(!footer.includes('id="contatti"') && source.includes('<nav class="contacts" id="contatti"'), '#contatti is the identity card');
-  // The card's three links wear their platform marks: GitHub, LinkedIn and, for the address, Gmail.
-  const card = source.match(/<nav class="contacts"[^]*?<\/nav>/)[0];
-  assert.deepEqual(buttons(card.replace(/<a class="contact[^"]*" href="([^"]+)"/g, '<a href="$1"')).map(button => [button.href, button.brand, button.mark]),
-    [[identity.links.github, 'github', 'github'], [identity.links.linkedin, 'linkedin', 'linkedin'], ['mailto:' + identity.email, 'gmail', 'gmail']], 'Card marks');
+  assert.equal(hrefs(footer).length, 6, 'Footer links: the signature and the five links, nothing else');
+  assert.match(footer, /<nav aria-label="Altri collegamenti" data-label="navMore">/, 'The footer list has its own name and no id');
+}
+
+// The first screen. On the left who I am: photo, name, role, the approved introduction and the three
+// contacts. On the right what I made: the motto opens a map of four doors, one per tab of "I miei
+// progetti", each with its drawing, its number from the data, a title and a line of details.
+function checkHero(source) {
+  const hero = source.match(/<div class="hero-band"><div class="wrap"><section class="hero-grid" aria-labelledby="hero-name">([^]*?)<\/section><\/div><\/div>/)?.[1];
+  assert.ok(hero, 'The hero sits in its own band');
+  assert.match(hero, new RegExp('<h1 id="hero-name">' + identity.name + '</h1><p class="hero-role">' + identity.role + '</p>'), 'The name is the heading, the role follows');
+  // The page in English: the keys of the page dictionary and the values of the page catalogue.
+  const [copy, catalogue] = [json(source, 'page-i18n').en, json(source, 'catalogue-en')];
+  const english = markup => text(markup.replace(/(<(\w+)[^>]* data-i18n="([\w-]+)"[^>]*>)[^<]*(?=<\/\2>)/g, (_, open, tag, key) => open + copy[key])
+    .replace(/(<span data-text-key="(\d+)">)[^<]*/g, (_, open, key) => open + catalogue[key]));
+  const both = markup => [text(markup), english(markup)];
+  const motto = hero.match(/<p class="hero-motto">([^]*?)<\/p>/)?.[1];
+  assert.deepEqual(motto && both(motto), ['Se ancora non esiste, allora lo costruisco.', 'If it doesn’t exist yet, I’ll build it.'], 'Motto');
+  assert.match(motto, /^<span [^>]*>[^<]+<\/span> <em [^>]*>[^<]+<\/em>$/, 'Motto: the second half is the emphasis');
+  // The introduction is the page's description, split into its two sentences: a phone shows the first.
+  const intro = hero.match(/<p class="hero-intro">([^]*?)<\/p>/)?.[1];
+  assert.deepEqual(intro && both(intro), [italianCopy.intro, englishCopy.intro], 'Introduction');
+  assert.equal(text(intro.match(/<span class="hero-intro-rest">([^]*?)<\/span>$/)?.[1] ?? ''), italianCopy.intro.split(/(?<=\.) /)[1], 'Introduction: the second sentence stands apart');
+  const contacts = hero.match(/<nav class="hero-contacts" id="contatti"[^]*?<\/nav>/)?.[0];
+  assert.ok(contacts, '#contatti is in the hero');
+  // The three contacts wear their platform marks: GitHub, LinkedIn and, for the address, Gmail.
+  assert.deepEqual(buttons(contacts.replace(/<a class="contact" href="([^"]+)"/g, '<a href="$1"')).map(button => [button.href, button.brand, button.mark]),
+    [[identity.links.github, 'github', 'github'], [identity.links.linkedin, 'linkedin', 'linkedin'], ['mailto:' + identity.email, 'gmail', 'gmail']], 'Contact marks');
+  const doors = hero.match(/<nav aria-label="([^"]+)" data-label="workAreas"><ul class="hero-doors">([^]*?)<\/ul><\/nav>/);
+  assert.equal(doors && decode(doors[1]), italianCopy.workAreas, 'The doors are a named list');
+  assert.deepEqual(hrefs(doors[2]), ['#panel-software', '#panel-modding', '#ricerca', '#panel-teaching'], 'Four doors, one per tab');
+  const items = [...doors[2].matchAll(/<li>([^]*?)<\/li>/g)].map(match => match[1]);
+  const figure = value => [italian(value), new Intl.NumberFormat('en-US').format(value)];
+  const [downloads, mods] = [figure(snapshot.uniqueModDownloads), figure(snapshot.modCount)];
+  const reviews = copy => rating.count + ' ' + copy[rating.count === 1 ? 'reviewWord' : 'reviewsWord'];
+  assert.deepEqual(items.map(both), [
+    [`Software ${software} progetti ${count('app')} app ${count('game')} giochi ${count('tool')} strumenti`,
+      `Software ${software} projects ${count('app')} apps ${count('game')} games ${count('tool')} tools`],
+    [`Modding ${downloads[0]} download unici su Nexus Mods ${mods[0]} mod`, `Modding ${downloads[1]} unique downloads on Nexus Mods ${mods[1]} mods`],
+    [`Ricerca ${research.papers.length} articoli su arXiv ${research.title}`, `Research ${research.papers.length} papers on arXiv ${research.title}`],
+    [`Lezioni ${formatScore(rating.score, 'it')} /5 su 5 matematica e fisica ${reviews(italianCopy)}`,
+      `Tutoring ${formatScore(rating.score, 'en')} /5 out of 5 maths and physics ${reviews(englishCopy)}`],
+  ], 'Door numbers from data, in both languages');
+  // The live Nexus client updates both numbers of the Modding door.
+  assert.match(items[1], /<b class="door-number" data-i18n="moddingNumber">/, 'Live downloads');
+  assert.match(items[1], /<span data-i18n="nexusModCount" data-nexus-stat="modCount">/, 'Live mod count');
+  for (const item of items) assert.match(item, /^<a class="door door-[\w-]+" href="[^"]+"><svg class="door-art" viewBox="[-\d. ]+" aria-hidden="true" focusable="false">[^]*?<\/svg><strong class="door-title"[^>]*>[^<]+<\/strong> <b class="door-number"[^]*?<\/b> <span class="door-meta">[^]*?<\/span><svg class="icon"[^>]*><use href="#icon-arrow-right"\/><\/svg><\/a>$/, 'Door parts: drawing, title, number, details, arrow');
+  // Paper I in small: the certified optimum for n = 7 and the certified values of R(n)/n².
+  const drawing = items[2].match(/<svg class="door-art"[^]*?<\/svg>/)[0];
+  const radii = [...drawing.match(/<g class="st-ln">([^]*?)<\/g>/)[1].matchAll(/<circle cx="([-\d.]+)" cy="([-\d.]+)" r="([\d.]+)"\/>/g)].map(match => match.slice(1).map(Number));
+  const centre = Number(drawing.match(/<circle class="st-pn bob" r="([\d.]+)"/)[1]);
+  const optimum = ringmin.optima.find(item => item.n === 7), scale = centre / optimum.R_float64;
+  assert.deepEqual(radii.map(([, , r]) => Math.round(r / scale)), optimum.ordering, 'The seven circles, in the certified order');
+  assert.ok(radii.every(([x, y, r]) => Math.abs(Math.hypot(x, y) - centre - r) < .15), 'Each circle touches the central one');
+  const zero = Number(drawing.match(/<path class="st-qt" d="M[\d.]+-[\d.]+V([\d.]+)h/)[1]);
+  const heights = [...drawing.match(/<g class="st-pt quiet">([^]*?)<\/g>/)[1].matchAll(/cy="([-\d.]+)"/g)].map(match => zero - Number(match[1]));
+  const certified = ringmin.asymptotic.filter(row => row.certified);
+  assert.equal(heights.length, certified.length, 'One dot per certified n');
+  assert.ok(heights.every((height, i) => Math.abs(height / certified[i].ratio - heights.at(-1) / certified.at(-1).ratio) < 2), 'The dots are R(n)/n² on one scale from zero');
 }
 
 // Software: the three counts are the toggles; each group lists its projects in data order.
@@ -304,7 +366,6 @@ function checkAbout(source) {
   assert.ok(!/about-facts|facts-grid/.test(about), 'The "In breve" card is gone');
   const facts = [...about.matchAll(/<li><a class="fact fact-([\w-]+)" href="([^"]+)"><span class="fact-glyph" aria-hidden="true">([^]*?)<\/span><strong class="fact-value"[^>]*>((?:<span[^>]*>[^<]*<\/span>)(?:<span class="sr-only"> <span data-i18n="\w+">[^<]*<\/span><\/span>)?|[^<]+)<\/strong><span class="fact-label">(<span[^>]*>[^<]*<\/span>)<\/span><\/a><\/li>/g)]
     .map(([, tone, href, glyph, number, name]) => [href, text(number), text(name), tone, /href="#((?:icon|brand)-[\w-]+)"/.exec(glyph)?.[1] ?? /^<svg class="emblem (emblem-\w+)" viewBox="0 0 24 24" aria-hidden="true" focusable="false">/.exec(glyph)?.[1] ?? null]);
-  const rating = aggregateRating(tutoring.ratings);
   // V5: the public GitHub repositories (the count GitHub shows, in data/profile.json) beside the Nexus
   // total, then the three software categories, each with its emblem in its colour. Then the papers
   // before the rating. Each glyph is a badge like the Nexus emblem.
@@ -312,7 +373,7 @@ function checkAbout(source) {
   assert.deepEqual(facts, [
     [identity.links.github, italian(identity.githubRepositories.count), 'repository su GitHub', 'github', 'brand-github'],
     ['#panel-modding', italian(snapshot.uniqueModDownloads), 'download unici', 'modding', 'brand-nexusmods'],
-    ...[['app', 'app'], ['tool', 'strumenti'], ['game', 'giochi']].map(([id, word]) => ['#progetti', italian(visible.filter(item => item.category === id).length), word, id, 'emblem-' + id]),
+    ...[['app', 'app'], ['tool', 'strumenti'], ['game', 'giochi']].map(([id, word]) => ['#progetti', italian(count(id)), word, id, 'emblem-' + id]),
     ['#ricerca', italian(research.papers.length), 'articoli su arXiv', 'research', 'brand-arxivmark'],
     // The score says it is out of five for screen readers (the star is decorative).
     ['#panel-teaching', formatScore(rating.score, 'it') + ' ' + italianCopy.ratingOutOf, italianCopy[rating.count === 1 ? 'ratingReviewsOne' : 'ratingReviewsOther'].replace('{count}', rating.count), 'tutoring', 'icon-star'],
@@ -326,7 +387,7 @@ function checkAbout(source) {
   assert.ok(strip && decode(strip[1]) === italianCopy.reviewsLabel && strip[2] === tutoring.reviews[0].source, 'The reviews card follows the tutoring figures');
   const monthYear = (date, lang) => new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date + '-15'));
   // The build moves the English month into the page catalogue (data-text-key).
-  const english = JSON.parse(source.match(/<script type="application\/json" id="catalogue-en">([^]*?)<\/script>/)[1]);
+  const english = json(source, 'catalogue-en');
   assert.deepEqual([...strip[4].matchAll(/<li class="review"><blockquote lang="it"><p>([^<]+)<\/p><\/blockquote><p class="review-by"><strong>([^<]+)<\/strong> · <span data-text-key="(\d+)">([^<]+)<\/span><\/p><\/li>/g)]
     .map(([, quote, name, key, when]) => [decode(quote), decode(name), decode(when), english[key] ?? english.text?.[key] ?? null]),
     tutoring.reviews.map(review => [review.text, review.name, monthYear(review.date, 'it'), monthYear(review.date, 'en')]), 'Reviews from data');
@@ -366,6 +427,7 @@ function checkLinks(source) {
 
 export function validateHomeCatalogue(source) {
   checkStructure(source);
+  checkHero(source);
   checkSoftware(source);
   checkModding(source);
   checkResearch(source);

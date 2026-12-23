@@ -4,6 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { options, viewports, visit, withBrowser } from './browser.mjs';
 import { isolateNetwork } from './network.mjs';
+import { headerLinks } from './site.mjs';
 import snapshot from '../../data/nexus-downloads.json' with { type: 'json' };
 import certificates from '../../data/certifications.json' with { type: 'json' };
 import tutoring from '../../data/tutoring.json' with { type: 'json' };
@@ -15,15 +16,49 @@ const { pages, langs, out } = await options();
 const rating = aggregateRating(tutoring.ratings);
 const checks = [];
 const active = locator => locator.evaluate(el => el === document.activeElement);
-const controls = ':is(.site-header,.work-tabs,.picker-bar,.card-links,.rail,.deck,.site-footer,.detail-top,.detail-crumbs) :is(a[href],button):visible';
+const controls = ':is(.site-header,.hero-band,.work-tabs,.picker-bar,.card-links,.rail,.deck,.site-footer,.detail-top,.detail-crumbs) :is(a[href],button):visible';
 const minTargets = page => page.locator(controls).evaluateAll(nodes => Math.min(...nodes.map(el => el.getBoundingClientRect().height)));
 const panelIds = ['software', 'modding', 'research', 'teaching'];
-const headerLinks = ['#progetti', '#ricerca', '#chi-sono', '/uses/'];
+// The four doors of the hero, one per tab.
+const doors = [['#panel-software', 'software'], ['#panel-modding', 'modding'], ['#ricerca', 'research'], ['#panel-teaching', 'teaching']];
 const offset = 76;
 const settled = (page, selector) => page.waitForFunction(query => {
   const details = document.querySelector(query);
   return details.open && !details.getAnimations().length;
 }, selector);
+
+// Until the page has stopped scrolling.
+async function still(page) {
+  for (let previous = -1, tries = 0; tries < 30; tries++) {
+    const y = await page.evaluate(() => scrollY);
+    if (y === previous) return;
+    previous = y;
+    await page.waitForTimeout(250);
+  }
+}
+
+// The target stops 76 px below the top, or as near as the end of the page allows.
+async function arrived(page, selector, label) {
+  await page.waitForFunction(({ query, offset }) => {
+    const y = document.querySelector(query).getBoundingClientRect().top;
+    const end = scrollY >= document.documentElement.scrollHeight - innerHeight - 1;
+    return Math.abs(y - offset) <= 2 || (end && y >= offset - 2 && y < innerHeight);
+  }, { query: selector, offset }, { timeout: 5000 }).catch(async () => {
+    throw Error(label + ' stops at ' + await page.locator(selector).evaluate(el => el.getBoundingClientRect().top) + ' px');
+  });
+}
+
+// A new load even when only the fragment changes.
+async function fresh(page, origin, path, lang) {
+  await page.goto('about:blank');
+  await visit(page, origin, path, lang);
+}
+
+// A header link, behind the menu button on a phone.
+async function followHeader(page, hash) {
+  if (page.viewportSize().width < 700) await page.locator('.menu-button').click();
+  await page.locator('.site-nav a[href="' + hash + '"]').click();
+}
 
 async function openWork(page) {
   const work = page.locator('details.work');
@@ -274,53 +309,35 @@ async function checkCertificates(page) {
 }
 
 async function checkFragments(page, origin, lang) {
-  const top = selector => page.locator(selector).evaluate(el => el.getBoundingClientRect().top);
-  const arrived = async (selector, label) => {
-    // The target stops 76 px below the top, unless the page ends first.
-    await page.waitForFunction(({ query, offset }) => {
-      const y = document.querySelector(query).getBoundingClientRect().top;
-      const end = scrollY >= document.documentElement.scrollHeight - innerHeight - 1;
-      return Math.abs(y - offset) <= 2 || (end && y >= offset - 2 && y < innerHeight);
-    }, { query: selector, offset }, { timeout: 5000 }).catch(async () => { throw Error(label + ' stops at ' + await top(selector)); });
-  };
   for (const id of ['chi-sono', 'certificazioni']) {
-    await page.goto('about:blank');
-    await visit(page, origin, '/#' + id, lang);
+    await fresh(page, origin, '/#' + id, lang);
     assert.ok(await page.locator('#chi-sono').evaluate(el => el.open), '#' + id + ' opens Chi sono');
-    await arrived('#' + id, '/#' + id);
+    await arrived(page, '#' + id, '/#' + id);
     // V5: the certificates are on the second slide of the carousel, which the link brings in.
     assert.equal(await page.locator('.about-index').innerText(), id === 'certificazioni' ? '2' : '1', '/#' + id + ' slide');
   }
   await checkCertificates(page);
   for (const [id, tab] of [['progetti', 'software'], ['ricerca', 'research']]) {
-    await page.goto('about:blank');
-    await visit(page, origin, '/#' + id, lang);
+    await fresh(page, origin, '/#' + id, lang);
     assert.ok(await page.locator('#progetti').evaluate(el => el.open), '#' + id + ' opens the projects');
     assert.equal(await page.locator('#tab-' + tab).getAttribute('aria-selected'), 'true', '#' + id + ' selects ' + tab);
     assert.equal(await page.locator('#chi-sono').evaluate(el => el.open), false);
-    await arrived('#progetti', '/#' + id);
+    await arrived(page, '#progetti', '/#' + id);
   }
-  // The hero action and the header links do the same without leaving the page.
-  await page.goto('about:blank');
-  await visit(page, origin, '/', lang);
-  await page.locator('.hero-lead .cta').click();
-  await settled(page, 'details.work');
-  assert.equal(await page.locator('#tab-software').getAttribute('aria-selected'), 'true');
-  await arrived('#progetti', 'hero action');
-  assert.equal(new URL(page.url()).hash, '#progetti');
-  assert.equal(new URL(page.url()).searchParams.get('lang'), lang, 'The language stays in the address');
+  // The header links do the same without leaving the page (the doors of the hero: checkSteadyRows).
+  await fresh(page, origin, '/', lang);
   const phone = page.viewportSize().width < 700;
-  for (const [hash, expected] of [['#ricerca', 'research'], ['#progetti', 'software']]) {
-    if (phone) await page.locator('.menu-button').click();
-    await page.locator('.site-nav a[href="' + hash + '"]').click();
+  for (const [hash, expected] of [['#ricerca', 'research'], ['#panel-teaching', 'teaching'], ['#progetti', 'software']]) {
+    await followHeader(page, hash);
     await page.waitForFunction(id => document.getElementById('tab-' + id).getAttribute('aria-selected') === 'true', expected);
-    await arrived('#progetti', 'header ' + hash);
+    await arrived(page, '#progetti', 'header ' + hash);
+    assert.equal(new URL(page.url()).hash, hash);
+    assert.equal(new URL(page.url()).searchParams.get('lang'), lang, 'The language stays in the address');
     if (phone) assert.equal(await page.locator('.menu-button').getAttribute('aria-expanded'), 'false', 'A link closes the menu');
   }
-  if (phone) await page.locator('.menu-button').click();
-  await page.locator('.site-nav a[href="#chi-sono"]').click();
+  await followHeader(page, '#chi-sono');
   await settled(page, '#chi-sono');
-  await arrived('#chi-sono', 'header #chi-sono');
+  await arrived(page, '#chi-sono', 'header #chi-sono');
 }
 
 async function checkMenu(page) {
@@ -354,15 +371,16 @@ async function checkLiveNexus(page, origin, lang) {
   const stats = { ...snapshot, uniqueModDownloads: snapshot.uniqueModDownloads + 123, modCount: snapshot.modCount + 2, checkedOn: '2031-02-03' };
   await page.route('https://raw.githubusercontent.com/falker47/falker47.github.io/main/data/nexus-downloads.json',
     route => route.fulfill({ json: stats, headers: { 'Access-Control-Allow-Origin': '*' } }));
-  await page.goto('about:blank');
-  await visit(page, origin, '/', lang);
+  await fresh(page, origin, '/', lang);
   await openWork(page);
   await page.locator('#tab-modding').click();
   for (const language of [lang, lang === 'it' ? 'en' : 'it']) {
     await page.locator(`button[data-lang="${language}"]`).click();
-    // V4: the live total shows in the Modding tile and in the "Chi sono" figure.
-    await page.waitForFunction(({ downloads }) => [...document.querySelectorAll('[data-i18n="moddingNumber"]')].every(node => node.textContent === downloads),
-      { downloads: new Intl.NumberFormat(language).format(stats.uniqueModDownloads) });
+    // The live total shows in the hero's Modding door, in the Modding tile and in the "Su di me" figure.
+    const [downloads, mods] = [stats.uniqueModDownloads, stats.modCount].map(value => new Intl.NumberFormat(language).format(value));
+    await page.waitForFunction(({ downloads }) => [...document.querySelectorAll('[data-i18n="moddingNumber"]')].every(node => node.textContent === downloads), { downloads });
+    assert.deepEqual(await page.locator('.door-modding').evaluate(door => ['.door-number', '[data-nexus-stat="modCount"]'].map(part => door.querySelector(part).textContent)),
+      [downloads, mods], 'The Modding door is live in ' + language);
     // The tutoring rating follows the language: 5,0 / 5.0 and the review count in words.
     const copy = language === 'it' ? italianCopy : englishCopy;
     assert.deepEqual(await page.locator('.fact-tutoring').evaluate(el => [el.querySelector('.fact-value').textContent, el.querySelector('.fact-label').textContent]),
@@ -417,18 +435,10 @@ async function checkOpening(browser, origin, viewport) {
   try {
     const page = await context.newPage();
     await visit(page, origin, '/', 'it');
-    const still = async () => {
-      for (let previous = -1, tries = 0; tries < 30; tries++) {
-        const y = await page.evaluate(() => scrollY);
-        if (y === previous) return;
-        previous = y;
-        await page.waitForTimeout(250);
-      }
-    };
     const size = viewport.width + ' × ' + viewport.height;
     await page.locator('#chi-sono > summary').click();
     await settled(page, '#chi-sono');
-    await still();
+    await still(page);
     const about = await page.evaluate(() => {
       const box = document.querySelector('.about-carousel').getBoundingClientRect();
       const title = document.querySelector('#chi-sono').getBoundingClientRect();
@@ -441,9 +451,124 @@ async function checkOpening(browser, origin, viewport) {
     await page.evaluate(() => scrollTo(0, 0));
     await page.locator('details.work > summary').click();
     await settled(page, 'details.work');
-    await still();
-    const work = await page.evaluate(() => ({ top: document.querySelector('details.work').getBoundingClientRect().top, end: scrollY >= document.documentElement.scrollHeight - innerHeight - 1 }));
-    assert.ok(Math.abs(work.top - offset) <= 2 || (work.end && work.top >= offset - 2), `${size}: "I miei progetti" stops at ${Math.round(work.top)} px`);
+    await still(page);
+    await arrived(page, 'details.work', size + ': "I miei progetti"');
+  } finally { await context.close(); }
+}
+
+// The first screen of the home is elastic: with both sections closed the hero band takes the free height.
+// Whatever opens a section, the band keeps that height, so the rows do not move. From a row, a door of the
+// hero or the Lessons link of the header, the row's place on the page is read on every frame until the
+// page is still; from a link from outside (to a section, to a tab, or to a text, which the browser
+// opens by itself), once it is still. From the keyboard the focus follows a door to its tab; a door
+// chosen while the section closes opens it again. A new window size gives the band the height of that
+// size, a section open or not. With and without animations.
+async function checkSteadyRows(browser, origin, viewport, reducedMotion) {
+  const context = await browser.newContext({ viewport, locale: 'it', reducedMotion, serviceWorkers: 'block' });
+  const size = viewport.width + ' × ' + viewport.height + ' (' + reducedMotion + ')';
+  const measure = page => page.evaluate(() => {
+    return { rows: [...document.querySelectorAll('.home-sections > details > summary')].map(row => row.getBoundingClientRect().top + scrollY),
+      band: document.querySelector('.hero-band').getBoundingClientRect().height,
+      tab: document.querySelector('[role="tab"][aria-selected="true"]').dataset.panel,
+      panels: [...document.querySelectorAll('.work-panel')].filter(panel => panel.checkVisibility()).map(panel => panel.id) };
+  });
+  try {
+    const page = await context.newPage();
+    const open = path => fresh(page, origin, path, 'it');
+    await open('/');
+    const closed = await measure(page);
+    const steady = (state, index, label) => {
+      assert.ok(Math.abs(state.rows[index] - closed.rows[index]) <= 1, `${size}: ${label} moves the row by ${(state.rows[index] - closed.rows[index]).toFixed(1)} px`);
+      assert.ok(Math.abs(state.band - closed.band) <= 1, `${size}: ${label} leaves the band at ${state.band} px, it was ${closed.band} px`);
+    };
+    const showsTab = async (state, tab, label) => {
+      assert.equal(state.tab, tab, size + ': ' + label + ' selects ' + tab);
+      assert.deepEqual(state.panels, ['panel-' + tab], size + ': ' + label + ' shows its panel');
+      await arrived(page, '#progetti', size + ': ' + label);
+    };
+    const row = id => page.locator('#' + id + ' > summary').click();
+    const openers = [
+      { label: '"Su di me"', id: 'chi-sono', act: () => row('chi-sono') },
+      { label: '"I miei progetti"', id: 'progetti', tab: 'software', act: () => row('progetti') },
+      ...doors.map(([hash, tab]) => ({ label: 'the door ' + hash, id: 'progetti', tab, act: () => page.locator('.hero-doors a[href="' + hash + '"]').click() })),
+      { label: 'the header link #panel-teaching', id: 'progetti', tab: 'teaching', act: () => followHeader(page, '#panel-teaching') },
+    ];
+    for (const { label, id, tab, act } of openers) {
+      await open('/');
+      const index = id === 'progetti' ? 1 : 0;
+      await page.evaluate(index => {
+        const row = document.querySelectorAll('.home-sections > details > summary')[index];
+        window.rowPlaces = [];
+        const read = () => {
+          window.rowPlaces.push(row.getBoundingClientRect().top + scrollY);
+          const [opening] = row.parentNode.getAnimations();
+          if (opening) window.openingEnd = parseFloat(opening.effect.getKeyframes().at(-1).height);
+          requestAnimationFrame(read);
+        };
+        read();
+      }, index);
+      await act();
+      await settled(page, '#' + id);
+      await still(page);
+      const places = await page.evaluate(() => window.rowPlaces);
+      const moved = Math.max(...places.map(place => Math.abs(place - closed.rows[index])));
+      assert.ok(places.length > 5 && moved <= 1, `${size}: opening from ${label} moves the row by ${moved.toFixed(1)} px`);
+      const jump = await page.evaluate(id => window.openingEnd ? document.getElementById(id).getBoundingClientRect().height - window.openingEnd : 0, id);
+      assert.ok(Math.abs(jump) <= 1, `${size}: the opening from ${label} ends ${jump.toFixed(1)} px short`);
+      const state = await measure(page);
+      steady(state, index, label);
+      if (tab) await showsTab(state, tab, label);
+      await row(id);
+      await page.waitForFunction(() => !document.querySelector('.home-sections > details[open]'));
+      await still(page);
+      const after = await measure(page);
+      assert.ok(Math.abs(after.band - closed.band) <= 1, `${size}: closed again from ${label} the band is ${after.band} px`);
+    }
+    for (const [hash, tab] of [['#chi-sono'], ['#certificazioni'], ['#progetti', 'software'], ...doors]) {
+      await open('/' + hash);
+      await settled(page, tab ? '#progetti' : '#chi-sono');
+      await still(page);
+      const state = await measure(page);
+      steady(state, tab ? 1 : 0, 'the link /' + hash);
+      if (tab) await showsTab(state, tab, 'the link /' + hash);
+      assert.equal(await page.locator('.work-panel:focus').count(), 0, size + ': the link /' + hash + ' leaves no focus ring around the panel');
+    }
+    await open('/');
+    await page.locator('.door-modding').press('Enter');
+    await settled(page, '#progetti');
+    await still(page);
+    await showsTab(await measure(page), 'modding', 'Enter on a door');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-modding', size + ': Enter on a door moves the focus to its tab');
+    await page.evaluate(() => {
+      document.querySelector('details.work > summary').click();
+      return new Promise(done => setTimeout(() => { document.querySelector('.door-research').click(); done(); }, 100));
+    });
+    await settled(page, '#progetti');
+    await still(page);
+    await showsTab(await measure(page), 'research', 'a door chosen while the section closes');
+    await open('/#:~:text=Prof.%20Gecko');
+    await settled(page, '#progetti');
+    await still(page);
+    steady(await measure(page), 1, 'the link to a text');
+    const project = await page.locator('#panel-software h4', { hasText: 'Prof. Gecko' }).evaluate(title => title.getBoundingClientRect().top);
+    assert.ok(project >= 0 && project < viewport.height, `${size}: the link to a text leaves it at ${Math.round(project)} px`);
+    // Another window size, with a section open and then with both closed.
+    const other = viewport.width < 600 ? { width: 844, height: 390 } : { width: 768, height: 1024 };
+    await row('progetti');
+    await page.waitForFunction(() => !document.querySelector('.home-sections > details[open]'));
+    await page.setViewportSize(other);
+    await still(page);
+    const target = await measure(page);
+    await page.setViewportSize(viewport);
+    await still(page);
+    const back = await measure(page);
+    assert.ok(Math.abs(back.band - closed.band) <= 1, `${size}: back from ${other.width} × ${other.height} the band is ${back.band} px, it was ${closed.band} px`);
+    await row('progetti');
+    await settled(page, '#progetti');
+    await page.setViewportSize(other);
+    await still(page);
+    const resized = await measure(page);
+    assert.ok(Math.abs(resized.rows[1] - target.rows[1]) <= 1, `${size}: resized to ${other.width} × ${other.height} with a section open, the row is ${(resized.rows[1] - target.rows[1]).toFixed(1)} px off`);
   } finally { await context.close(); }
 }
 
@@ -454,7 +579,15 @@ async function checkNoScript(browser, origin, viewport) {
     const page = await context.newPage();
     await page.goto(origin);
     assert.equal(await page.locator('.site-nav a:visible').count(), headerLinks.length, 'Header links are visible without scripts');
-    await page.locator('details.work > summary').click();
+    // The browser itself opens the section that holds the target of a door.
+    const row = page.locator('details.work > summary');
+    const place = () => row.evaluate(node => node.getBoundingClientRect().top + scrollY);
+    const closed = await place();
+    await row.click();
+    assert.ok(Math.abs(await place() - closed) <= 1, 'Without scripts the opened row stays where it was');
+    await row.click();
+    await page.locator('.door-modding').click();
+    await page.locator('#panel-modding').waitFor({ timeout: 5000 });
     assert.equal(await page.locator('.work-panel:visible').count(), panelIds.length, 'All panels readable without scripts');
     assert.equal(await page.locator('.work-tabs:visible, .picker-bar:visible').count(), 0);
     assert.equal(await page.locator('.picker-group:visible').count(), 5, 'Every category is listed without scripts');
@@ -473,11 +606,11 @@ async function checkNoScript(browser, origin, viewport) {
 
 async function home(page, origin, lang) {
   const header = await page.locator('.site-header').evaluate(el => ({ position: getComputedStyle(el).position, height: el.getBoundingClientRect().height }));
-  assert.deepEqual(header, { position: 'sticky', height: 64 }, 'The header bar is sticky and keeps the 64 px the hero was drawn for');
+  assert.deepEqual(header, { position: 'sticky', height: 64 }, 'The header bar is sticky and 64 px tall');
   assert.equal(await page.locator('.masthead, .register-row, .filter-chips, .register-tabs, .tavola').count(), 0);
   assert.deepEqual(await page.locator('.site-nav a').evaluateAll(links => links.map(a => a.getAttribute('href'))), headerLinks);
   for (const details of await page.locator('details.about, details.work').all()) assert.equal(await details.evaluate(el => el.open), false);
-  assert.equal(await page.locator('.hero-lead .cta').getAttribute('href'), '#progetti');
+  assert.deepEqual(await page.locator('.hero-doors a').evaluateAll(links => links.map(a => a.getAttribute('href'))), doors.map(([hash]) => hash));
   await checkMenu(page);
   await checkTabs(page);
   await checkPickers(page);
@@ -619,9 +752,9 @@ await withBrowser(async (browser, origin) => {
         const header = await page.locator('.site-header').evaluate(el => getComputedStyle(el).position);
         assert.equal(header, 'sticky', 'The same header bar on every page');
         const nav = await page.locator('.site-nav a').evaluateAll(links => links.map(a => a.getAttribute('href')));
-        assert.deepEqual(nav, headerLinks.map(target => target.startsWith('/') ? target : '/' + target));
-        // "Cosa uso" is marked current on its own page only.
-        assert.deepEqual(await page.locator('.site-nav a[aria-current="page"]').evaluateAll(links => links.map(a => a.getAttribute('href'))), route === '/uses/' ? ['/uses/'] : []);
+        assert.deepEqual(nav, headerLinks.map(hash => '/' + hash));
+        // Every link leads to a part of the home: none is the current page.
+        assert.equal(await page.locator('.site-nav a[aria-current]').count(), 0);
         await checkMenu(page);
       }
       assert.ok(await minTargets(page) >= 44);
@@ -638,7 +771,9 @@ await withBrowser(async (browser, origin) => {
           await checkNoScript(browser, origin, viewport);
           await checkCarouselMotion(browser, origin, viewport);
           await checkOpening(browser, origin, viewport);
-          if (viewport.width < 600) await checkOpening(browser, origin, { width: 390, height: 664 });
+          const screen = viewport.width < 600 ? { width: 390, height: 664 } : viewport;
+          if (screen !== viewport) await checkOpening(browser, origin, screen);
+          await Promise.all(['reduce', 'no-preference'].map(motion => checkSteadyRows(browser, origin, screen, motion)));
         }
       } else if (route === '/styleguide/') await guide(page);
       verifyNetwork();

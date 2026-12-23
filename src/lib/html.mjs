@@ -20,8 +20,3 @@ export function html(strings, ...values) {
 export function jsonScript(value) {
   return raw(JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026'));
 }
-
-// Translations permit a line break in the hero. All other characters are text.
-export function translatedText(value) {
-  return raw(value.split('<br>').map(escapeHtml).join('<br>'));
-}

@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { buildAssets, minifyCss, minifyHtml, minifyJs } from './build-assets.mjs';
+import { buildAssets, inlineLimit, minifyCss, minifyHtml, minifyJs } from './build-assets.mjs';
 import { checkLoad, limits, modAllowance, pageBudget } from './budgets.mjs';
 import { auditRoutes } from './qa/audit-routes.mjs';
 import { openSite, tags } from './qa/site.mjs';
@@ -24,7 +24,7 @@ test('minification preserves text, raw content, descendant selectors and JS line
   assert.equal(minifyJs('  return\n  value;\n'), 'return\nvalue;\n');
 });
 
-test('the CSS byte threshold includes the protected home block and hashes actual bundle content', async t => {
+test('CSS over the inline threshold moves to one sheet named after its content', async t => {
   const root = await fixture(t);
   await mkdir(join(root, 'src/styles'), { recursive: true });
   for (const name of ['tokens', 'base', 'components']) await writeFile(join(root, 'src/styles', name + '.css'), '');
@@ -32,20 +32,22 @@ test('the CSS byte threshold includes the protected home block and hashes actual
   const file = join(root, 'src/styles/page.css');
   const assets = buildAssets(root, root);
   await writeFile(file, '.x{content:"url(keep.png)";background:url(../assets/p.webp)}');
-  const rebased = await assets.styles(page, '');
+  const rebased = await assets.styles(page);
   assert.ok(rebased.includes('content:"url(keep.png)"') && rebased.includes('url("/assets/p.webp")'));
-  const boundary = '.x{content:"' + 'a'.repeat(13_980) + '"}';
-  await writeFile(file, boundary);
-  assert.match(await assets.styles(page, ''), /^<style>/);
-  const large = await assets.styles(page, 'protected'.repeat(3));
+  const rule = length => '.x{content:"' + 'a'.repeat(length - 14) + '"}';
+  await writeFile(file, rule(inlineLimit));
+  assert.equal(await assets.styles(page), '<style>' + rule(inlineLimit) + '</style>');
+  const over = rule(inlineLimit + 1);
+  await writeFile(file, over);
+  const large = await assets.styles(page);
   const external = tags(large).find(t => t.attrs.as === 'style').attrs.href;
   assert.match(external, /^\/styles\/site-[a-f0-9]{16}\.css$/);
   assert.ok(tags(large).some(t => t.attrs.rel === 'stylesheet' && t.attrs.href === external));
   assert.doesNotMatch(large, /\bonload=|<noscript>/, 'The initial layout stylesheet must apply before paint');
-  assert.equal(await readFile(join(root, external), 'utf8'), boundary);
-  assert.equal(await assets.styles(page, 'protected'.repeat(3)), large);
-  await writeFile(file, boundary.replace('aaa', 'abb'));
-  assert.ok(!(await assets.styles(page, 'protected'.repeat(3))).includes(external));
+  assert.equal(await readFile(join(root, external), 'utf8'), over);
+  assert.equal(await assets.styles(page), large);
+  await writeFile(file, over.replace('aaa', 'abb'));
+  assert.ok(!(await assets.styles(page)).includes(external));
 });
 
 test('validator counts delivered bytes once, lazy hero assets and forbidden CSS requests', async t => {

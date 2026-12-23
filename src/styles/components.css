@@ -7,7 +7,7 @@
   position: sticky; top: 0; z-index: 20; background: var(--header-bg); border-bottom: 1px solid var(--rule);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
-.header-bar { position: relative; display: flex; align-items: center; gap: 8px; min-height: calc(var(--header-height) - 1px); }
+.header-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: calc(var(--header-height) - 1px); }
 .site-brand { display: flex; align-items: center; gap: 10px; margin-right: auto; min-height: var(--target); color: var(--paper); text-decoration: none; }
 .brand-gecko { display: block; width: 38px; height: 38px; object-fit: contain; border-radius: 50%; }
 .brand-type { display: flex; flex-direction: column; gap: 4px; }
@@ -16,16 +16,14 @@
   background: linear-gradient(90deg, #f1f4f5, var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .brand-type > span { font: 11px/1.2 var(--mono); color: var(--paper); letter-spacing: .01em; }
-.site-nav { display: flex; align-items: center; gap: 28px; margin-right: 24px; }
+.site-nav { display: flex; align-items: center; gap: min(10vw - 48px, 28px); margin-right: 24px; }
 .site-nav a {
   position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: var(--target);
   color: #d8dee9; font: 600 14px/1 var(--name); text-decoration: none;
 }
-.site-nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: 8px; height: 1px; background: var(--blue); transition: right .25s; }
+.site-nav a::after { content: ""; position: absolute; inset: auto 0 8px; height: 1px; background: var(--blue); transform: scaleX(0); transform-origin: 0 50%; transition: transform .25s; }
 .site-nav a:is(:hover, [data-preview="hover"], [data-preview="selected"]) { color: var(--paper); }
-.site-nav a:is(:hover, [data-preview="hover"], [data-preview="selected"])::after { right: 0; }
-.site-nav a[aria-current="page"] { color: var(--blue); }
-.site-nav a[aria-current="page"]::after { right: 0; }
+.site-nav a:is(:hover, [data-preview="hover"], [data-preview="selected"])::after { transform: none; }
 .language { display: flex; gap: 6px; }
 .language button {
   width: 44px; height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0;
@@ -44,7 +42,7 @@
 :where(.site-header, .site-footer) :is(a, button) { min-height: var(--target); }
 @media (max-width: 699px) {
   /* Without scripts the links stay visible as a second row. */
-  .header-bar { flex-wrap: wrap; gap: 0 6px; }
+  .header-bar { column-gap: 6px; }
   .site-brand { gap: 8px; }
   .brand-gecko { width: 32px; height: 32px; }
   .brand-type strong { font-size: 16px; }
@@ -66,10 +64,11 @@
   .language { gap: 4px; }
 }
 
-/* The footer of every page, in one row: the signature, then every place to find me in the style of
-   the hero's identity card (monochrome marks; a label lights up and is underlined on hover). Below
-   1200 px the links show their marks only, their names left for screen readers; a phone shows the
-   signature as plain text, centred on a row of its own above the marks (02/12). So the home, both
+/* The footer of every page, in one row: the signature, then the links with their monochrome marks (a
+   name lights up and is underlined on hover). The home, whose hero holds the contacts, keeps five links
+   and always shows their names: below 760 px in place of the marks. The other pages list every place
+   to find me: below 1200 px their marks only, the names left for screen readers. A phone shows the
+   signature as plain text, centred on a row of its own above the links (02/12). So the home, both
    sections closed, shows header to footer on one screen. */
 .site-footer {
   display: flex; align-items: center; justify-content: space-between; gap: 8px 32px;
@@ -80,42 +79,58 @@
 .footer-handle { color: var(--muted); font: 12px/1.5 var(--mono); }
 .footer-home .footer-name { text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color .16s, color .16s; }
 .site-footer .footer-home:is(:hover, :focus-visible, [data-preview="hover"]) .footer-name { color: var(--blue); text-decoration-color: currentColor; }
-.site-footer nav { display: flex; gap: 0 4px; }
+.site-footer nav { display: flex; gap: 0 24px; }
 .site-footer a, .text-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
 .site-footer nav a { justify-content: center; min-width: var(--target); gap: 7px; color: var(--muted); font-size: 14px; transition: color .2s; }
-.site-footer nav :is(.icon, .brand) { width: 18px; height: 18px; }
-.footer-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.site-footer nav :is(.icon, .brand) { width: 16px; height: 16px; }
+.footer-label { white-space: nowrap; }
 .site-footer nav a:is(:hover, :focus-visible, [data-preview="hover"]) { color: var(--paper); text-decoration: underline; text-underline-offset: 5px; }
 /* On the home the last section's rule already closes the page above the footer; the other pages
    close as tightly (08/12). */
 .home + .site-footer { border-top: 0; padding-block: 4px; }
+/* It ends with the screen: the focus ring stays in the few pixels under the links. */
+.home + .site-footer a:focus-visible { outline-offset: 1px; }
 .page > .site-footer { padding-block: 8px 12px; }
 .footer-sign { display: none; margin: 0; text-align: center; }
+@media (max-width: 1199px) {
+  .page > .site-footer nav :is(.icon, .brand) { width: 18px; height: 18px; }
+  .page > .site-footer .footer-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (min-width: 600px) and (max-width: 1199px) {
+  .page > .site-footer nav { gap: 0 4px; }
+  .home + .site-footer nav { flex-wrap: wrap; justify-content: flex-end; gap: 0 min(6vw - 26px, 16px); }
+}
+/* The eight marks leave no room for the whole signature: the name alone. */
+@media (min-width: 600px) and (max-width: 663px) {
+  .page > .site-footer .footer-handle { display: none; }
+}
+@media (max-width: 759px) {
+  .home + .site-footer nav .icon { display: none; }
+  .home + .site-footer nav a { font-size: 13px; }
+}
 @media (max-width: 599px) {
   .site-footer { flex-wrap: wrap; row-gap: 0; }
   .site-footer .footer-home { display: none; }
   .footer-sign { display: flex; flex-basis: 100%; justify-content: center; align-items: baseline; gap: 8px; }
   .footer-sign .footer-name { line-height: 18px; }
   .footer-sign .footer-handle { line-height: 1; }
-  /* The marks share the row and half of each gutter, 44 px wide or more; the narrowest phones
-     take them in two rows of four. */
+  /* The links share the row and half of each gutter, 44 px wide or more: the names of the home by
+     their length, the marks of the other pages evenly. */
   .site-footer nav { flex: 1; gap: 0; margin-inline: -8px; }
-  .site-footer nav a { flex: 1 1 0; }
+  .site-footer nav a { flex: auto; }
+  .page > .site-footer nav a { flex: 1 1 0; }
   /* More air between the last section's rule and the signature (02/12), taken from the empty top
-     of the 44 px marks and from the padding below them, so the footer still fits at 390×664. */
+     of the 44 px links and from the padding below them, so the footer still fits at 390×664. */
   .home + .site-footer { padding-block: 14px 0; }
   /* The other pages end as tightly, so their first screen keeps the footer too (08/12). */
   .page > .site-footer { padding-block: 8px 0; }
-  .home + .site-footer nav { margin-top: -5px; }
+  .home + .site-footer nav { flex-wrap: wrap; margin-top: -5px; }
+  .home + .site-footer nav a { padding-inline: 4px; }
+  .home + .site-footer nav a:focus-visible { outline-offset: -2px; }
 }
+/* The narrowest phones take the eight marks in two rows of four. */
 @media (max-width: 367px) {
-  .site-footer nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (min-width: 1200px) {
-  .site-footer nav { gap: 0 24px; }
-  .site-footer nav a { min-width: 0; }
-  .site-footer nav :is(.icon, .brand) { width: 16px; height: 16px; }
-  .footer-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .page > .site-footer nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 1000px) and (max-height: 740px) {
   .home + .site-footer { padding-block: 3px; }

@@ -5,7 +5,6 @@ import redirectMap from '../../data/redirects.json' with { type: 'json' };
 import { routes } from '../../src/routes.mjs';
 import { styleguide } from '../../src/styleguide/page.mjs';
 import { layout } from '../../src/partials/layout.mjs';
-import { translatedText } from '../../src/lib/html.mjs';
 import { fileStat, siteRoot } from './serve.mjs';
 import { options, viewports, visit, withBrowser } from './browser.mjs';
 import { isolateNetwork } from './network.mjs';
@@ -69,11 +68,11 @@ async function checkBindings(browser, origin) {
     const verifyNetwork = await isolateNetwork(context, origin);
     const path = '/qa-i18n-fixture/';
     const route = { ...styleguide, path, titleKey: 'title./styleguide/', styles: [], qaScript: undefined,
-      render: () => '<main><h1 data-i18n="guideTitle"></h1><img data-i18n-alt="diagramTitle" alt="">' +
+      render: () => '<main><h1 data-i18n="guideTitle"></h1><img data-i18n-alt="navSite" alt="">' +
         [0, 1, 2, 12345, 1000000].map(n => '<span data-i18n-plural="project" data-count="' + n + '"></span>').join('') +
         '<span data-i18n-number="12345.6"></span><time datetime="2023-01"></time><time datetime="2024-02-29"></time>' +
         '<a id="internal" href="/">Home</a></main>' };
-    const body = await layout({ route, copy, t: key => translatedText(copy.it[key]), desktopSizing: '', styles: '', favicon: '/assets/images/favicon-32.webp' },
+    const body = await layout({ route, copy, t: key => copy.it[key], styles: '', favicon: '/assets/images/favicon-32.webp' },
       async paths => (await Promise.all(paths.map(path => readFile(join(siteRoot, path), 'utf8')))).join('\n;\n'));
     await context.route(origin + path + '*', request => request.fulfill({ contentType: 'text/html', body }));
     const page = await context.newPage();
@@ -87,7 +86,7 @@ async function checkBindings(browser, origin) {
     for (const lang of ['en', 'it', 'en']) {
       const button = page.locator('.language button[data-lang="' + lang + '"]');
       await button.click();
-      await page.waitForFunction(expected => document.documentElement.dataset.eventAlt === expected, copy[lang].diagramTitle);
+      await page.waitForFunction(expected => document.documentElement.dataset.eventAlt === expected, copy[lang].navSite);
       assert.equal(await button.getAttribute('aria-pressed'), 'true');
       assert.equal(await page.locator('.language').getAttribute('aria-label'), copy[lang].language);
       assert.equal(await page.locator('[data-i18n-number]').innerText(), new Intl.NumberFormat(lang).format(12345.6));

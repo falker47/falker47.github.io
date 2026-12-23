@@ -8,13 +8,18 @@
 
     let animation = null;
     let expanded = details.open;
+    // While it closes the section is still open for the browser: data-closing tells a link to open it again.
+    const settle = () => {
+      animation = null;
+      details.style.overflow = '';
+      details.removeAttribute('data-closing');
+    };
 
     summary.addEventListener('click', event => {
       if (reducedMotion.matches) {
         if (animation) {
           animation.cancel();
-          animation = null;
-          details.style.overflow = '';
+          settle();
           details.open = expanded;
         }
         expanded = !details.open; // Let the native summary click toggle it.
@@ -34,6 +39,7 @@
 
       expanded = opening;
       details.style.overflow = 'clip';
+      details.toggleAttribute('data-closing', !opening);
       const current = details.animate([
         { height: startHeight + 'px' },
         { height: (opening ? openHeight : closedHeight) + 'px' },
@@ -43,22 +49,16 @@
       current.addEventListener('finish', () => {
         if (animation !== current) return;
         details.open = expanded;
-        details.style.overflow = '';
-        animation = null;
+        settle();
       }, { once: true });
-      current.addEventListener('cancel', () => {
-        if (animation !== current) return;
-        details.style.overflow = '';
-        animation = null;
-      }, { once: true });
+      current.addEventListener('cancel', () => { if (animation === current) settle(); }, { once: true });
     });
 
     reducedMotion.addEventListener('change', () => {
       if (!reducedMotion.matches || !animation) return;
       animation.cancel();
-      animation = null;
+      settle();
       details.open = expanded;
-      details.style.overflow = '';
     });
   });
 })();

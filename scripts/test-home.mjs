@@ -41,15 +41,35 @@ test('the pendulum drawing keeps both labels centred under their panels and insi
 test('the home keeps the master structure and renders every catalogue from data', () => {
   validateHomeCatalogue(home);
   assert.throws(() => validateHomeCatalogue(home.replace('<details class="work" id="progetti">', '<details class="work" id="progetti" open>')), /collapsed/);
-  assert.throws(() => validateHomeCatalogue(home.replace('<a class="cta primary-cta" href="#progetti">', '<a class="cta primary-cta" href="/projects/">')), /hero action/);
   assert.throws(() => validateHomeCatalogue(home.replace('<strong class="result-value">4</strong>', '<strong class="result-value">9</strong>')), /Software tiles/);
-  assert.throws(() => validateHomeCatalogue(home.replace('<a href="/uses/">', '<a href="/uses/" aria-current="page">')), /current/);
+  assert.throws(() => validateHomeCatalogue(home.replace('<a href="#ricerca">', '<a href="#ricerca" aria-current="page">')), /current/);
+  assert.throws(() => validateHomeCatalogue(home.replace(/(<nav class="site-nav"[^>]*>)(<a [^]*?<\/a>)(<a [^]*?<\/a>)/, '$1$3$2')), /Header links/);
+  assert.throws(() => validateHomeCatalogue(home.replace(/(<span class="section-teaser">)(\d+)(?= <span data-i18n="projectsWord">)/, (_, open, total) => open + (Number(total) + 1))), /Projects row/);
   assert.throws(() => validateHomeCatalogue(home.replace('<a class="footer-home" href="/">', '<a class="footer-home" href="#main">')), /signature/);
   assert.throws(() => validateHomeCatalogue(home.replace('<span class="card-stack">Python · PySide6 · Qt Quick</span>', '<span class="card-stack">Python · CustomTkinter</span>')), /panacea stack/);
 });
 
-test('the home rejects V2 and R1 components', () => {
-  for (const name of ['masthead', 'register-row', 'filter-chips', 'register-tabs', 'tavola', 'portfolio-cta']) {
+test('the hero says who I am on one side and opens the four tabs on the other', () => {
+  const rejects = (from, to, reason) => {
+    assert.notEqual(home.replace(from, to), home, 'The page holds ' + from);
+    assert.throws(() => validateHomeCatalogue(home.replace(from, to)), reason);
+  };
+  rejects('<h1 id="hero-name">Maurizio Falconi</h1>', '<h1 id="hero-name">falker47</h1>', /name is the heading/);
+  rejects('<p class="hero-role">AI Engineer</p>', '', /role follows/);
+  rejects('>allora lo costruisco.</em>', '>lo costruisco.</em>', /Motto/);
+  rejects('dalla chimica agli investimenti.</span>', 'dalla chimica alla finanza.</span>', /Introduction/);
+  rejects('<nav class="hero-contacts" id="contatti"', '<nav class="hero-contacts"', /#contatti/);
+  rejects(' data-brand="linkedin"><svg class="brand brand-linkedin"', '><svg class="icon"', /Contact marks/);
+  rejects('<a class="door door-research" href="#ricerca">', '<a class="door door-research" href="/research/">', /one per tab/);
+  rejects(/(<b class="door-number">)\d+(?=<)/, '$1' + '0', /Door numbers/);
+  rejects(/(<b class="door-number" data-i18n="moddingNumber">)[^<]+/, '$1' + '12k', /Door numbers/);
+  rejects(' data-nexus-stat="modCount"', '', /Live mod count/);
+  rejects(/(<strong class="door-title"[^>]*>[^<]+<\/strong>) (<b class="door-number">\d+<\/b>)/, '$2 $1', /Door numbers|Door parts/);
+  rejects(/(<circle class="st-pn bob" r=")[\d.]+(?="\/><circle class="st-pt" r="2")/, '$1' + '20', /certified order|touches/);
+});
+
+test('the home rejects V2 and R1 components and the parts of the old hero', () => {
+  for (const name of ['masthead', 'register-row', 'filter-chips', 'register-tabs', 'tavola', 'portfolio-cta', 'primary-cta', 'engine-art', 'identity', 'hero-glow']) {
     assert.throws(() => validateHomeCatalogue(home.replace('</main>', `<div class="${name}"></div></main>`)), new RegExp(name));
   }
 });
@@ -108,7 +128,7 @@ test('the Research tab draws the certified configurations and both kinds of dots
 });
 
 test('Su di me shows each paragraph beside its figure, the facts from data and one deck card per certificate', () => {
-  assert.throws(() => validateHomeCatalogue(home.replace('<span data-i18n="factPapers">articoli su arXiv</span>', '<span data-i18n="factPapers">articoli</span>')), /Facts/);
+  assert.throws(() => validateHomeCatalogue(home.replace(/(<a class="fact fact-research"[^]*?<span data-i18n="factPapers">articoli) su arXiv/, '$1')), /Facts/);
   assert.throws(() => validateHomeCatalogue(home.replace('<a class="fact fact-research" href="#ricerca">', '<a class="fact fact-research" href="/research/">')), /Facts/);
   assert.throws(() => validateHomeCatalogue(home.replace(/<li><a class="fact fact-tutoring"[^]*?<\/li>/, '')), /Facts/);
   assert.throws(() => validateHomeCatalogue(home.replace('<a class="fact fact-tutoring" href="#panel-teaching">', '<a class="fact fact-tutoring" href="/lessons/">')), /Facts/);
@@ -122,10 +142,10 @@ test('Su di me shows each paragraph beside its figure, the facts from data and o
   assert.throws(() => validateHomeCatalogue(home.replace('<span class="about-step-end" hidden>', '<span class="about-step-end">')), /last label/);
   assert.throws(() => validateHomeCatalogue(home.replace('>y = a x + b</text>', '>y = f(x)</text>')), /straight line/);
   assert.throws(() => validateHomeCatalogue(home.replace('<div class="about-nav" hidden>', '<p class="philosophy">Il mio obiettivo</p><div class="about-nav" hidden>')), /quote/);
-  // The profile links moved to the footer; the identity card keeps #contatti and its platform marks.
+  // "Su di me" holds no profile links: they are the hero's contacts and the footer.
   assert.throws(() => validateHomeCatalogue(home.replace('<div class="about-nav" hidden>', '<nav class="about-actions"></nav><div class="about-nav" hidden>')), /footer/);
   assert.throws(() => validateHomeCatalogue(home.replace(/(<footer class="site-footer wrap">[^]*?)<a href="\/research\/">[^]*?<\/a>/, '$1')), /Footer links/);
-  assert.throws(() => validateHomeCatalogue(home.replace(' data-brand="linkedin"><svg class="brand brand-linkedin"', '><svg class="icon"')), /Card marks/);
+  assert.throws(() => validateHomeCatalogue(home.replace('</nav></footer>', '<a href="https://github.com/falker47">GitHub</a></nav></footer>')), /Footer links/);
   assert.throws(() => validateHomeCatalogue(home.replace('<div class="about-rows">', '<div class="about-rows journey">')), /Percorso/);
   assert.throws(() => validateHomeCatalogue(home.replace(/(<img src="\/assets\/certifications\/[^"]+-thumb-300\.webp" srcset=")[^"]+/, '$1x.webp 300w')), /./);
   assert.throws(() => validateHomeCatalogue(home.replace(/<button type="button" class="deck-card" style="--r:9\.0deg[^]*?<\/button>/, '')), /One card per certificate/);

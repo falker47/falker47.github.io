@@ -5,7 +5,6 @@ import { fileStat } from './qa/serve.mjs';
 import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
-import { createHash } from 'node:crypto';
 import { validateCanonical, validateMigration } from './validate-migration.mjs';
 import { limits, pageBudget } from './budgets.mjs';
 import { checkText, designChecks } from './design-checks.mjs';
@@ -146,37 +145,8 @@ const homeModules = (await site.document(join(siteRoot, 'index.html'))).elements
 assert.ok(homeModules.some(e => e.body.endsWith(nexusClient)), 'Home runs the published live Nexus client');
 assert.match(i18n, /document\.dispatchEvent\(new Event\('portfolio:languagechange'\)\)/, 'Language toggle must preserve fetched Nexus totals');
 assert.match(html, /<a class="skip"[^>]*href="#main"|<a[^>]*href="#main"[^>]*class="skip"/);
-const styleBlock = html.match(/<style id="desktop-visual-sizing">[\s\S]*?<\/style>/)?.[0];
-assert.ok(styleBlock, 'Inline desktop artwork sizing is required');
-assert.equal(createHash('sha256').update(styleBlock).digest('hex'),
-  '410af188ab20f81ab3702ab2ec6897c1f995d4fe10cd7f3ad5cdc4bd8ed5aa7b', 'Approved desktop style bytes');
-
-/* Guard the desktop artwork iteration against accidentally shifting the lead or mobile layout. */
-const desktopSizing=html.match(/<style id="desktop-visual-sizing">([\s\S]*?)<\/style>/)?.[1];
-assert.ok(desktopSizing,'Dedicated desktop artwork sizing must exist');
-const desktopRules=desktopSizing.replace(/\/\*[\s\S]*?\*\//g,'');
-assert.match(desktopRules,/^\s*@media\s*\(min-width:\s*1000px\)/);
-assert.match(desktopRules,/\.identity\s*\{[^}]*max-width:\s*min\(100%,\s*520px\)/);
-assert.match(desktopRules,/\.identity\s*\{[^}]*padding:\s*0;[^}]*background:\s*none;[^}]*border:\s*0;[^}]*box-shadow:\s*none;/,'The pinned block gives the card no frame of its own');
-// V3 hero guards. The 1 px gradient ring is an absolutely positioned, masked pseudo-element, so it adds
-// nothing to the card's box; the card shadow sits on the inner surface, which the pinned block leaves free.
-assert.match(css,/\.identity::before\{[^}]*position:absolute;inset:0;[^}]*padding:1px;[^}]*background:linear-gradient\(135deg,#60a5fa66,#ffffff10 40%,#a78bfa33\);[^}]*mask:[^}]*exclude[^}]*pointer-events:none\}/,'The identity ring takes no part in layout');
-assert.match(css,/\.identity-core\{background:#12151cd1;[^}]*backdrop-filter:blur\(10px\);box-shadow:[^}]+\}/,'Identity surface and shadow');
 assert.match(css,/\.hero-band::before\{[^}]*background-size:34px 34px\}/,'The 34 px grid stays inside the hero band');
-assert.match(css,/\.hero-glow i\{[^}]*animation:hero-drift 28s ease-in-out infinite alternate/,'Hero glows drift slowly');
-assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.hero-glow i\{animation:none\}\}/,'No drift with reduced motion');
 assert.doesNotMatch(html,/<video\b/i,'Video stays forbidden');
-assert.match(desktopRules,/\.identity-core\s*\{[^}]*width:\s*100%;[^}]*padding:\s*30px 34px;[^}]*border-radius:\s*inherit;/,'Inner card fills its container');
-assert.match(desktopRules,/@media\s*\(min-width:\s*1600px\)\s*\{[\s\S]*?\.identity-core\s*\{\s*padding:\s*32px 36px;/,'Large desktop uses inner padding');
-assert.match(desktopRules,/@media\s*\(min-width:\s*1000px\)\s*and\s*\(max-height:\s*620px\)[\s\S]*?\.identity-core\s*\{\s*padding:\s*20px 24px;/,'Short viewport uses inner padding');
-assert.match(desktopRules,/\.person \.portrait-frame\s*\{[^}]*width:\s*100%;[^}]*aspect-ratio:\s*1 \/ 1;[^}]*align-self:\s*start;/,'Desktop portrait frame must remain square and not stretch with text');
-assert.match(css,/\.person \.portrait\{[^}]*width:100%;height:100%;[^}]*object-fit:cover/,'Portrait image must fill the square frame without distortion');
-assert.match(desktopRules,/\.desktop-engine\s*\{[^}]*height:\s*116%/);
-assert.match(desktopRules,/\.desktop-engine\s*\{[^}]*transform:\s*translate\(14px,\s*-15%\)/);
-assert.match(desktopRules,/\.desktop-engine\s*\{[^}]*height:\s*120%;[^}]*transform:\s*translate\(20px,\s*-16%\)/,'Wide desktop research lifted');
-assert.match(desktopRules,/\.desktop-engine\s*\{[^}]*height:\s*106%;[^}]*transform:\s*translate\(5px,\s*-12%\)/,'Short desktop research lifted');
-assert.doesNotMatch(desktopRules,/\.hero(?:-lead)?(?:\s|\{|\.)|\.cta(?:\s|\{)|\bh1\s*\{/,'Artwork sizing must not change the headline, CTA or hero grid');
-assert.match(html,/<div class="hero-lead"><h1>/,'Existing independent lead stays in place');
 
 // Keep the Node-only static validator available in a bare checkout. CI and the
 // shared QA installation also exercise actual cold Chromium loads against _site.
@@ -184,4 +154,4 @@ if (process.env.QA_CHROME_PATH || await fileStat(join(homedir(), 'qa-tools', 'ch
   const { verifyHomeLoad } = await import('./qa/home-budget.mjs');
   await verifyHomeLoad(site);
 }
-console.log(`Validated ${count} HTML page(s), ${checkedScripts.size} browser scripts and the approved desktop artwork.`);
+console.log(`Validated ${count} HTML page(s), ${checkedScripts.size} browser scripts and the home.`);

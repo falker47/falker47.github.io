@@ -8,7 +8,7 @@ import { html, raw } from '../../lib/html.mjs';
 import { img } from '../../lib/media.mjs';
 import { aggregateRating, formatScore } from '../../lib/rating.mjs';
 import { actionLink, label, localized } from '../../partials/components.mjs';
-import { brand, icon } from '../../partials/icons.mjs';
+import { brand, gamepad, icon } from '../../partials/icons.mjs';
 import { chart, configurations, constantRange } from '../../partials/ringmin.mjs';
 
 // "I miei progetti": every project lives here. All groups are rendered at build
@@ -26,7 +26,7 @@ const glyph = name => raw(html`<svg class="result-icon" viewBox="0 0 24 24" fill
 const emblems = {
   app: '<path fill-rule="evenodd" d="M8.5 1.5h7A3.5 3.5 0 0 1 19 5v14a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 19V5a3.5 3.5 0 0 1 3.5-3.5ZM7 4.5V18h10V4.5Zm3.4 15.4h3.2a.7.7 0 0 1 0 1.4h-3.2a.7.7 0 0 1 0-1.4Z"/><path d="M9 5.6h1.6a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V6.6a1 1 0 0 1 1-1Zm4.4 0H15a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1V6.6a1 1 0 0 1 1-1ZM9 10h1.6a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Z"/><path opacity=".55" d="M13.4 10H15a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Z"/>',
   tool: '<g transform="rotate(-45 12 12)" opacity=".62"><path d="M11.3 3.4 12 2l.7 1.4V12h-1.4Zm-1 8.6h3.4v1.5h-3.4Zm1.3 1.9h.8a1.9 1.9 0 0 1 1.9 1.9v4.3a1.9 1.9 0 0 1-1.9 1.9h-.8a1.9 1.9 0 0 1-1.9-1.9v-4.3a1.9 1.9 0 0 1 1.9-1.9Z"/></g><path transform="rotate(45 12 12)" d="M10.6 1.22v4.58h2.8V1.22A4.5 4.5 0 1 1 10.6 1.22ZM10.75 9h2.5v11.25a1.25 1.25 0 0 1-2.5 0Z"/>',
-  game: '<path fill-rule="evenodd" d="M7.2 6h9.6c2.6 0 4.6 1.8 5 4.4l.9 6c.3 2.2-2.4 3.6-4 2l-2.6-2.6H7.9l-2.6 2.6c-1.6 1.6-4.3.2-4-2l.9-6C2.6 7.8 4.6 6 7.2 6ZM6.2 8.7v1.5H4.7v1.6h1.5v1.5h1.6v-1.5h1.5v-1.6H7.8V8.7ZM17.35 10a1.05 1.05 0 1 0-2.1 0 1.05 1.05 0 1 0 2.1 0Zm1.9 2.3a1.05 1.05 0 1 0-2.1 0 1.05 1.05 0 1 0 2.1 0Z"/>',
+  game: '<path fill-rule="evenodd" d="' + gamepad.join('') + 'M17.35 10a1.05 1.05 0 1 0-2.1 0 1.05 1.05 0 1 0 2.1 0Zm1.9 2.3a1.05 1.05 0 1 0-2.1 0 1.05 1.05 0 1 0 2.1 0Z"/>',
 };
 export const emblem = (id, kind = '') => raw(`<svg class="${kind}emblem emblem-${id}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${emblems[id]}</svg>`);
 export const categories = [
@@ -34,7 +34,6 @@ export const categories = [
   { id: 'game', key: 'gamesCount', name: 'games' },
   { id: 'tool', key: 'toolsCount', name: 'tools' },
 ].map(category => ({ ...category, items: visible.filter(item => item.category === category.id) }));
-export const counts = Object.fromEntries(categories.map(category => [category.id, category.items.length]));
 export const modGroups = [
   { id: 'mod', key: 'modsToggle' },
   { id: 'translation', key: 'translationsToggle' },
@@ -156,23 +155,23 @@ function ratingCard(copy, rating, logo) {
   return html`<a class="card feedback-result" href="${rating.url}"><span class="feedback-source"><img class="platform-logo" src="/assets/images/${logo}.png" alt="" width="24" height="24" loading="lazy">${rating.source} <span aria-hidden="true">↗</span></span><span class="rating-line"><strong class="result-value">${rating.score}<span class="rating-scale">/${rating.scale}</span></strong><span class="rating-stars" aria-hidden="true">${raw(star.repeat(rating.scale))}</span></span><span class="result-label">${detail}</span></a>`;
 }
 
-// Under the closed title, what the section holds, counted from the data: the software, every
-// published mod, the papers and the lessons' rating (the weighted mean of the portals).
-function workTeaser() {
-  const rating = aggregateRating(tutoring.ratings);
-  const text = (lang, words) => {
-    const number = value => new Intl.NumberFormat(lang === 'it' ? 'it-IT' : 'en-US').format(value);
-    const software = categories.reduce((sum, category) => sum + category.items.length, 0);
-    const parts = [`${number(software)} software`, `${number(nexus.mods.length)} ${words.mods}`, `${number(research.papers.length)} ${words.papers}`];
-    if (rating) parts.push(`${words.lessons} ${formatScore(rating.score, lang)}/5`);
-    return parts.join(' · ');
-  };
-  return { it: text('it', { mods: 'mod', papers: 'paper', lessons: 'lezioni' }), en: text('en', { mods: 'mods', papers: 'papers', lessons: 'lessons' }) };
-}
+// The four tabs, then what they hold in all, counted from the data: the software, the mods published on
+// Nexus, the papers and the lessons' rating (the weighted mean of the portals, null without ratings)
+// with its score as each language writes it. The doors of the hero (src/pages/home.mjs), the figures of
+// "Su di me" and the closed title of this section read them.
+const rating = aggregateRating(tutoring.ratings);
+export const tabs = [['software', 'softwareTitle'], ['modding', 'moddingTitle'], ['research', 'researchTitle'], ['teaching', 'teachingTitle']];
+export const totals = {
+  software: categories.reduce((sum, category) => sum + category.items.length, 0),
+  mods: snapshot.modCount,
+  papers: research.papers.length,
+  rating,
+  score: rating && { it: formatScore(rating.score, 'it'), en: formatScore(rating.score, 'en') },
+};
+const projectCount = totals.software + totals.mods + totals.papers;
 
 export function workSection(ctx) {
   const { t, copy } = ctx;
-  const tabs = [['software', 'softwareTitle'], ['modding', 'moddingTitle'], ['research', 'researchTitle'], ['teaching', 'teachingTitle']];
   const tab = ([id, key], index) => html`<button id="tab-${id}" role="tab" type="button" aria-selected="${index === 0}" aria-controls="panel-${id}" tabindex="${index === 0 ? 0 : -1}" data-panel="${id}">${label(t, key)}</button>`;
   const panel = (id, key, intro, body) => html`<section class="work-panel" id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" tabindex="0">
 <h3 class="panel-heading"${raw(id === 'research' ? ' id="ricerca"' : '')}>${label(t, key)}</h3>${intro ? raw(html`<p class="category-intro">${label(t, intro)}</p>`) : ''}
@@ -180,12 +179,12 @@ ${raw(body)}
 </section>`;
   const repo = research.repositories.find(item => item.project === research.id).url;
   const power = research.repositories.find(item => item.project === 'power-ringmin').url;
-  return html`<details class="work" id="progetti"><summary><h2 id="work-title">${label(t, 'myProjects')}</h2><span class="section-teaser">${localized(workTeaser())}</span></summary>
+  return html`<details class="work" id="progetti"><summary><h2 id="work-title">${label(t, 'myProjects')}</h2><span class="section-teaser">${projectCount} ${label(t, 'projectsWord')} · ${tabs.length} ${label(t, 'areasWord')}</span></summary>
 <div class="work-content"><div class="work-tabs" role="tablist" aria-label="${copy.it.workAreas}" data-label="workAreas" hidden>${join(tabs.map(tab))}</div>
 <div class="work-panels">
 ${raw(panel('software', 'softwareTitle', 'softwareIntro', picker(ctx, 'software', categories, 'softwareCategories', projectCard, softwareNote(t))))}
 ${raw(panel('modding', 'moddingTitle', 'moddingIntro', picker(ctx, 'modding', modGroups, 'moddingCategories', modCard, '', ' rail-mods', nexusTotal(t))))}
-${raw(panel('research', 'researchTitle', 'researchIntro', html`<div class="results-row"><a class="result" href="/research/">${brand('arxivmark')}<span class="result-body"><strong class="result-value">${research.papers.length}</strong><span class="result-label">${label(t, 'papersLabel')}</span></span><span class="result-arrow" aria-hidden="true">→</span></a></div>
+${raw(panel('research', 'researchTitle', 'researchIntro', html`<div class="results-row"><a class="result" href="/research/">${brand('arxivmark')}<span class="result-body"><strong class="result-value">${totals.papers}</strong><span class="result-label">${label(t, 'factPapers')}</span></span><span class="result-arrow" aria-hidden="true">→</span></a></div>
 <div class="rail rail-papers"><ul class="rail-track">${raw(paperCard(t, research.papers[0], configurations(ctx), repo))}
 ${raw(paperCard(t, research.papers[1], chart(ctx), repo, constantLine()))}</ul></div>
 <p class="research-foot">${label(t, 'researchAlso')} ${raw(actionLink(power, 'Power-Ringmin'))} <span aria-hidden="true">·</span> ${raw(actionLink(research.zenodo.url, 'Zenodo'))}</p>`))}

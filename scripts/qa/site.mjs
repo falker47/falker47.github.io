@@ -5,6 +5,10 @@ import { fileStat, localPath, siteRoot } from './serve.mjs';
 
 export { origin, siteRoot };
 
+// The header's links, as every check expects them: "Su di me", then the Software, Research and Lessons
+// tabs of "I miei progetti". Kept apart from src/partials/header.mjs, which they check.
+export const headerLinks = ['#chi-sono', '#progetti', '#ricerca', '#panel-teaching'];
+
 export function decode(value) {
   return value.replace(/&(?:amp|quot|apos|lt|gt|#\d+|#x[\da-f]+);/gi, entity => {
     const name = entity.slice(1, -1);
