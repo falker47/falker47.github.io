@@ -27,12 +27,10 @@ export function smallestGap(configuration) {
   return gap;
 }
 
-// The farthest a circle can reach from the centre, R + 2n, sets the scale of each drawing.
-export const reach = ({ R_float64: R, n }) => R + 2 * n;
-
-// One configuration in a 100-unit square centred on the central circle.
+// One configuration in a 100-unit square centred on the central circle. The
+// farthest a circle can reach is R + 2n, which sets the scale of each drawing.
 function configuration(optimum) {
-  const scale = 46 / reach(optimum);
+  const scale = 46 / (optimum.R_float64 + 2 * optimum.n);
   const outer = circles(optimum).map(c => html`<circle class="${c.floating ? 'rm-floating' : 'rm-circle'}" cx="${fixed(c.x * scale)}" cy="${fixed(c.y * scale)}" r="${fixed(c.r * scale)}"/>`).join('');
   return html`<div class="rm-cell"><svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><circle class="rm-centre" r="${fixed(optimum.R_float64 * scale)}"/>${raw(outer)}</svg><span>n=${optimum.n}</span></div>`;
 }
@@ -42,8 +40,6 @@ export function configurations({ copy }) {
   return html`<div class="rm-grid" role="img" data-label="ringminGridLabel" aria-label="${copy.it.ringminGridLabel}">${raw(data.optima.map(configuration).join(''))}</div>`;
 }
 
-// The middle of the certified interval for C*, where the drawings put its line.
-export const limitRatio = (data.constant.lower + data.constant.upper) / 2;
 // The certified interval for C*, rounded outwards to four decimals in the reader's format.
 const bound = (value, round, lang) => new Intl.NumberFormat(lang === 'it' ? 'it-IT' : 'en-GB',
   { minimumFractionDigits: 4, maximumFractionDigits: 4 }).format(round(value * 1e4) / 1e4);
@@ -68,7 +64,7 @@ export const chartY = value => chartFrame.yBottom - value / chartFrame.yMax * (c
 
 export function chart({ t, copy }) {
   const { W, H, x0, x1, yBottom, yTop } = chartFrame;
-  const rows = data.asymptotic, { lower, upper } = data.constant, cStar = chartY(limitRatio);
+  const rows = data.asymptotic, { lower, upper } = data.constant, cStar = chartY((lower + upper) / 2);
   const text = (x, y, value, anchor = 'middle', className = 'rm-label') => html`<text class="${className}" x="${x}" y="${y}" text-anchor="${anchor}">${value}</text>`;
   const localized = (x, y, { it, en }, anchor) => html`<text class="rm-label rm-tick" x="${x}" y="${y}" text-anchor="${anchor}" data-text-it="${it}" data-text-en="${en}">${it}</text>`;
   const word = (x, y, key) => html`<text class="rm-label rm-legend" x="${x}" y="${y}" text-anchor="end" data-i18n="${key}">${t(key)}</text>`;

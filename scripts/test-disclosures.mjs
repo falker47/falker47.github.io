@@ -14,9 +14,6 @@ function fakeDetails() {
   return {
     open: false,
     style: { overflow: '' },
-    attributes: new Set(),
-    toggleAttribute(name, on) { this.attributes[on ? 'add' : 'delete'](name); },
-    removeAttribute(name) { this.attributes.delete(name); },
     summary,
     animations: [],
     querySelector(selector) {
@@ -84,7 +81,6 @@ test('about and work animate open and closed, preserving native details state', 
     assert.equal(click(details), true);
     assert.equal(details.open, true);
     assert.equal(details.style.overflow, 'clip');
-    assert.ok(!details.attributes.has('data-closing'));
     assert.deepEqual(Array.from(details.animations.at(-1).keyframes, x => x.height), ['58px', '190px']);
     assert.equal(details.animations.at(-1).options.duration, 350);
     details.animations.at(-1).finish();
@@ -93,12 +89,10 @@ test('about and work animate open and closed, preserving native details state', 
 
     assert.equal(click(details, true), true); // keyboard activation also dispatches click
     assert.equal(details.open, true, 'stay open until collapse animation finishes');
-    assert.ok(details.attributes.has('data-closing'), 'and say that it is closing');
     assert.deepEqual(Array.from(details.animations.at(-1).keyframes, x => x.height), ['190px', '58px']);
     details.animations.at(-1).finish();
     assert.equal(details.open, false);
     assert.equal(details.style.overflow, '');
-    assert.ok(!details.attributes.has('data-closing'));
   }
 });
 
@@ -113,9 +107,7 @@ test('interrupts a transition without jumping, and settles to the last requested
   assert.equal(second.keyframes[0].height, '114px');
   assert.equal(second.keyframes[1].height, '58px');
   about.frameHeight = 90;
-  assert.ok(about.attributes.has('data-closing'));
   click(about);
-  assert.ok(!about.attributes.has('data-closing'), 'a section opened again while it closes is no longer closing');
   const third = about.animations.at(-1);
   assert.equal(second.cancelled, true);
   assert.equal(third.keyframes[0].height, '90px');

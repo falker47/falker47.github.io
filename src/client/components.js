@@ -2,7 +2,7 @@
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Header: on a phone the links open from the menu button.
+  // Header: on a phone the three links open from the menu button.
   const header = document.querySelector('.site-header');
   const menu = header && header.querySelector('.menu-button');
   function setMenu(open) {
@@ -97,7 +97,6 @@
     });
     track.addEventListener('scroll', update, { passive: true });
     if ('ResizeObserver' in window) new ResizeObserver(update).observe(track);
-    rail.fit = update;
     update();
   }
 
@@ -169,7 +168,6 @@
   // bar under them marks the open one.
   for (const track of document.querySelectorAll('.reviews-track')) {
     const bars = track.parentNode.querySelectorAll('.reviews-bar i');
-    const section = track.closest('details');
     track.addEventListener('scroll', () => {
       const open = Math.round(track.scrollLeft / (track.clientWidth || 1));
       bars.forEach((bar, i) => bar.classList.toggle('on', i === open));
@@ -178,7 +176,7 @@
     ['pointerenter', 'focusin'].forEach(type => track.addEventListener(type, () => { paused = true; }));
     ['pointerleave', 'focusout'].forEach(type => track.addEventListener(type, () => { paused = false; }));
     setInterval(() => {
-      if (paused || reduced.matches || !section.open) return;
+      if (paused || reduced.matches || !track.clientWidth) return;
       const next = track.scrollLeft + track.clientWidth;
       track.scrollTo({ left: next > track.scrollWidth - track.clientWidth + 2 ? 0 : next, behavior: 'smooth' });
     }, 6000);
@@ -313,19 +311,15 @@
 
   // Deep links. #progetti opens "I miei progetti" on its first tab, #ricerca on
   // the Research tab; a target inside a closed disclosure opens it first. The
-  // page scrolls once the opening animation has ended, 76 px below the top (the scroll padding of the page).
-  const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop), bar = 64;
+  // page scrolls once the opening animation has ended, 76 px below the top.
+  const offset = 76, bar = 64;
   let revealing = false;
-  // The arrows of the rails just shown come first: they make the section taller, and the observer would
-  // add them after the opening has been measured, or after the scroll.
-  const fitRails = details => details.querySelectorAll('.rail').forEach(rail => rail.fit());
   // A section the reader opens comes into view: its title 76 px below the top. "Su di me" shows the
   // whole slide and its controls: when the title does not fit with them (a phone), the carousel
   // takes the screen under the header, centred in what is left.
   // A row of a project page moves the page only as far as its text needs, its title never under the
   // header.
   function frame(details) {
-    fitRails(details);
     const carousel = details.querySelector('.about-carousel');
     const room = innerHeight - bar;
     if (details.matches('.detail-fold')) {
@@ -339,29 +333,6 @@
     }
     return top + scrollY;
   }
-  // The hero of the home is elastic: it takes the height that the header, the two closed rows and the
-  // footer leave. That height is also its minimum, computed without what the open sections add, so an
-  // opening never moves the rows, whoever asks for it: the reader, a link or the browser itself (a link
-  // to a text, a search in the page). It follows the screen (svh); the observer follows the rows and the
-  // footer, which change with the width, the language and the size of the text.
-  const band = document.querySelector('.hero-band');
-  if (band) {
-    const sections = Array.from(document.querySelectorAll('.home-sections > details'));
-    const height = node => node.getBoundingClientRect().height;
-    const hold = () => {
-      const rest = sections.reduce((sum, details) => {
-        const { paddingTop, paddingBottom, borderBottomWidth } = getComputedStyle(details);
-        const closed = height(details.firstElementChild) + parseFloat(paddingTop) + parseFloat(paddingBottom) + parseFloat(borderBottomWidth);
-        return sum - height(details) + closed;
-      }, height(document.body) - height(band));
-      band.style.minHeight = 'calc(100*var(--svh) - ' + rest + 'px)';
-    };
-    hold();
-    if ('ResizeObserver' in window) {
-      const observer = new ResizeObserver(hold);
-      document.querySelectorAll('.site-header, .home-sections > details > summary, .site-footer').forEach(node => observer.observe(node, { box: 'border-box' }));
-    }
-  }
   // Only an opening asked by the reader on the title row (a deep link scrolls on its own), once the
   // opening animation has ended and the section has its full height.
   for (const details of document.querySelectorAll('details.about, details.work, details.detail-fold')) {
@@ -373,7 +344,7 @@
       asked = false;
     });
   }
-  function reveal(hash, smooth, keyboard) {
+  function reveal(hash, smooth) {
     let target;
     try { target = hash.length > 1 ? document.querySelector(hash) : null; } catch { return false; }
     if (!target) return false;
@@ -382,7 +353,7 @@
     const tab = panel ? document.getElementById(panel.getAttribute('aria-labelledby')) : work && work.querySelector('[role="tab"]');
     const details = target.matches('details') ? target : target.closest('details');
     if (!details) return false;
-    if (tab) { tab.click(); fitRails(details); }
+    if (tab) tab.click();
     // A target in "Su di me" (the certificates) brings its slide in first.
     const slide = target.closest('.about-row');
     const carousel = slide && slide.closest('.about-carousel');
@@ -390,17 +361,9 @@
     const anchor = panel ? details : target;
     function arrive() {
       const top = anchor === details ? frame(details) : anchor.getBoundingClientRect().top + scrollY - offset;
-      // The browser scrolls to the target of a link from outside too, before or after this: with this
-      // margin, added to the scroll padding of the page, it stops in the same place.
-      target.style.scrollMarginTop = target.getBoundingClientRect().top + scrollY - top - offset + 'px';
       scrollTo({ top, behavior: smooth && !reduced.matches ? 'smooth' : 'auto' });
-      // From the keyboard the focus follows, so the next Tab goes on from there.
-      if (keyboard) (tab || details.querySelector(':scope > summary')).focus({ preventScroll: true });
-      // From outside the browser focuses the panel itself: without its ring around the whole tab, and
-      // the next Tab still goes on from there.
-      else if (document.activeElement === target) target.blur();
     }
-    if (details.open && !details.hasAttribute('data-closing')) { arrive(); return true; }
+    if (details.open) { arrive(); return true; }
     revealing = true;
     details.querySelector(':scope > summary').click();
     revealing = false;
@@ -413,18 +376,13 @@
     const link = event.target.closest('a[href*="#"]');
     if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     if (link.origin !== location.origin || link.pathname !== location.pathname || !link.hash) return;
-    if (!reveal(link.hash, true, !event.detail)) return;
+    if (!reveal(link.hash, true)) return;
     event.preventDefault();
     if (link.hash !== location.hash) history.pushState(history.state, '', link.hash);
   });
   addEventListener('hashchange', () => reveal(location.hash, false));
   addEventListener('popstate', () => reveal(location.hash, false));
-  // The browser may focus the panel after the script has arrived: until the first key or press on this
-  // page, no focus on a panel comes from the reader.
-  const unfocus = event => { if (event.target.matches('.work-panel')) event.target.blur(); };
-  document.addEventListener('focusin', unfocus);
-  ['keydown', 'pointerdown'].forEach(type => addEventListener(type, () => document.removeEventListener('focusin', unfocus), { once: true, capture: true }));
-  // Arrive again once the page has loaded: the fonts and the pictures may have moved the target.
+  // The browser also scrolls to the fragment once the page has loaded: arrive again after it.
   if (reveal(location.hash, false) && document.readyState !== 'complete') {
     addEventListener('load', () => setTimeout(() => reveal(location.hash, false)), { once: true });
   }

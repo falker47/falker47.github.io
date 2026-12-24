@@ -6,11 +6,13 @@ import { routes } from '../src/routes.mjs';
 import { redirectPage } from '../src/pages/redirect.mjs';
 import { contentDate, sitemap } from '../src/lib/sitemap.mjs';
 import { layout } from '../src/partials/layout.mjs';
+import { translatedText } from '../src/lib/html.mjs';
 import { formatStats } from './nexus-downloads.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const json = async name => JSON.parse(await readFile(join(root, 'data', name), 'utf8'));
 const snapshot = await json('nexus-downloads.json');
+const desktopSizing = await readFile(join(root, 'src/styles/desktop-visual-sizing.css'), 'utf8');
 const favicon = 'data:image/webp;base64,' + (await readFile(join(root, 'assets/images/favicon-32.webp'))).toString('base64');
 const copy = {};
 for (const lang of ['it', 'en']) {
@@ -62,13 +64,13 @@ try {
     if (pages.has(page)) throw Error(`Duplicate route ${route.path}`);
     pages.add(page);
     await mkdir(dirname(page), { recursive: true });
-    const t = key => copy.it[key];
-    const styles = await assets.styles(route);
-    const document = await layout({ route, copy, t, styles, favicon }, assets.scripts);
+    const t = key => translatedText(copy.it[key]);
+    const styles = await assets.styles(route, desktopSizing);
+    const document = await layout({ route, copy, t, desktopSizing, styles, favicon }, assets.scripts);
     await writeFile(page, minifyHtml(document));
   }
   const stubs = new Map();
-  const stubStyles = await assets.styles({ styles: ['/styles/status.css'] });
+  const stubStyles = await assets.styles({ styles: ['/styles/status.css'] }, '');
   for (const entry of (await json('redirects.json')).redirects) {
     // Stubs: the old portfolio's pages and /projects/, whose projects now live in the home.
     if (!(entry.from.startsWith('/Nexus-portfolio/') || entry.from === '/projects/') || entry.to.startsWith('/Nexus-portfolio/')) {

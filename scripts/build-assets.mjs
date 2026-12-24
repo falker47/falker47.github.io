@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 export const inlineLimit = 14_000;
 
 // Change whitespace only in ordinary text. Attribute values and whitespace-sensitive
-// elements (including SVG labels) pass through verbatim.
+// elements (including SVG labels and the signed desktop style) pass through verbatim.
 export function minifyHtml(source) {
   const tokens = /<!--[\s\S]*?-->|<(script|style|pre|textarea|text|tspan)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>|<(?:[^<>"']|"[^"]*"|'[^']*')+>|[\t\n\r ]+/gi;
   return source.replace(tokens, token => token.startsWith('<!--') ? '' : token.startsWith('<') ? token : ' ').trim() + '\n';
@@ -51,7 +51,7 @@ export function buildAssets(root, output) {
     return path;
   }
 
-  async function styles(route) {
+  async function styles(route, desktopSizing) {
     const urls = ['/styles/tokens.css', '/styles/base.css', ...(route.styles || []), '/styles/components.css'];
     const sheets = await Promise.all(urls.map(async url => {
       const css = await load('src' + url);
@@ -68,10 +68,11 @@ export function buildAssets(root, output) {
       return minifyCss(rebased);
     }));
     const css = sheets.join('');
-    if (Buffer.byteLength(css) <= inlineLimit) return '<style>' + css + '</style>';
+    const protectedBytes = route.path === '/' ? Buffer.byteLength(desktopSizing) : 0;
+    if (Buffer.byteLength(css) + protectedBytes <= inlineLimit) return '<style>' + css + '</style>';
     // Inline the longest complete prefix that fits. The original cascade is
     // preserved, and small route layouts can paint before shared controls arrive.
-    let index = 0, used = 0;
+    let index = 0, used = protectedBytes;
     while (index < sheets.length && used + Buffer.byteLength(sheets[index]) <= inlineLimit) {
       used += Buffer.byteLength(sheets[index]);
       index++;

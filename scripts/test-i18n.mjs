@@ -78,7 +78,7 @@ test('the head selects query, storage or browser language in that order, before 
 
 test('visible-text checks find leaked prose in either direction, across line breaks and formatted counts', () => {
   const sample = [
-    { path: 'hero', it: 'Una frase su due righe', en: 'A line that wraps' },
+    { path: 'hero', it: 'Una frase <br>su due righe', en: 'A line that wraps' },
     { path: 'count', it: '{count} copie disponibili', en: '{count} copies available' },
     { path: 'name', it: 'A long product name', en: 'A long product name' },
     { path: 'short', it: 'Dodici segni', en: 'Twelve chars' },

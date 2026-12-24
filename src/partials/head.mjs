@@ -3,7 +3,7 @@ import { html, jsonScript, raw } from '../lib/html.mjs';
 import { initialLanguageScript } from './language-switch.mjs';
 import { origin } from '../routes.mjs';
 
-export function head({ route, copy, styles, favicon }) {
+export function head({ route, copy, desktopSizing, styles, favicon }) {
   const canonical = new URL(route.path, origin).href;
   const description = copy.it[route.descriptionKey];
   const image = new URL(route.image, origin).href;
@@ -37,5 +37,6 @@ ${route.robots || route.noindex ? raw(html`<meta name="robots" content="${route.
 ${route.graph ? raw(html`<script type="application/ld+json">${jsonScript({ '@context': 'https://schema.org', '@graph': route.graph })}</script>`) : ''}
 ${route.path === '/' ? raw(['normal', 'italic'].map(style => html`<link rel="preload" href="/assets/fonts/gelasio-latin-400-${style}.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">`).join('\n')) : ''}
 ${raw(styles)}
+${route.path === '/' ? raw(html`<style id="desktop-visual-sizing">${raw(desktopSizing)}</style>`) : ''}
 </head>`;
 }

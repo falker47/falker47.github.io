@@ -1,4 +1,4 @@
-import { diptych, round } from './about-studies.mjs';
+import { diptych } from './about-studies.mjs';
 
 // The drawing beside the work paragraph (V5), in the language of the pendulum: on the left a
 // problem as it arrives, a data file whose points two tangles join at random, with questions; on
@@ -6,6 +6,7 @@ import { diptych, round } from './about-studies.mjs';
 // straight line, each point tied to it by its residual. Decorative: the paragraph says it all.
 // It reuses the glass gradient of the pendulum drawing, which is always in the same page.
 // The points lie around y = 108 − 0.708 (x − 22), each pushed off by a fixed amount.
+const round = value => Math.round(value * 10) / 10;
 const line = x => round(108 - .708 * (x - 22));
 const noise = [6, -5, 4, -7, 5, -4, 6, -3];
 export const methodPoints = noise.map((offset, i) => [26 + 12 * i, Math.round(line(26 + 12 * i) + offset)]);

@@ -1,18 +1,20 @@
 import credentials from '../../../data/certifications.json' with { type: 'json' };
 import profile from '../../../data/profile.json' with { type: 'json' };
+import research from '../../../data/research.json' with { type: 'json' };
 import tutoring from '../../../data/tutoring.json' with { type: 'json' };
 import { html, raw } from '../../lib/html.mjs';
+import { aggregateRating, formatScore } from '../../lib/rating.mjs';
 import { methodDrawing } from '../../partials/about-method.mjs';
 import { studiesDrawing } from '../../partials/about-studies.mjs';
 import { certificateDeck, label, localized } from '../../partials/components.mjs';
 import { brand, icon } from '../../partials/icons.mjs';
-import { categories, emblem, totals } from './work.mjs';
+import { categories, emblem } from './work.mjs';
 
 // The figures beside the paragraphs, all counted from the data at build time. The Nexus total
 // is the live counter of the Modding tab (same key, same snapshot); the rating is the weighted
 // mean of the tutoring portals.
 const integer = value => new Intl.NumberFormat('it-IT').format(value);
-const { rating } = totals;
+const rating = aggregateRating(tutoring.ratings);
 const reviews = (copy, lang) => copy[lang][rating.count === 1 ? 'ratingReviewsOne' : 'ratingReviewsOther'].replace('{count}', rating.count);
 const category = id => categories.find(item => item.id === id);
 // Each figure wears the colour of the section it opens, and its mark or emblem: V5, a badge like the
@@ -24,8 +26,8 @@ const figures = {
   downloads: { key: 'factDownloads', href: '#panel-modding', tone: 'modding', glyph: () => brand('nexusmods'), live: 'moddingNumber' },
   ...Object.fromEntries(['app', 'tool', 'game'].map(id => [id, { key: category(id).key, href: '#progetti', tone: id, glyph: () => emblem(id), value: category(id).items.length }])),
   rating: rating && { href: '#panel-teaching', tone: 'tutoring', glyph: () => icon('star'),
-    score: totals.score, name: copy => ({ it: reviews(copy, 'it'), en: reviews(copy, 'en') }) },
-  papers: { key: 'factPapers', href: '#ricerca', tone: 'research', glyph: () => brand('arxivmark'), value: totals.papers },
+    score: { it: formatScore(rating.score, 'it'), en: formatScore(rating.score, 'en') }, name: copy => ({ it: reviews(copy, 'it'), en: reviews(copy, 'en') }) },
+  papers: { key: 'factPapers', href: '#ricerca', tone: 'research', glyph: () => brand('arxivmark'), value: research.papers.length },
 };
 
 // Each paragraph and, after it, its figure: who I am (the pendulum and its simulation), the path

@@ -23,7 +23,7 @@ export async function readTranslations() {
 }
 
 function normalize(text) {
-  return text.normalize('NFC').replace(/\s+/gu, ' ').trim().toLowerCase();
+  return text.normalize('NFC').replace(/<br\s*\/?>/gi, ' ').replace(/\s+/gu, ' ').trim().toLowerCase();
 }
 
 export function foreignPhrases(pairs, lang) {

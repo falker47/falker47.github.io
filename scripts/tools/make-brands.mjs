@@ -55,7 +55,7 @@ const official = {
     paths: [3, 4, 5], viewBox: '70.44 0 111.12 111.12',
     licence: 'Registered trademark of arXiv (Cornell University); shown unaltered, in its colours on a light ground, only to identify links to arXiv.',
   },
-  // The hero's mail link (the address is on Gmail): Google's own product logo, in its four colours.
+  // The identity card's mail link (the address is on Gmail): Google's own product logo, in its four colours.
   gmail: {
     title: 'Gmail', file: 'gmail-2020q4-192px.svg', sha256: '4a255e631f5e08a0426ec385148d216eb5fe42c82ffa8097b7e44622c6862a6e',
     source: 'https://fonts.gstatic.com/s/i/productlogos/gmail_2020q4/v8/192px.svg', colour: '#ea4335',

@@ -8,10 +8,17 @@
   let revision = 0;
 
   function setText(node, value) {
-    const text = node.firstChild;
-    if (text?.nodeType === Node.TEXT_NODE && !text.nextSibling) {
-      if (text.data !== value) text.data = value;
-    } else if (node.textContent !== value) node.textContent = value;
+    if (!value.includes('<br>')) {
+      const text = node.firstChild;
+      if (text?.nodeType === Node.TEXT_NODE && !text.nextSibling) {
+        if (text.data !== value) text.data = value;
+      } else if (node.textContent !== value) node.textContent = value;
+      return;
+    }
+    if (node.innerHTML === value) return;
+    const [first, ...lines] = value.split('<br>');
+    node.textContent = first;
+    for (const line of lines) node.append(document.createElement('br'), line);
   }
 
   function setMetadata(lang, copy) {

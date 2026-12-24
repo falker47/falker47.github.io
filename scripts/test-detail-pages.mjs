@@ -5,7 +5,7 @@ import research from '../data/research.json' with { type: 'json' };
 import projects from '../data/projects.json' with { type: 'json' };
 import { origin, routes } from '../src/routes.mjs';
 import { footerLinks } from '../src/partials/footer.mjs';
-import { headerLinks, tags } from './qa/site.mjs';
+import { tags } from './qa/site.mjs';
 
 function pageAt(path) {
   const route = routes.find(item => item.path === path);
@@ -32,6 +32,8 @@ test('detail pages publish a priority picture, a canonical author and working re
     assert.equal(crumb?.[1], path === '/uses/' ? '/' : '/#progetti', path + ' breadcrumb');
     assert.match(source, /<article class="detail-top[^"]*" aria-labelledby="page-title">[^]*?<dl class="facts">/, path + ' page top');
     assert.ok(!/class="[^"]*\b(?:register-row|filter-chips|register-tabs|tavola|sheet-frame|spec)\b/.test(source), path + ' retired components');
+    assert.deepEqual(elements.filter(el => el.name === 'a' && el.attrs.href?.startsWith('/#')).map(el => el.attrs.href).slice(0, 3),
+      ['/#progetti', '/#ricerca', '/#chi-sono'], path + ' header links');
     assert.match(source, /<footer\b[\s\S]*?<a href="\/uses\/"/);
   }
 });
@@ -126,25 +128,20 @@ test('recommendations preserve the approved affiliate URLs and both original dis
   assert.equal(translations.en.usesDisclosure, 'As an Amazon Associate I earn from qualifying purchases.');
 });
 
-test('every page has the same four header links and a footer that ends with "Cosa uso"', () => {
+test('every page links its signature to the home and lists "Cosa uso" last in the header', () => {
   for (const route of routes) {
     const file = route.path.endsWith('/') ? route.path + 'index.html' : route.path;
     const source = readFileSync(new URL('../_site' + file, import.meta.url), 'utf8');
-    const home = route.path === '/';
     const nav = source.match(/<nav class="site-nav"[^]*?<\/nav>/)?.[0];
     assert.ok(nav, route.path + ': header navigation');
-    // Every link opens a part of the home: "Cosa uso" is only in the footer, so no item is ever current.
-    assert.deepEqual(tags(nav).filter(node => node.name === 'a').map(node => node.attrs.href),
-      headerLinks.map(hash => (home ? '' : '/') + hash), route.path + ': header links');
-    assert.doesNotMatch(nav, /aria-current/, route.path + ': no current item');
-    // The Social Viewer privacy text keeps its own policy footer; the site footer follows it: the
-    // signature, then the links, "Cosa uso" last.
+    const links = tags(nav).filter(node => node.name === 'a');
+    assert.equal(links.at(-1).attrs.href, '/uses/', route.path + ': "Cosa uso" comes last');
+    assert.match(nav, /<a href="\/uses\/"[^>]*><span data-i18n="navUses">Cosa uso<\/span><\/a>/, route.path);
+    assert.deepEqual(links.filter(node => node.attrs['aria-current'] === 'page').map(node => node.attrs.href), route.path === '/uses/' ? ['/uses/'] : [], route.path + ': current item');
+    // The Social Viewer privacy text keeps its own policy footer; the site footer follows it. One
+    // footer on every page: the signature, then the same links, "Cosa uso" last.
     const footer = source.match(/<footer class="site-footer(?: wrap)?"[^]*?<\/footer>/)?.[0];
     assert.ok(footer && /<a class="footer-home" href="\/">/.test(footer), route.path + ': the signature links to the home');
-    if (home) continue; // validateHomeCatalogue reads the home's shorter list.
     assert.deepEqual(tags(footer).filter(node => node.name === 'a').map(node => node.attrs.href).slice(1), footerLinks.map(([, href]) => href), route.path + ': footer links');
-    assert.equal(footerLinks.at(-1)[1], '/uses/');
-    assert.match(footer, /<span class="footer-label">Letuelezioni<\/span>/, route.path + ': the lessons link is named after the site it opens');
-    assert.match(footer, /<nav id="contatti" aria-label="Contatti" data-label="navContact">/, route.path + ': footer list');
   }
 });

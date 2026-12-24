@@ -18,9 +18,6 @@
 :is(.about,.work)>summary:is(:hover,:focus-visible) {background:color-mix(in srgb,var(--paper) 4%,transparent)}
 :is(.about,.work)>summary:is(:hover,:focus-visible) h2 {color:var(--blue)}
 :is(.about,.work)>summary:is(:hover,:focus-visible)::after {border-color:var(--blue)}
-/* Inside the row: above it the band of the hero would cover the ring. */
-:is(.about,.work)>summary:focus-visible {outline-offset:-2px}
-@media (forced-colors:active) {:is(.about,.work)>summary::after {forced-color-adjust:none;border-color:CanvasText;background-image:linear-gradient(CanvasText,CanvasText),linear-gradient(CanvasText,CanvasText)}}
 
 /* Chi sono */
 .about-content {padding:0 0 24px}
@@ -102,8 +99,8 @@
 .fact-app {--tone:var(--cat-app)}
 .fact-tool {--tone:var(--cat-tool)}
 .fact-game {--tone:var(--cat-game)}
-.fact-modding {--tone:var(--nexus)}
-.fact-research {--tone:var(--tab-research-line)}
+.fact-modding {--tone:#f97316}
+.fact-research {--tone:#a78bfa}
 .fact-tutoring {--tone:var(--star)}
 .fact {display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;height:100%;min-height:44px;padding:12px;border:1px solid color-mix(in srgb,var(--tone) 28%,transparent);border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--tone) 12%,var(--surface)),var(--surface) 70%);color:var(--paper);transition:border-color .16s,transform .16s}
 /* V5: each glyph is a badge like the Nexus emblem: the category emblems and the star white on a

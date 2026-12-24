@@ -4,20 +4,18 @@ import { html, raw } from '../lib/html.mjs';
 // pendulum under its law, α = −(g/L) sin θ; on the right the same law as one step of a
 // simulation in Python (semi-implicit Euler) and the angle it computes, which keeps its
 // amplitude because nothing damps it. Decorative: the paragraph says it all.
-// The hero's Lessons door draws the same pendulum with the same two functions (hero-map.mjs).
-export const round = value => Math.round(value * 10) / 10;
-/** The point at the end of a thread of this length, the angle measured from the vertical. */
-export const swing = ([x, y], length, degrees) => [round(x + length * Math.sin(degrees * Math.PI / 180)), round(y + length * Math.cos(degrees * Math.PI / 180))];
-/** θ(t) = θ₀ cos(ωt) over two periods, one cubic per half period (controls at 0.3642 of it, the usual cosine fit). */
-export const trace = ({ x0, axis, amplitude, half }) => 'M' + x0 + ' ' + (axis - amplitude) + Array.from({ length: 4 }, (_, i) => {
+const round = value => Math.round(value * 10) / 10;
+const pivot = [70, 52], length = 64;
+const swing = degrees => [round(pivot[0] + length * Math.sin(degrees * Math.PI / 180)), round(pivot[1] + length * Math.cos(degrees * Math.PI / 180))];
+const [bob, release, ghost] = [swing(28), swing(-28), swing(-5)];
+// θ(t) = θ₀ cos(ωt) over two periods on the axis y = 106: samples every eighth of a period, and
+// the trace as one cubic per half period (controls at 0.3642 of it, the usual cosine fit).
+const [x0, span, axis, amplitude] = [14, 114, 106, 14], half = span / 4;
+const samples = Array.from({ length: 17 }, (_, i) => [Math.round(x0 + i * span / 16), Math.round(axis - amplitude * Math.cos(i * Math.PI / 4))]);
+const trace = 'M' + x0 + ' ' + (axis - amplitude) + Array.from({ length: 4 }, (_, i) => {
   const [from, to, y0, y1] = [x0 + i * half, x0 + (i + 1) * half, axis + (i % 2 ? amplitude : -amplitude), axis + (i % 2 ? -amplitude : amplitude)];
   return 'C' + [round(from + .3642 * half), y0, round(to - .3642 * half), y1, round(to), y1].join(' ');
 }).join('');
-const pivot = [70, 52], length = 64;
-const [bob, release, ghost] = [28, -28, -5].map(degrees => swing(pivot, length, degrees));
-// The angle on the axis y = 106, with samples every eighth of a period.
-const [x0, span, axis, amplitude] = [14, 114, 106, 14];
-const samples = Array.from({ length: 17 }, (_, i) => [Math.round(x0 + i * span / 16), Math.round(axis - amplitude * Math.cos(i * Math.PI / 4))]);
 
 const left = `<defs><linearGradient id="studies-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1c415c"/><stop offset="1" stop-color="#0b2034"/></linearGradient>
 <radialGradient id="studies-light"><stop stop-color="#e4f6ff" stop-opacity=".75"/><stop offset=".45" stop-color="#a4dcff" stop-opacity=".35"/><stop offset="1" stop-color="#86d5ff" stop-opacity="0"/></radialGradient></defs>
@@ -39,7 +37,7 @@ const right = `<g transform="translate(200 22)">
 <g class="st-gt"><text x="9" y="30">1</text><text x="9" y="42">2</text><text x="9" y="54">3</text><text x="9" y="66">4</text><text x="9" y="78">5</text></g>
 <g class="studies-code"><text x="20" y="30"><tspan class="st-kw">from</tspan> math <tspan class="st-kw">import</tspan> sin</text><text x="20" y="42"><tspan class="st-kw">def</tspan> step(th, w, dt):</text><text x="31" y="54">a = -g/L * sin(th)</text><text x="31" y="66">w = w + a * dt</text><text x="31" y="78"><tspan class="st-kw">return</tspan> th + w*dt, w</text></g>
 <rect class="st-bk" x="8" y="86" width="126" height="40" rx="4"/><path class="studies-axis" d="M14 106h114"/>
-<path class="st-ln trace" d="${trace({ x0, axis, amplitude, half: span / 4 })}"/>
+<path class="st-ln trace" d="${trace}"/>
 <g class="studies-samples">${samples.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i ? 1.7 : 2.7}"/>`).join('')}</g>
 <text class="st-vr small" x="129" y="123" text-anchor="end">θ(t)</text>
 </g>`;

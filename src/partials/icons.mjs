@@ -28,10 +28,6 @@ const drawings = {
   lessons: '<path d="m2 9 10-4.5L22 9l-10 4.5Z"/><path d="M6 11v4.5c0 1.4 2.7 3 6 3s6-1.6 6-3V11M22 9v5"/>',
 };
 
-// The gamepad of the games emblem and of the hero's Software door, on a 24-unit square: the body, then the cross.
-export const gamepad = ['M7.2 6h9.6c2.6 0 4.6 1.8 5 4.4l.9 6c.3 2.2-2.4 3.6-4 2l-2.6-2.6H7.9l-2.6 2.6c-1.6 1.6-4.3.2-4-2l.9-6C2.6 7.8 4.6 6 7.2 6Z',
-  'M6.2 8.7v1.5H4.7v1.6h1.5v1.5h1.6v-1.5h1.5v-1.6H7.8V8.7Z'];
-
 export const iconNames = Object.keys(drawings);
 
 export const brandNames = Object.keys(brands.marks);

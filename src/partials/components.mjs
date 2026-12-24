@@ -19,7 +19,7 @@ export function actionLink(href, text, { title, className } = {}) {
 }
 
 export function primaryCta(t, key, href) {
-  return html`<a class="primary-cta" href="${href}">${label(t, key)}<span class="cta-icon" aria-hidden="true">${icon('arrow-right')}</span></a>`;
+  return html`<a class="cta primary-cta" href="${href}">${label(t, key)}<span class="cta-icon" aria-hidden="true">${icon('arrow-right')}</span></a>`;
 }
 
 /**
