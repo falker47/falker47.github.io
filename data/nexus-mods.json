@@ -1,6 +1,6 @@
 {
   "username": "falker47",
-  "checkedOn": "2026-12-24",
+  "checkedOn": "2026-12-25",
   "source": "Nexus Mods GraphQL mods(filter: uploaderId)",
   "totalCount": 27,
   "mods": [
@@ -10,7 +10,7 @@
       "kind": "mod",
       "game": "Hogwarts Legacy",
       "category": "Tools and Utilities",
-      "downloads": 11308,
+      "downloads": 11337,
       "endorsements": 172,
       "url": "https://www.nexusmods.com/hogwartslegacy/mods/2414",
       "image": null
@@ -21,7 +21,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 479,
+      "downloads": 484,
       "endorsements": 16,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197092",
       "image": {
@@ -53,7 +53,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Patches",
-      "downloads": 430,
+      "downloads": 433,
       "endorsements": 10,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192204",
       "image": {
@@ -85,7 +85,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Guilds/Factions",
-      "downloads": 276,
+      "downloads": 277,
       "endorsements": 12,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/193883",
       "image": null
@@ -96,7 +96,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Spells & Enchantments",
-      "downloads": 256,
+      "downloads": 257,
       "endorsements": 10,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/198756",
       "image": null
@@ -187,7 +187,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Weapons",
-      "downloads": 41,
+      "downloads": 42,
       "endorsements": 0,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192150",
       "image": {
@@ -278,6 +278,22 @@
       }
     },
     {
+      "modId": 192168,
+      "name": "Soarin' Over Skyrim 1.4.6",
+      "kind": "translation",
+      "game": "Skyrim Special Edition",
+      "category": "Magic - Spells & Enchantments",
+      "downloads": 28,
+      "endorsements": 0,
+      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192168",
+      "image": {
+        "src": "/assets/nexus/192168.webp",
+        "width": 385,
+        "height": 216,
+        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192168/192168-1789657146-1635287359.png"
+      }
+    },
+    {
       "modId": 192165,
       "name": "Enchanter - More Enchantments",
       "kind": "translation",
@@ -291,22 +307,6 @@
         "width": 385,
         "height": 216,
         "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192165/192165-1789820416-156792973.png"
-      }
-    },
-    {
-      "modId": 192168,
-      "name": "Soarin' Over Skyrim 1.4.6",
-      "kind": "translation",
-      "game": "Skyrim Special Edition",
-      "category": "Magic - Spells & Enchantments",
-      "downloads": 27,
-      "endorsements": 0,
-      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192168",
-      "image": {
-        "src": "/assets/nexus/192168.webp",
-        "width": 385,
-        "height": 216,
-        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192168/192168-1789657146-1635287359.png"
       }
     },
     {
