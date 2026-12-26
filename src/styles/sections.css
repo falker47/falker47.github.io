@@ -1,9 +1,9 @@
 /* Home sections below the hero (V3), from the approved prototype: "Chi sono" and
-   "I miei progetti" open and close on the neutral surface. Closed, both rows keep
+   "I miei progetti" open and close. Closed, both rows keep
    the heights the master had, so the first screen still ends with the two rows. */
 .about,.work {border-bottom:1px solid var(--rule);padding:4px 0}
 .work {margin:0 0 8px}
-/* The two section titles in the serif of the tabs and the hero, then what the section holds, then the
+/* The two section titles in the serif of the tabs and the motto, then what the section holds, then the
    open/close mark: a plus drawn in a circle like the site's round controls, its upright stroke folding
    away when open. The whole row reacts to the pointer and the focus. Below 700 px the line of
    contents goes under the title. The serif's capitals sit above the middle of its line, so the title
@@ -59,8 +59,22 @@
 .about-step[aria-disabled=true] {opacity:.4;cursor:default;border-color:var(--rule);background:var(--surface)}
 .about-count {justify-self:center;margin:0;font:14px/1 var(--mono);color:var(--secondary)}
 .about-figure {margin:0;padding:14px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
-/* The pendulum and its simulation, and the problem reduced to its model (V5), in the line language
-   of the hero. */
+/* Who I am in short: the photo beside the name and the role, then the three contacts under a rule. */
+.figure-identity {padding:18px}
+.person {display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.portrait {display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border:1px solid #ffffff22;border-radius:20px}
+.figure-identity .person-name {font:600 21px/1.15 var(--name);letter-spacing:-.035em;color:var(--paper)}
+.figure-identity .person-handle {margin-top:4px;font:13px/1.35 var(--mono);color:var(--blue)}
+.figure-identity .person-role {margin-top:4px;font:600 11px/1.5 var(--name);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.contacts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;padding-top:8px;border-top:1px solid var(--rule)}
+.contact {display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;font-size:14px;color:var(--muted);transition:color .16s}
+.contact:hover {color:var(--paper);text-decoration:underline;text-underline-offset:5px}
+/* GitHub, LinkedIn and Gmail wear their marks in their colours; Gmail's four-colour logo sits on a white
+   tile, as its app icon does. */
+.contact .brand {color:var(--brand)}
+.contact[data-brand=linkedin] .brand {background:linear-gradient(#fff,#fff) 50%/76% 76% no-repeat}
+.contact[data-brand=gmail] .brand {padding:1.5px;border-radius:3px;background:#fff}
+/* The pendulum and its simulation, and the problem reduced to its model (V5), in one line language. */
 :is(.figure-studies,.figure-method) {padding:10px 8px;background:radial-gradient(ellipse at 50% 46%,#25608c6b,transparent 70%) var(--surface)}
 /* Three pictures (left panel, arrow, right panel) make one 360 × 170 drawing; a phone draws them
    closer (below). */
@@ -373,6 +387,12 @@ a.result:hover .result-label {color:var(--paper)}
 .about-row {grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px;align-items:center}
 .about-enhanced .about-row {align-content:stretch}
 .about-enhanced .about-figure {align-self:stretch;display:grid;align-content:center}
+.figure-identity {padding:28px 36px}
+.person {gap:24px}
+.figure-identity .person-name {font-size:28px}
+.figure-identity .person-handle {font-size:15px}
+.figure-identity .person-role {font-size:12px}
+.contacts {margin-top:28px;padding-top:12px}
 .about-text>p {font-size:19px}
 /* The pendulum and the problem-to-model drawing grow with their column up to 520 px, centred in their
    panel, so their labels stay legible and the panel meets the paragraph. */
@@ -412,7 +432,7 @@ a.result:hover .result-label {color:var(--paper)}
    only for screen readers, the segment in the middle of its 44 px target. */
 @media(max-width:699px) {
 /* Tighter rows, so the footer's row of marks still fits the first screen (01/12). "Su di me" takes
-   6 px more under the hero band, whose edge weighs more than a rule (04/12). */
+   6 px more under the island (04/12). */
 .about,.work {padding:2px 0}
 .about {padding-top:8px}
 .work {margin-bottom:0}
@@ -422,6 +442,8 @@ a.result:hover .result-label {color:var(--paper)}
 :is(.about,.work)>summary h2 {padding-top:0;font-size:22px}
 :is(.about,.work)>summary::after {order:2;margin-left:auto}
 .section-teaser {order:3;flex-basis:100%;margin-left:0}
+/* Six chapters keep 44 px each down to a 320 px screen. */
+.about-progress {gap:4px}
 .about-chapter {background-position:0 20px}
 .about-chapter>span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }

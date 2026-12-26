@@ -3,11 +3,12 @@ import profile from '../../../data/profile.json' with { type: 'json' };
 import research from '../../../data/research.json' with { type: 'json' };
 import tutoring from '../../../data/tutoring.json' with { type: 'json' };
 import { html, raw } from '../../lib/html.mjs';
+import { img } from '../../lib/media.mjs';
 import { aggregateRating, formatScore } from '../../lib/rating.mjs';
 import { methodDrawing } from '../../partials/about-method.mjs';
 import { studiesDrawing } from '../../partials/about-studies.mjs';
 import { certificateDeck, label, localized } from '../../partials/components.mjs';
-import { brand, icon } from '../../partials/icons.mjs';
+import { brand, brandInk, icon } from '../../partials/icons.mjs';
 import { categories, emblem } from './work.mjs';
 
 // The figures beside the paragraphs, all counted from the data at build time. The Nexus total
@@ -30,18 +31,27 @@ const figures = {
   papers: { key: 'factPapers', href: '#ricerca', tone: 'research', glyph: () => brand('arxivmark'), value: research.papers.length },
 };
 
-// Each paragraph and, after it, its figure: who I am (the pendulum and its simulation), the path
-// (the certificate fan), the work and the method (a problem reduced to its general form), the way
-// I work outside it, the rest of the time. V5: the work paragraph is split in two, so the slides
+// Each paragraph and, after it, its figure: who I am in short (the identity card), the studies (the
+// pendulum and its simulation), the path (the certificate fan), the work and the method (a problem
+// reduced to its general form), the way I work outside it, the rest of the time. V5: the work paragraph is split in two, so the slides
 // have similar lengths. Each paragraph opens under the name of its chapter, the same name the
 // chapter's segment wears in the carousel controls.
 export const aboutRows = [
+  { text: 'intro', chapter: 'chapterIntro', figure: 'identity', art: ctx => identityCard(ctx) },
   { text: 'aboutStudies', chapter: 'chapterStudies', figure: 'studies', art: ctx => studiesDrawing(ctx) },
   { text: 'aboutWork', chapter: 'chapterPath', figure: 'work', art: ctx => certificates(ctx) },
   { text: 'aboutMethod', chapter: 'chapterWork', figure: 'method', art: ctx => methodDrawing(ctx) },
   { text: 'aboutApproach', chapter: 'chapterProjects', figure: 'approach', facts: ['repos', 'downloads', 'app', 'tool', 'game'] },
   { text: 'aboutSpare', chapter: 'chapterSpare', figure: 'spare', facts: ['papers', 'rating'], reviews: true },
 ];
+
+// The photo, the name, the role and the three ways to reach me, each with its platform mark in its colours
+// (the address is on Gmail). On the home #contatti is here: a link to it brings this slide in.
+function identityCard({ copy }) {
+  const contact = (mark, href, name, attrs = '') => html`<a class="contact" href="${href}"${raw(attrs)} style="--brand:${brandInk(mark)}" data-brand="${mark}">${brand(mark)}<span>${name}</span></a>`;
+  return html`<div class="person">${raw(img(profile.photo, { className: 'portrait', sizes: '120px' }))}<div><p class="person-name">${profile.name}</p><p class="person-handle">@${profile.handle}</p><p class="person-role">${profile.role}</p></div></div>
+<nav class="contacts" id="contatti" aria-label="${copy.it.contacts}" data-label="contacts">${raw(contact('github', profile.links.github, 'GitHub'))}${raw(contact('linkedin', profile.links.linkedin, 'LinkedIn'))}${raw(contact('gmail', 'mailto:' + profile.email, 'Email', html` aria-label="${copy.it.email}" data-label="email" title="Email"`))}</nav>`;
+}
 
 function fact({ t, copy }, item) {
   const value = item.live ? html`<strong class="fact-value" data-i18n="${item.live}">${t(item.live)}</strong>`
@@ -73,7 +83,7 @@ function reviewStrip(copy) {
 function aboutRow(ctx, row) {
   const figure = row.facts
     ? html`<figure class="about-figure figure-${row.figure}"><ul class="facts-list">${raw(row.facts.map(name => figures[name]).filter(Boolean).map(item => fact(ctx, item)).join(''))}</ul>${raw(row.reviews ? reviewStrip(ctx.copy) : '')}</figure>`
-    : html`<figure class="about-figure figure-${row.figure}"${raw(row.figure === 'work' ? '' : ' aria-hidden="true"')}>${raw(row.art(ctx))}</figure>`;
+    : html`<figure class="about-figure figure-${row.figure}"${raw(['identity', 'work'].includes(row.figure) ? '' : ' aria-hidden="true"')}>${raw(row.art(ctx))}</figure>`;
   return html`<div class="about-row"><div class="about-text"><h3 class="about-chapter-title">${label(ctx.t, row.chapter)}</h3><p data-i18n="${row.text}">${ctx.t(row.text)}</p></div>${raw(figure)}</div>`;
 }
 

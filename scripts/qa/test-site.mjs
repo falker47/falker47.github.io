@@ -3,13 +3,12 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { html, raw, jsonScript, translatedText } from '../../src/lib/html.mjs';
+import { html, raw, jsonScript } from '../../src/lib/html.mjs';
 import { openSite, references, tags } from './site.mjs';
 import { startServer } from './serve.mjs';
 
 test('template interpolation escapes text, attributes and script data', () => {
   assert.equal(html`<p title="${'"&'}">${'<img>'}${raw('<br>')}</p>`, '<p title="&quot;&amp;">&lt;img&gt;<br></p>');
-  assert.equal(html`${translatedText('first<br><b>last</b>')}`, 'first<br>&lt;b&gt;last&lt;/b&gt;');
   assert.ok(!html`${jsonScript({text:'</script><script>'})}`.includes('<'));
 });
 

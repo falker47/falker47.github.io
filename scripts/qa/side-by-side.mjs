@@ -12,7 +12,6 @@ const reference = resolve(values.reference);
 
 // Prototype screenshot → capture of this build, as written by screenshots.mjs --format webp.
 const pairs = [
-  ['desktop-hero', 'home-it-1440'],
   ['desktop-chi-sono', 'home-chi-sono-it-1440-full'],
   ['desktop-software', 'home-progetti-it-1440-full'],
   ['desktop-modding', 'home-tab-modding-it-1440-full'],

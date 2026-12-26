@@ -97,8 +97,10 @@
     });
     track.addEventListener('scroll', update, { passive: true });
     if ('ResizeObserver' in window) new ResizeObserver(update).observe(track);
+    rail.railFit = update;
     update();
   }
+  const fitRails = details => details.querySelectorAll('.rail').forEach(rail => rail.railFit());
 
   // "Su di me": one paragraph at a time. "Indietro" and "Avanti" move by one slide, a chapter opens
   // its paragraph, the arrow keys step while the focus is on the controls, touch scrolls natively.
@@ -337,7 +339,14 @@
   // opening animation has ended and the section has its full height.
   for (const details of document.querySelectorAll('details.about, details.work, details.detail-fold')) {
     let asked = false;
-    details.querySelector(':scope > summary').addEventListener('click', () => { asked = !revealing; });
+    details.querySelector(':scope > summary').addEventListener('click', () => {
+      asked = !revealing;
+      if (details.open || !details.querySelector('.rail')) return;
+      // The rails show or hide their arrows before the opening is measured, so it ends at its full height.
+      details.open = true;
+      fitRails(details);
+      details.open = false;
+    });
     details.addEventListener('toggle', () => {
       const go = () => scrollTo({ top: frame(details), behavior: reduced.matches ? 'auto' : 'smooth' });
       if (asked && details.open) Promise.all((details.getAnimations ? details.getAnimations() : []).map(animation => animation.finished)).then(go, go);
@@ -363,7 +372,7 @@
       const top = anchor === details ? frame(details) : anchor.getBoundingClientRect().top + scrollY - offset;
       scrollTo({ top, behavior: smooth && !reduced.matches ? 'smooth' : 'auto' });
     }
-    if (details.open) { arrive(); return true; }
+    if (details.open) { fitRails(details); arrive(); return true; }
     revealing = true;
     details.querySelector(':scope > summary').click();
     revealing = false;

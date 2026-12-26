@@ -60,14 +60,17 @@ async function sourceFrame(input, cropPosition) {
   return { nativeWidth, crop: crop && cropPosition };
 }
 
-async function rendition(input, directory, filename, width, crop) {
-  const resize = crop ? { width, height: Math.round(width * 9 / 16), fit: 'cover', position: crop } : { width };
-  const { data: bytes, info } = await sharp(input).rotate().resize({ ...resize, withoutEnlargement: true })
-    .webp({ quality: 80, effort: 6 }).toBuffer({ resolveWithObject: true });
-  const src = '/assets/' + directory + '/' + filename + '.webp';
+async function store(pipeline, src) {
+  const { data: bytes, info } = await pipeline.toBuffer({ resolveWithObject: true });
   if (bytes.length > 300_000) throw Error(src + ' exceeds 300 KB');
   assets.set(src, bytes);
   return { src, width: info.width, height: info.height };
+}
+
+async function rendition(input, directory, filename, width, crop) {
+  const resize = crop ? { width, height: Math.round(width * 9 / 16), fit: 'cover', position: crop } : { width };
+  return store(sharp(input).rotate().resize({ ...resize, withoutEnlargement: true }).webp({ quality: 80, effort: 6 }),
+    '/assets/' + directory + '/' + filename + '.webp');
 }
 
 async function responsive(input, directory, id, alt, widths, cropPosition) {
@@ -109,13 +112,26 @@ for (const cert of data.certifications) {
 const portrait = join(portfolio, 'profile', 'maurizio-falconi-falker47.webp');
 data.profile.photo = await responsive(portrait, 'profile', 'maurizio-falconi', data.profile.photo.alt, [480, 960]);
 
+// The home's island (approved on 26/12/2026, never to be redrawn): cropped to its subject with 40 px of its
+// own navy around it. AVIF with full colour resolution keeps the drawing at half the weight of WebP, within the
+// first-load budget; one WebP serves older browsers. Both qualities keep that navy within one level of
+// rgb(1, 17, 62), the home's ground (src/styles/home.css), so the picture has no visible edge.
+{
+  const frame = { left: 262, top: 139, width: 1396, height: 1001 };
+  const render = (width, format, options) => store(sharp(join(sources, 'home', 'isola-definitiva.png')).removeAlpha().extract(frame)
+    .resize({ width }).toFormat(format, options), '/assets/home/island-' + width + '.' + format);
+  generatedPrefixes.set('home', new Set(['island']));
+  // 800 px serve a 1440 px desktop and a 2x phone, 1212 px a 3x phone and a 1280 px laptop at 2x.
+  const variants = [];
+  for (const width of [800, 1212, frame.width]) variants.push(await render(width, 'avif', { quality: 55, effort: 5, chromaSubsampling: '4:4:4' }));
+  const fallback = await render(800, 'webp', { quality: 86, effort: 6, smartSubsample: true });
+  data.profile.island = { ...fallback, nativeWidth: frame.width, alt: data.profile.island.alt, variants };
+}
+
 // The "Cosa uso" picks: each product cut from the page's own cover illustration, 240 px wide.
 for (const item of data.uses.items) {
-  const { data: bytes, info } = await sharp(join(root, data.uses.source.slice(1))).extract(item.crop).resize({ width: 240, withoutEnlargement: true })
-    .webp({ quality: 80, effort: 6 }).toBuffer({ resolveWithObject: true });
-  const src = '/assets/uses/' + item.id + '.webp';
-  assets.set(src, bytes);
-  item.image = { src, width: info.width, height: info.height };
+  item.image = await store(sharp(join(root, data.uses.source.slice(1))).extract(item.crop).resize({ width: 240, withoutEnlargement: true })
+    .webp({ quality: 80, effort: 6 }), '/assets/uses/' + item.id + '.webp');
 }
 
 const total = [...assets.values()].reduce((sum, bytes) => sum + bytes.length, 0);
@@ -148,11 +164,11 @@ for (const [path, bytes] of outputs) {
 // Retire only numbered renditions owned by this generator, after publishing all references.
 for (const [directory, ids] of generatedPrefixes) {
   for (const file of await readdir(join(root, 'assets', directory))) {
-    const match = /^(.*)-\d+\.webp$/.exec(file);
+    const match = /^(.*)-\d+\.(?:webp|avif)$/.exec(file);
     if (match && ids.has(match[1]) && !assets.has(`/assets/${directory}/${file}`)) {
       await rm(join(root, 'assets', directory, file));
       changed++;
     }
   }
 }
-console.log(`${assets.size} WebPs, ${total} bytes, ${changed} files updated.`);
+console.log(`${assets.size} images, ${total} bytes, ${changed} files updated.`);

@@ -24,7 +24,7 @@ test('minification preserves text, raw content, descendant selectors and JS line
   assert.equal(minifyJs('  return\n  value;\n'), 'return\nvalue;\n');
 });
 
-test('the CSS byte threshold includes the protected home block and hashes actual bundle content', async t => {
+test('the CSS byte threshold sends the overflow to one sheet named by its content', async t => {
   const root = await fixture(t);
   await mkdir(join(root, 'src/styles'), { recursive: true });
   for (const name of ['tokens', 'base', 'components']) await writeFile(join(root, 'src/styles', name + '.css'), '');
@@ -32,20 +32,22 @@ test('the CSS byte threshold includes the protected home block and hashes actual
   const file = join(root, 'src/styles/page.css');
   const assets = buildAssets(root, root);
   await writeFile(file, '.x{content:"url(keep.png)";background:url(../assets/p.webp)}');
-  const rebased = await assets.styles(page, '');
+  const rebased = await assets.styles(page);
   assert.ok(rebased.includes('content:"url(keep.png)"') && rebased.includes('url("/assets/p.webp")'));
   const boundary = '.x{content:"' + 'a'.repeat(13_980) + '"}';
   await writeFile(file, boundary);
-  assert.match(await assets.styles(page, ''), /^<style>/);
-  const large = await assets.styles(page, 'protected'.repeat(3));
+  assert.match(await assets.styles(page), /^<style>/);
+  const over = boundary.replace('aaa', 'aaaaaaaaaa');
+  await writeFile(file, over);
+  const large = await assets.styles(page);
   const external = tags(large).find(t => t.attrs.as === 'style').attrs.href;
   assert.match(external, /^\/styles\/site-[a-f0-9]{16}\.css$/);
   assert.ok(tags(large).some(t => t.attrs.rel === 'stylesheet' && t.attrs.href === external));
   assert.doesNotMatch(large, /\bonload=|<noscript>/, 'The initial layout stylesheet must apply before paint');
-  assert.equal(await readFile(join(root, external), 'utf8'), boundary);
-  assert.equal(await assets.styles(page, 'protected'.repeat(3)), large);
-  await writeFile(file, boundary.replace('aaa', 'abb'));
-  assert.ok(!(await assets.styles(page, 'protected'.repeat(3))).includes(external));
+  assert.equal(await readFile(join(root, external), 'utf8'), over);
+  assert.equal(await assets.styles(page), large);
+  await writeFile(file, over.replace('aaa', 'abb'));
+  assert.ok(!(await assets.styles(page)).includes(external));
 });
 
 test('validator counts delivered bytes once, lazy hero assets and forbidden CSS requests', async t => {
@@ -62,6 +64,11 @@ test('validator counts delivered bytes once, lazy hero assets and forbidden CSS 
   assert.equal((await budget()).bytes, Buffer.byteLength(source) + 3);
   await writeFile(join(root, 'p.webp'), Buffer.alloc(450_000));
   await assert.rejects(budget, /first-load bytes/);
+  // An eager picture counts once, at its heavier format: a browser takes either the source or the fallback.
+  const picture = '<section class="hero"><picture><source type="image/avif" srcset="/p.avif 780w"><img src="/p.webp"></picture></section>';
+  await writeFile(join(root, 'p.webp'), Buffer.alloc(300_000));
+  await writeFile(join(root, 'p.avif'), Buffer.alloc(200_000));
+  assert.equal((await pageBudget(site, { route: '/', source: picture, elements: tags(picture) })).load.bytes, Buffer.byteLength(source) + 300_000 + 2);
   // The home has its own code budget since V3 (every project lives in it).
   await writeFile(join(root, 's.css'), 'a'.repeat(limits.homePageBytes));
   await assert.rejects(budget, /HTML\+CSS\+JS/);

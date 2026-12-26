@@ -177,18 +177,26 @@ function webpDimensions(bytes) {
   return dimensions;
 }
 
+// The first image property of an AVIF file holds its width and height (ISO/IEC 23008-12, "ispe").
+function avifDimensions(bytes) {
+  assert.equal(bytes.toString('ascii', 4, 12), 'ftypavif');
+  const at = bytes.indexOf('ispe', 0, 'ascii') + 8;
+  assert.ok(at > 8, 'Missing AVIF dimensions');
+  return [bytes.readUInt32BE(at), bytes.readUInt32BE(at + 4)];
+}
+
 test('every responsive image matches its encoded dimensions, directory, size and budget', async () => {
   const files = new Map();
   async function verify(image, directory) {
     const prefix = '/assets/' + directory + '/';
     assert.ok(image.src.startsWith(prefix), image.src);
-    assert.match(image.src.slice(prefix.length), /^[a-z0-9]+(?:-[a-z0-9]+)*\.webp$/);
+    assert.match(image.src.slice(prefix.length), /^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:webp|avif)$/);
     positive(image.width);
     positive(image.height);
     if (!files.has(image.src)) files.set(image.src, await readFile(join(root, image.src.slice(1))));
     const bytes = files.get(image.src);
     assert.ok(bytes.length <= 300_000, image.src);
-    assert.deepEqual(webpDimensions(bytes), [image.width, image.height], image.src);
+    assert.deepEqual((image.src.endsWith('.avif') ? avifDimensions : webpDimensions)(bytes), [image.width, image.height], image.src);
   }
   async function media(image, directory, widths) {
     pair(image.alt);
@@ -212,7 +220,10 @@ test('every responsive image matches its encoded dimensions, directory, size and
   assert.equal(profile.photo.nativeWidth, 256);
   assert.equal(projects.find(project => project.id === 'social-viewer').cover.nativeWidth, Math.floor(313 * 16 / 9)); // 640×313 source, cropped to 16:9.
   await media(profile.photo, 'profile', [480, 960]);
-  for (const dir of ['projects', 'mods', 'certifications', 'profile']) {
+  pair(profile.island.alt);
+  assert.deepEqual(profile.island.variants.map(variant => variant.width), [800, 1212, profile.island.nativeWidth]);
+  for (const image of [profile.island, ...profile.island.variants]) await verify(image, 'home');
+  for (const dir of ['projects', 'mods', 'certifications', 'profile', 'home']) {
     for (const name of await readdir(join(root, 'assets', dir))) assert.ok(files.has('/assets/' + dir + '/' + name), 'Unreferenced asset ' + name);
   }
   const bytes = [...files.values()].reduce((sum, file) => sum + file.length, 0);

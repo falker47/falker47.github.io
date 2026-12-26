@@ -283,13 +283,13 @@ async function checkFragments(page, origin, lang) {
       return Math.abs(y - offset) <= 2 || (end && y >= offset - 2 && y < innerHeight);
     }, { query: selector, offset }, { timeout: 5000 }).catch(async () => { throw Error(label + ' stops at ' + await top(selector)); });
   };
-  for (const id of ['chi-sono', 'certificazioni']) {
+  for (const id of ['chi-sono', 'contatti', 'certificazioni']) {
     await page.goto('about:blank');
     await visit(page, origin, '/#' + id, lang);
     assert.ok(await page.locator('#chi-sono').evaluate(el => el.open), '#' + id + ' opens Chi sono');
     await arrived('#' + id, '/#' + id);
-    // V5: the certificates are on the second slide of the carousel, which the link brings in.
-    assert.equal(await page.locator('.about-index').innerText(), id === 'certificazioni' ? '2' : '1', '/#' + id + ' slide');
+    // The certificates are on the third slide of the carousel, which the link brings in; the contacts on the first.
+    assert.equal(await page.locator('.about-index').innerText(), id === 'certificazioni' ? '3' : '1', '/#' + id + ' slide');
   }
   await checkCertificates(page);
   for (const [id, tab] of [['progetti', 'software'], ['ricerca', 'research']]) {
@@ -300,15 +300,21 @@ async function checkFragments(page, origin, lang) {
     assert.equal(await page.locator('#chi-sono').evaluate(el => el.open), false);
     await arrived('#progetti', '/#' + id);
   }
-  // The hero action and the header links do the same without leaving the page.
-  await page.goto('about:blank');
-  await visit(page, origin, '/', lang);
-  await page.locator('.hero-lead .cta').click();
-  await settled(page, 'details.work');
-  assert.equal(await page.locator('#tab-software').getAttribute('aria-selected'), 'true');
-  await arrived('#progetti', 'hero action');
-  assert.equal(new URL(page.url()).hash, '#progetti');
-  assert.equal(new URL(page.url()).searchParams.get('lang'), lang, 'The language stays in the address');
+  // The four places of the island and the header links do the same without leaving the page. A place opens
+  // on its name and on its building (the middle of its box).
+  for (const [index, id] of ['software', 'modding', 'research', 'teaching'].entries()) {
+    await page.goto('about:blank');
+    await visit(page, origin, '/', lang);
+    await page.locator('.place-' + id + (index % 2 ? '' : ' .place-name')).click();
+    await settled(page, 'details.work');
+    assert.equal(await page.locator('#tab-' + id).getAttribute('aria-selected'), 'true', 'The island opens ' + id);
+    await arrived('#progetti', 'island ' + id);
+    assert.equal(new URL(page.url()).hash, '#panel-' + id);
+    assert.equal(new URL(page.url()).searchParams.get('lang'), lang, 'The language stays in the address');
+  }
+  // With the section already open, a place changes its tab and brings the title back to its stop.
+  await page.locator('.place-modding').click();
+  await arrived('#progetti', 'island modding, section open');
   const phone = page.viewportSize().width < 700;
   for (const [hash, expected] of [['#ricerca', 'research'], ['#progetti', 'software']]) {
     if (phone) await page.locator('.menu-button').click();
@@ -392,13 +398,15 @@ async function checkCarouselMotion(browser, origin, viewport) {
     assert.ok(state.open && (state.end === null || Math.abs(state.end - state.final) <= 1), `Opening ends at ${state.end} px and settles at ${state.final} px`);
     await page.locator('#chi-sono > summary').focus();
     await page.keyboard.press('Tab');
+    assert.ok(await page.evaluate(() => document.activeElement.matches('#contatti a') && document.querySelector('.about-index').textContent === '1'), 'Tab from the summary reaches the contacts on slide 1');
+    for (let step = 0; step < 3; step++) await page.keyboard.press('Tab');
     await page.waitForTimeout(600);
     const focus = await page.evaluate(() => {
       const box = document.activeElement.getBoundingClientRect();
       return { card: document.activeElement.matches('.deck-card'), slide: document.querySelector('.about-index').textContent,
         top: box.top, bottom: box.bottom, view: innerHeight, scroll: document.querySelector('.about-rows').scrollTop };
     });
-    assert.ok(focus.card && focus.slide === '2', 'Tab from the summary reaches the certificates on slide 2');
+    assert.ok(focus.card && focus.slide === '3', 'Tab after the contacts reaches the certificates on slide 3');
     assert.ok(focus.top >= 0 && focus.bottom <= focus.view, `The focused card is in view (${Math.round(focus.top)}–${Math.round(focus.bottom)} of ${focus.view} px)`);
     assert.equal(focus.scroll, 0, 'The track keeps its scroll at 0');
     state = await toggle();
@@ -462,8 +470,8 @@ async function checkNoScript(browser, origin, viewport) {
     assert.equal(await page.locator('.card:visible').count(), await page.locator('.card').count());
     await page.locator('#chi-sono > summary').click();
     assert.equal(await page.locator('.deck-card:visible').count(), certificates.length);
-    // V5: without scripts the five paragraphs stay in a column and the carousel controls stay hidden.
-    assert.equal(await page.locator('.about-row:visible').count(), 5, 'Every paragraph is readable without scripts');
+    // V5: without scripts the paragraphs stay in a column and the carousel controls stay hidden.
+    assert.equal(await page.locator('.about-row:visible').count(), 6, 'Every paragraph is readable without scripts');
     assert.equal(await page.locator('.about-nav:visible').count(), 0);
     const tops = await page.locator('.about-row').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().top));
     assert.ok(tops.every((top, i) => !i || top > tops[i - 1]), 'The paragraphs follow one another down the page');
@@ -473,11 +481,16 @@ async function checkNoScript(browser, origin, viewport) {
 
 async function home(page, origin, lang) {
   const header = await page.locator('.site-header').evaluate(el => ({ position: getComputedStyle(el).position, height: el.getBoundingClientRect().height }));
-  assert.deepEqual(header, { position: 'sticky', height: 64 }, 'The header bar is sticky and keeps the 64 px the hero was drawn for');
+  assert.deepEqual(header, { position: 'sticky', height: 64 }, 'The header bar is sticky and keeps its 64 px');
   assert.equal(await page.locator('.masthead, .register-row, .filter-chips, .register-tabs, .tavola').count(), 0);
   assert.deepEqual(await page.locator('.site-nav a').evaluateAll(links => links.map(a => a.getAttribute('href'))), headerLinks);
   for (const details of await page.locator('details.about, details.work').all()) assert.equal(await details.evaluate(el => el.open), false);
-  assert.equal(await page.locator('.hero-lead .cta').getAttribute('href'), '#progetti');
+  // The places do not overlap one another, and each is at least a finger wide.
+  const boxes = await page.locator('.place').evaluateAll(links => links.map(link => { const box = link.getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top, bottom: box.bottom }; }));
+  assert.equal(boxes.length, 4);
+  for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) {
+    assert.ok(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, 'Two places of the island overlap');
+  }
   await checkMenu(page);
   await checkTabs(page);
   await checkPickers(page);
@@ -506,7 +519,7 @@ async function home(page, origin, lang) {
   assert.equal(await slide(), '1', 'The carousel opens on the first paragraph');
   assert.equal(await back.getAttribute('aria-disabled'), 'true', 'No step back from the first paragraph');
   const rows = [], places = [];
-  for (let index = 0; index < 5; index++) {
+  for (let index = 0; index < 6; index++) {
     if (index) await next.click();
     await fitted(index);
     assert.equal(await slide(), String(index + 1), 'The counter follows the steps');
@@ -548,7 +561,7 @@ async function home(page, origin, lang) {
       const box = node.querySelector(selector).getBoundingClientRect();
       return { left: box.left, right: box.right, middle: box.top + box.height / 2 };
     }));
-    assert.ok(Math.abs(boxes[0].left - rows[4].text.left) <= 1 && Math.abs(boxes[2].right - rows[4].figure.right) <= 1, 'The controls span the slide');
+    assert.ok(Math.abs(boxes[0].left - rows[5].text.left) <= 1 && Math.abs(boxes[2].right - rows[5].figure.right) <= 1, 'The controls span the slide');
     assert.ok(boxes[0].right < boxes[1].left && boxes[1].right < boxes[2].left, 'Indietro, the chapters, Avanti');
     assert.ok(boxes.every(box => Math.abs(box.middle - boxes[0].middle) <= 3), 'The controls share one row');
   }
@@ -572,7 +585,7 @@ async function home(page, origin, lang) {
   await fitted(0);
   // The pendulum and the problem-to-model drawing grow with their panel up to 520 px, centred in it.
   if (desktop) {
-    for (const { figure, drawing } of [rows[0], rows[2]]) {
+    for (const { figure, drawing } of [rows[1], rows[3]]) {
       assert.ok(drawing.width <= 521, `The drawing is ${Math.round(drawing.width)} px wide`);
       assert.ok(Math.abs((drawing.left - figure.left) - (figure.right - drawing.right)) <= 2, 'The drawing is centred in its panel');
     }

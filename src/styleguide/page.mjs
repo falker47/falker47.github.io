@@ -43,7 +43,7 @@ function render(ctx) {
   <div class="guide-columns">
     <section class="guide-section"><h2>${label(t, 'guideSpec')}</h2>
     ${raw(projectFacts(t, sample))}</section>
-    <section class="guide-section"><h2>${label(t, 'guideActions')}</h2>${raw(primaryCta(t, 'cta', '/#progetti'))}</section>
+    <section class="guide-section"><h2>${label(t, 'guideActions')}</h2>${raw(primaryCta(t, 'myProjects', '/#progetti'))}</section>
   </div>
   <section class="guide-section"><h2>${label(t, 'guideStatus')}</h2><div class="guide-states">
   ${raw(statusPanel(t, { kind: 'redirect-stub', heading: 'moved', action: 'visitDestination', href: '/#progetti' }))}

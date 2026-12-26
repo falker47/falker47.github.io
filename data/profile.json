@@ -32,5 +32,32 @@
         "height": 256
       }
     ]
+  },
+  "island": {
+    "src": "/assets/home/island-800.webp",
+    "width": 800,
+    "height": 574,
+    "nativeWidth": 1396,
+    "alt": {
+      "it": "Una piccola isola sospesa nella notte: un’officina con i computer, una fucina che forgia un controller, un osservatorio e una lavagna all’aperto, uniti da un sentiero su cui cammina Maurizio con una felpa arancione.",
+      "en": "A small island floating in the night: a workshop with computers, a forge shaping a game controller, an observatory and an open-air blackboard, joined by a path where Maurizio walks in an orange hoodie."
+    },
+    "variants": [
+      {
+        "src": "/assets/home/island-800.avif",
+        "width": 800,
+        "height": 574
+      },
+      {
+        "src": "/assets/home/island-1212.avif",
+        "width": 1212,
+        "height": 869
+      },
+      {
+        "src": "/assets/home/island-1396.avif",
+        "width": 1396,
+        "height": 1001
+      }
+    ]
   }
 }

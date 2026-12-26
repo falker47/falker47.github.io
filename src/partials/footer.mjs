@@ -2,7 +2,7 @@ import profile from '../../data/profile.json' with { type: 'json' };
 import { html, raw } from '../lib/html.mjs';
 import { brand, icon } from './icons.mjs';
 
-// Every place to find me, with the monochrome marks of the hero's identity card: GitHub's mark,
+// Every place to find me, with monochrome marks: GitHub's mark,
 // line icons for the rest. Platforms keep their names; the site's pages and the lessons are labelled
 // from the dictionaries.
 export const footerLinks = [
@@ -19,7 +19,7 @@ export const footerLinks = [
 // One footer on every page, in one row: the signature "Maurizio Falconi falker47", a link to the
 // home, then the links; each keeps its name in a label that only wide screens show. A phone shows
 // the signature as plain text on a row of its own above the marks: a link would need a 44 px row,
-// and the home's first screen has no room for it. On the home the identity card holds #contatti,
+// and the home's first screen has no room for it. On the home the identity card of "Su di me" holds #contatti,
 // so the footer's list takes the id only on the other pages.
 export function footer({ route, t, copy }) {
   const home = route.path === '/';

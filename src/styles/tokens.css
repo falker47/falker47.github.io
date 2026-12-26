@@ -34,14 +34,13 @@
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 
-/* Direction V3: the master's blueprint navy stays inside the hero band. The page
-   below it and every other page use the Nexus neutrals. */
+/* Direction V3: every page uses the Nexus neutrals. The home changes ground and surfaces
+   to the navy of its island (src/styles/home.css). */
 :root {
   color-scheme: dark;
   --bg: #0f1014;
   --surface: #171a21;
   --surface-raised: #1f232c;
-  --hero-bg: #0a1424;
   --paper: #f1f4f5;
   --secondary: #c9d7e2;
   --muted: #adbfce;
@@ -53,6 +52,7 @@
   /* The track of the "Su di me" chapters: 3.5:1 on the page, a visible shape, quieter than a control line. */
   --track: #626a78;
   --rule-soft: #ffffff0d;
+  --header: #0c0d11;
   --header-bg: #0c0d11ed;
   --social-accent: #49c7bb;
   --cat-app: #60a5fa;
@@ -67,7 +67,7 @@
   --brand: var(--paper);
   /* The pressed category pill; #panel-modding switches it to the Nexus orange. */
   --panel-accent: var(--blue);
-  /* The colour of a "Chi sono" figure: the section it opens. */
+  /* The colour of a "Su di me" figure or of a place on the island: the section it opens. */
   --tone: var(--blue);
   --cat: var(--cat-app);
   --serif: "Gelasio", Georgia, serif;

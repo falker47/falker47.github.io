@@ -115,8 +115,8 @@ await withBrowser(async (browser, origin) => {
   // First screen (no needless vertical scrolling, 08/12): with its sections and rows closed, every page
   // shows everything from the header to the footer without scrolling, and no control waits below the
   // screen's edge, on an iPhone under Safari's bars (390×664), a tablet (768×1024) and two desktops.
-  // On the home that is the title, the action, the identity card, the two section rows and the footer's
-  // row. The tester page counts each of its two paths, open, as a screen of its own.
+  // On the home that is the motto, the island with its four places, the two section rows and the
+  // footer's row. The tester page counts each of its two paths, open, as a screen of its own.
   const screens = [{ width: 390, height: 664 }, { width: 768, height: 1024 }, { width: 1280, height: 720 }, viewports[0]];
   // Long by nature, so they may scroll, with their first actions in view: the Social Viewer privacy
   // policy (the full text of both editions, its sections already folded; the editions' switch on top)

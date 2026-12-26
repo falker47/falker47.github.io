@@ -77,10 +77,12 @@ export async function pageBudget(site, { route, source, elements }) {
   // lazy ones. The browser audit additionally counts speculative and dynamic requests.
   const hero = source.match(/<section\b[^>]*class="[^"]*\bhero\b[^"]*"[^>]*>[\s\S]*?<\/section>/i)?.[0] || '';
   const header = source.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0] || '';
-  const images = [...tags(header + hero), ...elements.filter(e => e.name === 'img' && e.attrs.loading !== 'lazy')];
+  const top = tags(header + hero);
+  const images = [...top, ...elements];
   // Count one candidate per picture, the largest available resource by bytes.
   let candidates = [];
-  for (const { name, attrs } of images) {
+  for (const [index, { name, attrs }] of images.entries()) {
+    if (name === 'img' && attrs.loading === 'lazy' && index >= top.length) { candidates = []; continue; }
     if (name === 'source' && attrs.srcset) candidates.push(...attrs.srcset.split(','));
     if (name !== 'img' || !attrs.src) continue;
     candidates.push(...(attrs.srcset || '').split(','), attrs.src);

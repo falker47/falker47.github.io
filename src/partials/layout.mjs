@@ -9,7 +9,7 @@ export async function layout(ctx, bundleScripts) {
   const page = html`<a class="skip" href="#main" data-i18n="skip">${t('skip')}</a>
 ${raw(header(ctx))}
 ${raw(route.path === '/'
-    // The home's hero is a full-bleed band, so its sections bring their own gutters.
+    // On the phone the home's island runs edge to edge, so its sections bring their own gutters.
     ? route.render(ctx) + '\n' + footer(ctx)
     : '<div class="page">\n' + route.render(ctx) + '\n' + footer(ctx) + '\n</div>')}`;
   let content = html`${raw(head(ctx))}
@@ -21,7 +21,7 @@ ${raw(page)}`;
   if (/\bdata-(?:alt|text)-it="/.test(content)) scripts.push('/scripts/catalogue.js');
   scripts.push('/scripts/i18n.js', '/scripts/components.js', '/scripts/animated-disclosures.js');
   if (route.qaScript) scripts.push(route.qaScript);
-  if (route.path === '/') scripts.push('/scripts/home.js', '/scripts/nexus-downloads.mjs');
+  if (route.path === '/') scripts.push('/scripts/nexus-downloads.mjs');
   const translations = {};
   for (const [lang, dictionary] of Object.entries(copy)) {
     translations[lang] = {};
@@ -45,7 +45,7 @@ ${raw(page)}`;
   }
   const bundle = await bundleScripts(scripts);
   return html`<!doctype html>
-<html lang="it"${raw(route.path === '/' ? ' data-mode="pulse"' : '')}>
+<html lang="it">
 ${raw(content)}
 ${catalogueEnglish ? raw(html`<script type="application/json" id="catalogue-en">${jsonScript(catalogueEnglish)}</script>`) : ''}
 <script type="application/json" id="page-i18n">${jsonScript(translations)}</script>

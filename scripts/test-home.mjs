@@ -41,7 +41,7 @@ test('the pendulum drawing keeps both labels centred under their panels and insi
 test('the home keeps the master structure and renders every catalogue from data', () => {
   validateHomeCatalogue(home);
   assert.throws(() => validateHomeCatalogue(home.replace('<details class="work" id="progetti">', '<details class="work" id="progetti" open>')), /collapsed/);
-  assert.throws(() => validateHomeCatalogue(home.replace('<a class="cta primary-cta" href="#progetti">', '<a class="cta primary-cta" href="/projects/">')), /hero action/);
+  assert.throws(() => validateHomeCatalogue(home.replace('<a class="place place-modding" href="#panel-modding">', '<a class="place place-modding" href="/projects/">')), /four places/);
   assert.throws(() => validateHomeCatalogue(home.replace('<strong class="result-value">4</strong>', '<strong class="result-value">9</strong>')), /Software tiles/);
   assert.throws(() => validateHomeCatalogue(home.replace('<a href="/uses/">', '<a href="/uses/" aria-current="page">')), /current/);
   assert.throws(() => validateHomeCatalogue(home.replace('<a class="footer-home" href="/">', '<a class="footer-home" href="#main">')), /signature/);
@@ -122,7 +122,7 @@ test('Su di me shows each paragraph beside its figure, the facts from data and o
   assert.throws(() => validateHomeCatalogue(home.replace('<span class="about-step-end" hidden>', '<span class="about-step-end">')), /last label/);
   assert.throws(() => validateHomeCatalogue(home.replace('>y = a x + b</text>', '>y = f(x)</text>')), /straight line/);
   assert.throws(() => validateHomeCatalogue(home.replace('<div class="about-nav" hidden>', '<p class="philosophy">Il mio obiettivo</p><div class="about-nav" hidden>')), /quote/);
-  // The profile links moved to the footer; the identity card keeps #contatti and its platform marks.
+  // The profile links are in the footer; the identity card, the first slide, has #contatti and its platform marks.
   assert.throws(() => validateHomeCatalogue(home.replace('<div class="about-nav" hidden>', '<nav class="about-actions"></nav><div class="about-nav" hidden>')), /footer/);
   assert.throws(() => validateHomeCatalogue(home.replace(/(<footer class="site-footer wrap">[^]*?)<a href="\/research\/">[^]*?<\/a>/, '$1')), /Footer links/);
   assert.throws(() => validateHomeCatalogue(home.replace(' data-brand="linkedin"><svg class="brand brand-linkedin"', '><svg class="icon"')), /Card marks/);

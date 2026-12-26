@@ -1,6 +1,6 @@
 import { html, raw } from '../lib/html.mjs';
 
-// The drawing beside the studies paragraph, in the language of the hero: on the left a simple
+// The drawing beside the studies paragraph, in line: on the left a simple
 // pendulum under its law, α = −(g/L) sin θ; on the right the same law as one step of a
 // simulation in Python (semi-implicit Euler) and the angle it computes, which keeps its
 // amplitude because nothing damps it. Decorative: the paragraph says it all.

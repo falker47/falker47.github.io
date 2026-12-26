@@ -170,9 +170,11 @@ function workTeaser() {
   return { it: text('it', { mods: 'mod', papers: 'paper', lessons: 'lezioni' }), en: text('en', { mods: 'mods', papers: 'papers', lessons: 'lessons' }) };
 }
 
+// The four tabs, which are also the four places of the island (src/pages/home.mjs).
+export const tabs = [['software', 'softwareTitle'], ['modding', 'moddingTitle'], ['research', 'researchTitle'], ['teaching', 'teachingTitle']];
+
 export function workSection(ctx) {
   const { t, copy } = ctx;
-  const tabs = [['software', 'softwareTitle'], ['modding', 'moddingTitle'], ['research', 'researchTitle'], ['teaching', 'teachingTitle']];
   const tab = ([id, key], index) => html`<button id="tab-${id}" role="tab" type="button" aria-selected="${index === 0}" aria-controls="panel-${id}" tabindex="${index === 0 ? 0 : -1}" data-panel="${id}">${label(t, key)}</button>`;
   const panel = (id, key, intro, body) => html`<section class="work-panel" id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" tabindex="0">
 <h3 class="panel-heading"${raw(id === 'research' ? ' id="ricerca"' : '')}>${label(t, key)}</h3>${intro ? raw(html`<p class="category-intro">${label(t, intro)}</p>`) : ''}
