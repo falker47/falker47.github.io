@@ -13,7 +13,7 @@ ${raw(route.path === '/'
     ? route.render(ctx) + '\n' + footer(ctx)
     : '<div class="page">\n' + route.render(ctx) + '\n' + footer(ctx) + '\n</div>')}`;
   let content = html`${raw(head(ctx))}
-<body>
+<body${raw(route.accent ? html` data-accent="${route.accent}"` : '')}>
 ${raw(sprite(page))}
 ${raw(page)}`;
   const keys = new Set(Array.from(content.matchAll(/\bdata-(?:i18n|label|meta-i18n)="([^"]+)"/g), match => match[1]));

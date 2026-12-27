@@ -28,7 +28,7 @@ const right = `<g transform="translate(200 22)">${glass(142)}
 <text class="studies-eq" x="71" y="27" text-anchor="middle">y = a x + b</text><path class="st-qt" d="M32 36h78"/>
 <path class="st-ln" d="M16 120h118M16 120V44"/><path class="st-qt" d="M40 120v3m24-3v3m24-3v3m24-3v3M16 96h-3m3-24h-3m3-24h-3"/>
 <path class="st-gh" d="${residuals}"/>
-<path class="st-br glow" d="M20 ${line(20)}L118 ${line(118)}"/><path class="st-br" d="M20 ${line(20)}L118 ${line(118)}"/>${dots('st-pt')}
+<path class="st-br" d="M20 ${line(20)}L118 ${line(118)}"/>${dots('st-pt')}
 </g>`;
 
 export const methodDrawing = ({ t }) => diptych(t, [left, 'figureProblem'], [right, 'figureModel']);

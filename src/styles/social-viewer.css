@@ -6,10 +6,8 @@ body:has(.sv) .site-footer { margin-top: auto; }
   width: 100%; max-width: 1120px; margin-inline: auto;
   padding-block: 8px 16px;
 }
-.sv-kicker, .sv-status, .sv-step-number, .policy-editions, .policy-heading .meta, .sv-test .sv-kicker {
-  font: 400 var(--label)/1.5 var(--mono);
-}
-.sv-kicker { color: var(--social-accent); text-transform: uppercase; letter-spacing: var(--tracking); }
+.sv-status, .sv-step-number, .policy-editions, .policy-heading .meta { font: 400 var(--label)/1.5 var(--mono); }
+.sv-kicker { color: var(--social-accent); font: 14px/1.5 var(--sans); }
 .sv-lead { color: var(--secondary); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.5; }
 .sv-test h1 { font-size: clamp(28px, 4vw, 32px); }
 .sv-choices a, .sv-steps a, .policy-editions a {
@@ -19,8 +17,13 @@ body:has(.sv) .site-footer { margin-top: auto; }
 .sv-product { max-width: none; padding-block: 0 16px; }
 .sv-product .detail-kicker { color: var(--social-accent); }
 .sv-product .sv-actions { gap: 4px 24px; margin-top: 10px; }
-.sv-product .primary-cta { --blue: var(--social-accent); }
 .sv-points li p { color: var(--secondary); }
+/* The three points side by side, under the card they explain. */
+@media (min-width: 1000px) {
+  .sv-product .detail-fold-body { max-width: none; }
+  .sv-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  .sv-points > li + li { margin-top: 0; padding-top: 0; border-top: 0; }
+}
 
 .sv-test {
   max-width: 1056px; display: grid; grid-template-areas: "crumb crumb" "head picker" "facts picker" "foot picker"; align-content: start; align-items: start;
@@ -28,7 +31,8 @@ body:has(.sv) .site-footer { margin-top: auto; }
   grid-template-rows: auto auto auto 1fr; gap: 24px clamp(40px, 6vw, 88px);
 }
 .sv-test-head { grid-area: head; }
-.sv-test > .detail-crumbs { grid-area: crumb; padding-top: 0; }
+/* On a tall screen the page starts lower, by a step that an open path leaves still. */
+.sv-test > .detail-crumbs { grid-area: crumb; padding-top: 0; margin-bottom: max(0px, (100svh - 720px) * .6); }
 .sv-test .detail-crumbs a, .sv-policy-crumb a { color: var(--secondary); }
 .sv-test-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
 .sv-status { padding-left: 12px; border-left: 1px solid var(--rule); color: var(--muted); }
@@ -39,7 +43,7 @@ body:has(.sv) .site-footer { margin-top: auto; }
 .sv-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 .sv-choices a {
   justify-content: center; padding: 4px 8px; border: 1px solid var(--rule);
-  border-radius: 8px; color: var(--paper); text-align: center; line-height: 1.25; text-decoration: none;
+  border-radius: var(--radius-small); color: var(--paper); text-align: center; line-height: 1.25; text-decoration: none;
 }
 .sv-choices a:hover, .sv-steps a:hover { background: var(--surface-raised); }
 .sv-picker:has(#returning:target) a[href="#returning"],
@@ -71,7 +75,7 @@ body:has(.sv) .site-footer { margin-top: auto; }
 .sv-policy { max-width: 960px; }
 .policy-bar, .policy-footer, .policy-editions { display: flex; align-items: center; gap: 12px; }
 .policy-bar, .policy-footer { justify-content: space-between; border-block-end: 1px solid var(--rule); }
-.sv .policy-brand { font: 400 var(--label)/1.5 var(--mono); letter-spacing: var(--tracking); color: var(--muted); }
+.sv .policy-brand { font: 14px/1.5 var(--sans); color: var(--muted); }
 .policy-editions { gap: 0; }
 .policy-editions a { justify-content: center; min-width: var(--target); color: var(--secondary); }
 html:lang(it) .policy-editions a[lang="it"], html:lang(en) .policy-editions a[lang="en"] {
@@ -81,7 +85,6 @@ html:lang(it) .policy-editions a[lang="it"], html:lang(en) .policy-editions a[la
 html[data-lang="it"] .sv-policy [data-panel="en"],
 html[data-lang="en"] .sv-policy [data-panel="it"] { display: none; }
 .sv-policy .language-panel { padding-top: 24px; }
-.policy-heading h2 { font-size: var(--h2); text-transform: uppercase; }
 .policy-heading .lead { max-width: 70ch; margin-block: 12px; color: var(--secondary); font-size: clamp(16px, 1.3vw, 19px); }
 .policy-heading .meta { display: flex; flex-wrap: wrap; gap: 4px 24px; color: var(--muted); }
 .policy-heading .meta strong { color: var(--paper); font-weight: 400; }

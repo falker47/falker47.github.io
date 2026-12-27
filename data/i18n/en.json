@@ -22,7 +22,6 @@
   "chapterProjects": "Projects",
   "chapterSpare": "Free time",
   "research": "Research",
-  "tutoring": "Tutoring",
   "workTitle": "Projects",
   "softwareTitle": "Software",
   "moddingTitle": "Modding",
@@ -47,7 +46,6 @@
   "stateSelected": "Selected",
   "stateDisabled": "Disabled",
   "games": "Games",
-  "tools": "Tools",
   "guideCertificates": "Certificates",
   "guideStatus": "Redirect and error pages",
   "moved": "This page has moved",
@@ -221,8 +219,6 @@
   "paperIIHighlight": "R*(n) = C* n² + o(n²), with C* computable to any precision.",
   "paperIILine": "Finite linear programs enclose C* in an arbitrarily narrow interval; the explicit lower bound exceeds 1/8.",
   "papersLabel": "papers on arXiv",
-  "projectsWord": "projects",
-  "scrollHint": "scroll to see them all",
   "researchAlso": "See also",
   "figurePhysics": "Physics",
   "figureSimulation": "Simulation",
@@ -238,5 +234,5 @@
   "lessonsTitle": "Maths and physics lessons",
   "lessonsText": "My passion for science made me want to teach it too, and since 2023 I’ve been helping middle and high school students in Parma and online. We start wherever you get stuck: I explain every step in full, with digital notes and guided exercises that you keep after the lesson.",
   "lessonsCta": "Explore the lessons",
-  "lessonsLead": "Curious what my students say? These are the sites where I teach."
+  "lessonsLead": "Student ratings"
 }

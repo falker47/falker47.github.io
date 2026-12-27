@@ -128,10 +128,13 @@ data.profile.photo = await responsive(portrait, 'profile', 'maurizio-falconi', d
   data.profile.island = { ...fallback, nativeWidth: frame.width, alt: data.profile.island.alt, variants };
 }
 
-// The "Cosa uso" picks: each product cut from the page's own cover illustration, 240 px wide.
+// The "Cosa uso" picks: each product cut from the page's own cover illustration, 240 px wide for its
+// thumbnail and, in a wider 8:5 crop, 336 and up to 640 px for the picture above its text on tall desktops.
 for (const item of data.uses.items) {
-  item.image = await store(sharp(join(root, data.uses.source.slice(1))).extract(item.crop).resize({ width: 240, withoutEnlargement: true })
-    .webp({ quality: 80, effort: 6 }), '/assets/uses/' + item.id + '.webp');
+  const cut = (crop, width, suffix) => store(sharp(join(root, data.uses.source.slice(1))).extract(crop).resize({ width, withoutEnlargement: true })
+    .webp({ quality: 80, effort: 6 }), '/assets/uses/' + item.id + suffix + '.webp');
+  item.image = await cut(item.crop, 240, '');
+  item.wide = [await cut(item.wideCrop, 336, '-wide-336'), await cut(item.wideCrop, 640, '-wide')];
 }
 
 const total = [...assets.values()].reduce((sum, bytes) => sum + bytes.length, 0);

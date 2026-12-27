@@ -7,8 +7,8 @@ import tutoring from '../../../data/tutoring.json' with { type: 'json' };
 import { html, raw } from '../../lib/html.mjs';
 import { img } from '../../lib/media.mjs';
 import { aggregateRating, formatScore } from '../../lib/rating.mjs';
-import { actionLink, label, localized } from '../../partials/components.mjs';
-import { brand, icon } from '../../partials/icons.mjs';
+import { actionLink, label, localized, primaryCta } from '../../partials/components.mjs';
+import { brand } from '../../partials/icons.mjs';
 import { chart, configurations, constantRange } from '../../partials/ringmin.mjs';
 
 // "I miei progetti": every project lives here. All groups are rendered at build
@@ -21,8 +21,8 @@ const glyphs = {
 };
 const glyph = name => raw(html`<svg class="result-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">${raw(glyphs[name])}</svg>`);
 // V5: the software categories as emblems, solid like the GitHub and Nexus marks: a phone with its
-// apps, a wrench over a screwdriver, a gamepad. White on the category's colour (the one its cards
-// wear), in the category toggles and in the "Su di me" figures; the second plane is translucent.
+// apps, a wrench over a screwdriver, a gamepad. White on the category's colour, in
+// the category toggles and in the "Su di me" figures; the second plane is translucent.
 const emblems = {
   app: '<path fill-rule="evenodd" d="M8.5 1.5h7A3.5 3.5 0 0 1 19 5v14a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 19V5a3.5 3.5 0 0 1 3.5-3.5ZM7 4.5V18h10V4.5Zm3.4 15.4h3.2a.7.7 0 0 1 0 1.4h-3.2a.7.7 0 0 1 0-1.4Z"/><path d="M9 5.6h1.6a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V6.6a1 1 0 0 1 1-1Zm4.4 0H15a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1V6.6a1 1 0 0 1 1-1ZM9 10h1.6a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Z"/><path opacity=".55" d="M13.4 10H15a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Z"/>',
   tool: '<g transform="rotate(-45 12 12)" opacity=".62"><path d="M11.3 3.4 12 2l.7 1.4V12h-1.4Zm-1 8.6h3.4v1.5h-3.4Zm1.3 1.9h.8a1.9 1.9 0 0 1 1.9 1.9v4.3a1.9 1.9 0 0 1-1.9 1.9h-.8a1.9 1.9 0 0 1-1.9-1.9v-4.3a1.9 1.9 0 0 1 1.9-1.9Z"/></g><path transform="rotate(45 12 12)" d="M10.6 1.22v4.58h2.8V1.22A4.5 4.5 0 1 1 10.6 1.22ZM10.75 9h2.5v11.25a1.25 1.25 0 0 1-2.5 0Z"/>',
@@ -30,9 +30,9 @@ const emblems = {
 };
 export const emblem = (id, kind = '') => raw(`<svg class="${kind}emblem emblem-${id}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${emblems[id]}</svg>`);
 export const categories = [
-  { id: 'app', key: 'appsCount', name: 'apps' },
-  { id: 'game', key: 'gamesCount', name: 'games' },
-  { id: 'tool', key: 'toolsCount', name: 'tools' },
+  { id: 'app', key: 'appsCount' },
+  { id: 'game', key: 'gamesCount' },
+  { id: 'tool', key: 'toolsCount' },
 ].map(category => ({ ...category, items: visible.filter(item => item.category === category.id) }));
 export const counts = Object.fromEntries(categories.map(category => [category.id, category.items.length]));
 export const modGroups = [
@@ -66,7 +66,7 @@ function projectCard(t, project) {
   return html`<li class="card">
 <div class="card-cover">${raw(img(project.cover, { sizes: cardSizes }))}</div>
 <div class="card-body"><h4>${raw(title)}</h4>
-<p class="card-meta"><span class="pill">${localized(project.kind)}</span><span class="card-stack">${project.stack.join(' · ')}</span></p>
+<p class="card-meta"><span class="card-kind">${localized(project.kind)}</span><span class="card-stack">${project.stack.join(' · ')}</span></p>
 <p class="card-summary">${localized(project.summary)}</p>
 <p class="card-links">${join(cardLinks(project).map(entry => projectLink(t, project, entry)))}</p></div></li>`;
 }
@@ -82,25 +82,18 @@ ${join(cards)}
 
 // The counts are the category toggles, tiles like the research count; one is pressed at a time.
 // A lead tile (the Nexus total) may precede them. Without scripts every group is listed under its own label.
-function picker({ t, copy }, name, groups, labelKey, card, note, modifier = '', lead = '') {
+function picker({ t, copy }, name, groups, labelKey, card, modifier = '', lead = '') {
   const toggles = groups.map((group, index) => html`<button type="button" class="picker-toggle result cat-${group.id}" data-group="${group.id}" aria-pressed="${index === 0}">${group.id in emblems ? emblem(group.id, 'result-icon ') : glyph(group.id)}<span class="result-body"><strong class="result-value">${group.items.length}</strong><span class="result-label">${label(t, group.key)}</span></span></button>`);
-  const sections = groups.map(group => html`<section class="picker-group cat-${group.id}" data-group="${group.id}" aria-labelledby="${name}-${group.id}">
+  const sections = groups.map(group => html`<section class="picker-group" data-group="${group.id}" aria-labelledby="${name}-${group.id}">
 <p class="picker-heading" id="${name}-${group.id}">${group.items.length} ${label(t, group.key)}</p>
 ${raw(rail(copy, group.items.map(item => card(t, item)), modifier))}
 </section>`);
   return html`<div class="picker">
-<div class="results-row picker-head">${raw(lead)}<div class="picker-bar" role="group" data-label="${labelKey}" aria-label="${copy.it[labelKey]}" hidden>${join(toggles)}</div>${raw(note)}</div>
+<div class="results-row picker-head">${raw(lead)}<div class="picker-bar" role="group" data-label="${labelKey}" aria-label="${copy.it[labelKey]}" hidden>${join(toggles)}</div></div>
 ${join(sections)}
 </div>`;
 }
 
-// Beside the software toggles: "App · 4 progetti · scorri per vederli tutti", one line per category;
-// the hint shows only while the rail has more cards than it shows (components.js).
-function softwareNote(t) {
-  return categories.map(category => html`<p class="sample-count picker-count" data-group="${category.id}" hidden>${label(t, category.name)} <span aria-hidden="true">·</span> ${category.items.length} ${label(t, 'projectsWord')}<span class="scroll-hint"> <span aria-hidden="true">·</span> ${label(t, 'scrollHint')}</span></p>`).join('');
-}
-
-const maxDownloads = Math.max(...nexus.mods.map(mod => mod.downloads));
 const shortGame = game => game.replace(' Special Edition', ' SE');
 function modCard(t, mod) {
   const cover = covers.get(mod.modId);
@@ -114,13 +107,11 @@ function modCard(t, mod) {
   const head = picture
     ? html`<div class="card-cover">${raw(picture)}${translation ? raw('<b class="cover-badge">IT</b>') : ''}</div>`
     : html`<div class="card-cover mod-type"><b>${translation ? 'IT' : 'MOD'}</b><span>${mod.game}</span></div>`;
-  const width = Math.max(2, Math.round(Math.sqrt(mod.downloads / maxDownloads) * 1000) / 10);
   return html`<li class="card mod-card${translation ? ' translation' : ''}">
 ${raw(head)}
 <div class="card-body"><h4>${mod.name}</h4>
-<p class="card-meta"><span class="pill">${shortGame(mod.game)}</span><span class="card-stack" lang="en">${mod.category ?? mod.game}</span></p>
+<p class="card-meta"><span class="card-kind">${shortGame(mod.game)}</span><span class="card-stack" lang="en">${mod.category ?? mod.game}</span></p>
 <p class="mod-stats"><strong>${number(mod.downloads)}</strong> <span>${label(t, 'downloadsWord')} · ${number(mod.endorsements)} ${label(t, 'endorsementsWord')}</span></p>
-<div class="mod-bar" aria-hidden="true"><span style="width:${width}%"></span></div>
 <p class="card-links">${join(links)}</p></div></li>`;
 }
 
@@ -141,7 +132,7 @@ function paperCard(t, paper, figure, repo, extra = '') {
   const key = 'paper' + paper.number;
   return html`<li class="card paper-card"><div class="card-cover paper-figure">${raw(figure)}</div>
 <div class="card-body"><h4>${label(t, key + 'Title')}</h4>
-<p class="card-meta"><span class="pill">Paper ${paper.number}</span><span class="card-stack">arXiv ${paper.arxiv}${raw(extra)}</span></p>
+<p class="card-meta"><span class="card-kind">Paper ${paper.number}</span><span class="card-stack">arXiv ${paper.arxiv}${raw(extra)}</span></p>
 <p class="card-summary">${label(t, key + 'Highlight')}</p>
 <p class="card-links">${raw(actionLink(paper.url, 'arXiv', { title: 'Paper ' + paper.number }))}
 ${raw(actionLink(repo, 'GitHub', { title: 'Paper ' + paper.number }))}</p></div></li>`;
@@ -153,7 +144,8 @@ function ratingCard(copy, rating, logo) {
     const total = dictionary[rating.ratings === 1 ? 'ratingOne' : 'ratingOther'].replace('{count}', rating.ratings);
     return [lang, rating.recommendations ? total + ' · ' + rating.recommendations + ' ' + dictionary.recommendations : total];
   })));
-  return html`<a class="card feedback-result" href="${rating.url}"><span class="feedback-source"><img class="platform-logo" src="/assets/images/${logo}.png" alt="" width="24" height="24" loading="lazy">${rating.source} <span aria-hidden="true">↗</span></span><span class="rating-line"><strong class="result-value">${rating.score}<span class="rating-scale">/${rating.scale}</span></strong><span class="rating-stars" aria-hidden="true">${raw(star.repeat(rating.scale))}</span></span><span class="result-label">${detail}</span></a>`;
+  const score = localized(Object.fromEntries(Object.keys(copy).map(lang => [lang, formatScore(rating.score, lang)])));
+  return html`<a class="card feedback-result" href="${rating.url}"><span class="feedback-source"><img class="platform-logo" src="/assets/images/${logo}.png" alt="" width="24" height="24" loading="lazy">${rating.source} <span aria-hidden="true">↗</span></span><span class="rating-line"><strong class="result-value">${score}<span class="rating-scale">/${rating.scale}</span></strong><span class="rating-stars" aria-hidden="true">${raw(star.repeat(rating.scale))}</span></span><span class="result-label">${detail}</span></a>`;
 }
 
 // Under the closed title, what the section holds, counted from the data: the software, every
@@ -185,16 +177,16 @@ ${raw(body)}
   return html`<details class="work" id="progetti"><summary><h2 id="work-title">${label(t, 'myProjects')}</h2><span class="section-teaser">${localized(workTeaser())}</span></summary>
 <div class="work-content"><div class="work-tabs" role="tablist" aria-label="${copy.it.workAreas}" data-label="workAreas" hidden>${join(tabs.map(tab))}</div>
 <div class="work-panels">
-${raw(panel('software', 'softwareTitle', 'softwareIntro', picker(ctx, 'software', categories, 'softwareCategories', projectCard, softwareNote(t))))}
-${raw(panel('modding', 'moddingTitle', 'moddingIntro', picker(ctx, 'modding', modGroups, 'moddingCategories', modCard, '', ' rail-mods', nexusTotal(t))))}
+${raw(panel('software', 'softwareTitle', 'softwareIntro', picker(ctx, 'software', categories, 'softwareCategories', projectCard)))}
+${raw(panel('modding', 'moddingTitle', 'moddingIntro', picker(ctx, 'modding', modGroups, 'moddingCategories', modCard, ' rail-mods', nexusTotal(t))))}
 ${raw(panel('research', 'researchTitle', 'researchIntro', html`<div class="results-row"><a class="result" href="/research/">${brand('arxivmark')}<span class="result-body"><strong class="result-value">${research.papers.length}</strong><span class="result-label">${label(t, 'papersLabel')}</span></span><span class="result-arrow" aria-hidden="true">→</span></a></div>
 <div class="rail rail-papers"><ul class="rail-track">${raw(paperCard(t, research.papers[0], configurations(ctx), repo))}
 ${raw(paperCard(t, research.papers[1], chart(ctx), repo, constantLine()))}</ul></div>
 <p class="research-foot">${label(t, 'researchAlso')} ${raw(actionLink(power, 'Power-Ringmin'))} <span aria-hidden="true">·</span> ${raw(actionLink(research.zenodo.url, 'Zenodo'))}</p>`))}
 ${raw(panel('teaching', 'teachingTitle', null, html`<div class="lessons">
 <div class="lessons-text"><h4 class="lessons-title">${label(t, 'lessonsTitle')}</h4><p class="lessons-body">${label(t, 'lessonsText')}</p>
-<p class="lessons-action"><a class="lessons-cta" href="${tutoring.portal}">${label(t, 'lessonsCta')}${icon('arrow-right')}</a></p></div>
-<div class="lessons-reviews"><p class="lessons-lead">${label(t, 'lessonsLead')}</p>
+<p class="lessons-action">${raw(primaryCta(t, 'lessonsCta', tutoring.portal))}</p></div>
+<div class="lessons-reviews"><h4 class="lessons-lead">${label(t, 'lessonsLead')}</h4>
 <div class="lesson-cards">
 ${raw(ratingCard(copy, ratings[0], 'letuelezioni'))}
 ${raw(ratingCard(copy, ratings[1], 'superprof'))}

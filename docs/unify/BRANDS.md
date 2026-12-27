@@ -19,6 +19,6 @@ Simple Icons has neither Nexus Mods nor OEIS (checked in 16.38.1), so those two 
 
 ## Colours
 
-- One-colour marks (the Simple Icons set) take the text colour of their button. On hover and focus the mark takes the brand colour from Simple Icons, and so does the button border (on the home cards, a line along the top of the button). Where that colour reads below 3:1 on the card surface `#171a21` (GitHub `#181717`, Google Play `#414141`, arXiv `#b31b1b`), they turn near white (`#f1f4f5`) instead.
+- One-colour marks (the Simple Icons set) take the text colour of their button. On hover and focus the mark takes the brand colour from Simple Icons, and so does the button border (on the home cards, a line along the top of the button). Where that colour reads below 3:1 on the card surface `#0a1d50` (GitHub `#181717`, Google Play `#414141`, arXiv `#b31b1b`), they turn near white (`#f1f4f5`) instead; on the identity card LinkedIn keeps its blue, because white fills its letters there.
 - Several-colour marks (Nexus Mods, OEIS, Gmail) always keep their published colours.
-- The Modding tab uses the Nexus Mods orange `#f97316`, the fill of the emblem's arms in `logo-emblem.svg`. The download bars run from it to the amber `#fbbf24`. Both pass 4.5:1 on every dark surface (`scripts/design-checks.mjs`), and the page background `#0f1014` passes 4.5:1 on the orange of a pressed pill.
+- `--nexus` is the Nexus Mods orange `#f97316`, the fill of the emblem's arms in `logo-emblem.svg`: the mark of a translation without a picture and the outline of the Nexus figure. The Modding tab writes in two lighter steps of it (`[data-accent="modding"]`). All pass 4.5:1 on every dark surface (`scripts/design-checks.mjs`).

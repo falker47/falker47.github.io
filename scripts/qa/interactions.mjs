@@ -112,14 +112,11 @@ async function checkCardButtons(scope, name) {
   }
 }
 
-// The "scorri" hint and the arrows show only while the rail has cards out of view (phones scroll by
-// touch, without arrows).
+// The arrows show only while the rail has cards out of view (phones scroll by touch, without arrows).
 async function railFollows(page, picker, name, scrolling) {
   await page.waitForFunction(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))));
   const scrolls = await picker.locator('.picker-group:visible .rail-track').evaluate(node => node.scrollWidth > node.clientWidth + 2);
   if (scrolling !== undefined) assert.equal(scrolls, scrolling, name + ' rail scrolls');
-  const hint = picker.locator('.picker-count:visible .scroll-hint');
-  if (await hint.count()) assert.equal(await hint.isVisible(), scrolls, name + ' scroll hint');
   if (page.viewportSize().width >= 600) assert.equal(await picker.locator('.picker-group:visible .rail-step:visible').count(), scrolls ? 2 : 0, name + ' arrows');
 }
 
@@ -133,10 +130,16 @@ async function checkPickers(page) {
     const toggles = picker.locator('.picker-toggle');
     assert.deepEqual(await toggles.evaluateAll(nodes => nodes.map(node => node.dataset.group)), groups);
     assert.deepEqual(await toggles.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-pressed'))), groups.map((_, i) => String(i === 0)));
-    // The pressed tile is outlined in the panel accent, the others in the neutral rule (V4).
+    // The pressed tile is outlined in the accent of its place, the others in the neutral rule.
     const [pressed, ...others] = await toggles.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).borderTopColor));
-    assert.equal(pressed, panel === 'modding' ? 'rgb(249, 115, 22)' : 'rgb(155, 220, 255)', panel + ' pressed tile uses the panel accent');
-    const rule = await picker.locator('.results-row').evaluate(node => getComputedStyle(node).borderBottomColor);
+    const [accent, rule] = await picker.evaluate(node => ['--blue', '--rule'].map(name => {
+      const probe = node.appendChild(document.createElement('i'));
+      probe.style.color = 'var(' + name + ')';
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    }));
+    assert.equal(pressed, accent, panel + ' pressed tile uses the accent of its place');
     assert.ok(others.every(colour => colour === rule), panel + ' other tiles are outlined in the rule');
     await checkTiles(page.locator('#panel-' + panel), panel);
     for (const group of [...groups].reverse()) {
@@ -162,14 +165,12 @@ async function checkPickers(page) {
       await steps.first().click();
       await page.waitForFunction(node => node.scrollLeft <= 2, await track.elementHandle());
     }
-    // Cards sit side by side (V4, more compact): (row − 48 px) / 4.2 each on desktop, 78% of the row on a phone.
-    const [card, row] = await track.evaluate(node => [node.querySelector('.card').getBoundingClientRect().width, node.clientWidth]);
+    // Cards sit side by side: on desktop four fill the row and a fifth shows its edge; 78% of the row on a phone.
+    const [card, row, count] = await track.evaluate(node => [node.querySelector('.card').getBoundingClientRect().width, node.clientWidth, node.children.length]);
     if (page.viewportSize().width < 600) assert.ok(card / row <= .8 && card / row > .7, panel + ' phone card ' + card / row);
-    else if (panel === 'software') assert.ok(Math.abs(card - (row - 48) / 4.2) < 2, 'software card width ' + card);
-    // The count line beside the toggles follows the category.
+    else if (panel === 'software') assert.ok(Math.abs(card - (row - 48) / (count > 4 ? 4.2 : 4)) < 2, 'software card width ' + card);
     if (panel === 'software') {
-      assert.deepEqual(await picker.locator('.picker-count:visible').evaluateAll(nodes => nodes.map(node => node.dataset.group)), [groups[0]]);
-      // App shows its four cards whole at 1440 px; narrower, its rail scrolls again and the hint comes back.
+      // App shows its four cards whole at 1440 px; narrower, its rail scrolls again and the arrows come back.
       if (page.viewportSize().width >= 1000) {
         const size = page.viewportSize();
         await page.setViewportSize({ width: 800, height: size.height });
@@ -204,7 +205,7 @@ async function checkPickers(page) {
   assert.ok(Math.abs(papers[0].top - papers[1].top) < 1, 'The papers sit side by side');
   const row = await page.locator('#panel-research .rail-track').evaluate(node => node.clientWidth);
   if (page.viewportSize().width < 600) assert.ok(papers[0].width / row <= .8 && papers[0].width / row > .7, 'phone paper card ' + papers[0].width / row);
-  else if (page.viewportSize().width >= 1000) assert.ok(Math.abs(papers[0].width - (row - 48) / 4.2) < 2, 'paper card width ' + papers[0].width);
+  else if (page.viewportSize().width >= 1000) assert.ok(Math.abs(papers[0].width - (row - 48) / 4) < 2, 'paper card width ' + papers[0].width);
   // Lessons (V5): from 900 px the two portals sit side by side.
   await page.locator('#tab-teaching').click();
   const portals = await page.locator('#panel-teaching .feedback-result').evaluateAll(cards => cards.map(card => card.getBoundingClientRect().top));

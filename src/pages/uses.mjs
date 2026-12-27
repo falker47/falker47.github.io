@@ -1,7 +1,8 @@
 import uses from '../../data/uses.json' with { type: 'json' };
 import { html, raw } from '../lib/html.mjs';
+import { responsiveAttributes } from '../lib/media.mjs';
 import { label } from '../partials/components.mjs';
-import { detailPage, facts, folds, section } from '../partials/detail-page.mjs';
+import { detailPage, facts, folds, section, tallDesktop } from '../partials/detail-page.mjs';
 import { icon } from '../partials/icons.mjs';
 
 const variants = [480, 960, 1440].map(width => ({
@@ -16,8 +17,12 @@ export const page = {
 };
 
 function recommendation(t, item) {
-  // The product beside its text, cut from the cover illustration (decorative: the name follows).
-  return html`<li class="detail-pick"><img class="pick-photo" src="${item.image.src}" width="${item.image.width}" height="${item.image.height}" alt="" loading="lazy" decoding="async">
+  // The product beside its text, cut from the cover illustration (decorative: the name follows). A tall
+  // desktop screen shows a wider crop above the text: the largest pictures of its first screen, so none
+  // waits for the scroll.
+  const { image, wide } = item;
+  const { width, height } = wide.at(-1);
+  return html`<li class="detail-pick"><picture class="pick-media"><source media="${tallDesktop}"${raw(responsiveAttributes({ variants: wide }, 'calc((min(100vw, 1504px) - 168px) / 4)'))} width="${width}" height="${height}"><img class="pick-photo" src="${image.src}" width="${image.width}" height="${image.height}" alt="" loading="eager" decoding="async"></picture>
     <div class="pick-text"><p class="detail-meta">${icon(item.glyph)} ${label(t, item.category)}</p>
     <h3 id="${item.title}-name">${label(t, item.title)}</h3><p>${label(t, item.text)}</p>
     <a href="${item.url}" rel="sponsored noopener" aria-labelledby="${item.title}-cta ${item.title}-name">

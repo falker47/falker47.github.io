@@ -1,17 +1,7 @@
 /* The home's first screen, built around the island (proposal A, approved on 26/12/2026): the motto,
    the picture, its four places as links. The sections below live in sections.css. */
 
-/* The picture's own navy is the ground of the whole home, header and footer included, so the island
-   floats in one night and its frame never shows. The surfaces follow it; other pages keep the
-   neutrals of tokens.css. */
 :root {
-  --bg: #01113e;
-  --surface: #0a1d50;
-  --surface-raised: #12275f;
-  --header: #01113e;
-  --header-bg: #01113eed;
-  --rule: #9bb4ff24;
-  --rule-soft: #9bb4ff17;
   /* The room that the header, the closed section rows and the footer take on the screen, and the motto
      with its air: the island gets the rest. */
   --chrome: 266px;
@@ -45,7 +35,7 @@ html:lang(it) .hero-lead h1 [lang=en],html:lang(en) .hero-lead h1 [lang=it] {dis
 /* The light of the place, on when the pointer, the finger or the focus is on it. */
 .place::before {content:'';position:absolute;inset:-4%;border-radius:50%;background:radial-gradient(closest-side,#ffe7b0,#ffe7b000);mix-blend-mode:soft-light;opacity:0;transition:opacity .25s var(--motion);pointer-events:none}
 .place:is(:hover,:active,:focus-visible)::before {opacity:.9}
-.place-name {position:absolute;left:calc((var(--nx) - var(--l))/var(--w)*100%);top:calc((var(--ny) - var(--t))/var(--h)*100%);transform:translate(-50%,-50%);display:flex;align-items:center;padding:6px 11px;border:1.5px solid var(--tone);border-radius:8px;background:var(--bg);font:600 14px/1 var(--name);letter-spacing:-.01em;white-space:nowrap;transition:background-color .16s,color .16s}
+.place-name {position:absolute;left:calc((var(--nx) - var(--l))/var(--w)*100%);top:calc((var(--ny) - var(--t))/var(--h)*100%);transform:translate(-50%,-50%);display:flex;align-items:center;padding:6px 11px;border:1.5px solid var(--tone);border-radius:var(--radius-small);background:var(--bg);font:600 14px/1 var(--sans);white-space:nowrap;transition:background-color .16s,color .16s}
 .place-name .icon {display:none}
 .place:is(:hover,:active,:focus-visible) .place-name {background:var(--tone);color:var(--bg)}
 .place:focus-visible .place-name {outline:2px solid var(--paper);outline-offset:3px}

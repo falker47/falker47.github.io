@@ -63,7 +63,6 @@
     function show(name) {
       toggles.forEach(toggle => toggle.setAttribute('aria-pressed', String(toggle.dataset.group === name)));
       groups.forEach(group => { group.hidden = group.dataset.group !== name; });
-      picker.querySelectorAll('.picker-count').forEach(count => { count.hidden = count.dataset.group !== name; });
     }
     toggles.forEach(toggle => toggle.addEventListener('click', () => show(toggle.dataset.group)));
     picker.classList.add('picker-enhanced');
@@ -72,17 +71,14 @@
   }
 
   // Rails: the arrows move by one card; touch and keyboard scroll natively. A rail that shows all its
-  // cards hides the arrows and its "scorri" hint; the observer brings them back when it scrolls again
-  // (a resize, or its category shown).
+  // cards hides the arrows; the observer brings them back when it scrolls again (a resize, or its
+  // category shown).
   for (const rail of document.querySelectorAll('.rail')) {
     const track = rail.querySelector('.rail-track');
     const steps = Array.from(rail.querySelectorAll('.rail-step'));
-    const group = rail.closest('.picker-group');
-    const hint = group && rail.closest('.picker').querySelector('.picker-count[data-group="' + group.dataset.group + '"] .scroll-hint');
     function update() {
       const end = track.scrollWidth - track.clientWidth - 2;
       if (!track.clientWidth) return;
-      if (hint) hint.hidden = end <= 0;
       steps.forEach(step => {
         step.hidden = end <= 0;
         step.disabled = Number(step.dataset.step) < 0 ? track.scrollLeft <= 2 : track.scrollLeft >= end;
@@ -335,6 +331,8 @@
     }
     return top + scrollY;
   }
+  // A row marked data-open-wide waits open where the page has the room.
+  if (matchMedia('(min-width: 600px)').matches) document.querySelectorAll('[data-open-wide]').forEach(details => { details.open = true; });
   // Only an opening asked by the reader on the title row (a deep link scrolls on its own), once the
   // opening animation has ended and the section has its full height.
   for (const details of document.querySelectorAll('details.about, details.work, details.detail-fold')) {

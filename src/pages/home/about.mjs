@@ -18,7 +18,7 @@ const integer = value => new Intl.NumberFormat('it-IT').format(value);
 const rating = aggregateRating(tutoring.ratings);
 const reviews = (copy, lang) => copy[lang][rating.count === 1 ? 'ratingReviewsOne' : 'ratingReviewsOther'].replace('{count}', rating.count);
 const category = id => categories.find(item => item.id === id);
-// Each figure wears the colour of the section it opens, and its mark or emblem: V5, a badge like the
+// Each figure wears the mark or emblem of the section it opens, on a badge of its colour (V5), like the
 // Nexus emblem (the category emblems and the star white on a solid square, the GitHub mark on
 // GitHub's dark, the Nexus emblem, the official arXiv logomark). The public repositories are the
 // count GitHub shows on the profile (data/profile.json); the categories are those of "I miei progetti".

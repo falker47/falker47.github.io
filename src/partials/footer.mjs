@@ -12,7 +12,7 @@ export const footerLinks = [
   ['ringmin', '/research/', 'research'],
   ['oeis', profile.links.oeis, 'OEIS'],
   ['orcid', profile.links.orcid, 'ORCID'],
-  ['lessons', profile.links.tutoring, 'tutoring'],
+  ['lessons', profile.links.tutoring, 'teachingTitle'],
   ['file', '/uses/', 'navUses'],
 ];
 

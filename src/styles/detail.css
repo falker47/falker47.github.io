@@ -24,25 +24,26 @@
   border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface);
 }
 .detail-text { display: contents; }
-/* The frame never outgrows its picture, so no dark band shows beside a small original. */
+/* The frame never outgrows its picture (--image-max, on the card), so no dark band shows beside a small
+   original. */
 .detail-cover {
   display: grid; place-items: center; grid-row: 1 / span 2; grid-column: 1; min-width: 0; max-width: var(--image-max);
-  margin: 0; overflow: hidden; border-radius: 8px; background: #0c0d11;
+  margin: 0; overflow: hidden; border-radius: var(--radius-small); background: var(--well);
 }
 .detail-cover picture { display: block; width: 100%; }
 .detail-cover img { display: block; width: 100%; height: auto; }
 .detail-kicker {
   grid-column: 2; align-self: end;
-  color: var(--accent); font: var(--label)/1.5 var(--mono); letter-spacing: var(--tracking); text-transform: uppercase;
+  color: var(--accent); font: 14px/1.5 var(--sans);
 }
 .detail-top h1 { grid-column: 2; align-self: start; margin-top: 2px; font: 400 clamp(20px, 6.7vw, 26px)/1.15 var(--serif); letter-spacing: -.015em; text-wrap: balance; overflow-wrap: break-word; }
 .detail-lead, .facts, .detail-links { grid-column: 1 / -1; }
 .detail-lead { max-width: 52ch; margin-top: 10px; color: var(--secondary); font-size: 15px; line-height: 1.5; }
 .facts {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
-  margin: 10px 0 0; padding-block: 8px; border-block: 1px solid var(--rule);
+  margin: 10px 0 0; padding-block: 6px; border-block: 1px solid var(--rule);
 }
-.facts dt { color: var(--muted); font: 400 11px/1.6 var(--mono); letter-spacing: var(--tracking); text-transform: uppercase; }
+.facts dt { color: var(--muted); font: var(--label)/1.4 var(--sans); }
 .facts dd { margin: 0; color: var(--paper); font-size: 13px; line-height: 1.35; }
 .detail-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin-top: 4px; }
 /* Two links share the row on a phone, each label on up to two lines. */
@@ -60,29 +61,14 @@
 .detail-link .icon { width: 16px; height: 16px; }
 .detail-link[data-brand]:is(:hover, [data-preview="hover"]) { color: var(--brand); }
 
-/* The longer texts: each a row like the home's sections, its title in the serif, a mono line of
-   what it holds when it holds a list (from 600 px), and the plus in a circle whose upright stroke
-   folds away when open. The whole row reacts to the pointer and the focus. */
+/* The longer texts: each a row like the home's sections (components.css), with a mono line of what it
+   holds when it holds a list (from 600 px). */
 .detail-folds { margin-top: 12px; border-top: 1px solid var(--rule); }
 .detail-fold { border-bottom: 1px solid var(--rule); scroll-margin-top: 76px; }
-.detail-fold > summary {
-  list-style: none; display: flex; align-items: center; column-gap: 16px; min-height: 48px;
-  margin-inline: -12px; padding: 2px 12px; border-radius: 12px; cursor: pointer; color: var(--paper);
-  transition: background-color .16s;
-}
-.detail-fold > summary::-webkit-details-marker { display: none; }
-.detail-fold > summary::after {
-  content: ''; flex: none; box-sizing: border-box; width: 32px; height: 32px; margin-left: auto;
-  border: 1px solid var(--control-line); border-radius: 50%;
-  background: linear-gradient(var(--blue), var(--blue)) center/12px 2px no-repeat, linear-gradient(var(--blue), var(--blue)) center/2px 12px no-repeat;
-  transition: background-size .2s, border-color .16s;
-}
-.detail-fold[open] > summary::after { background-size: 12px 2px, 2px 0; }
-.detail-fold > summary h2 { margin: 0; padding-top: .125em; font: 400 20px/1.2 var(--serif); letter-spacing: -.01em; transition: color .16s; }
+.detail-fold > summary { min-height: 48px; padding: 2px 12px; }
+.detail-fold > summary::after { margin-left: auto; }
+.detail-fold > summary h2 { font-size: 20px; }
 .fold-teaser { display: none; margin-left: auto; color: var(--muted); font: 12px/1.4 var(--mono); text-align: right; }
-.detail-fold > summary:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--paper) 4%, transparent); }
-.detail-fold > summary:is(:hover, :focus-visible) h2 { color: var(--blue); }
-.detail-fold > summary:is(:hover, :focus-visible)::after { border-color: var(--blue); }
 .detail-fold-body { max-width: 68ch; padding: 4px 0 18px; }
 .detail-fold-body p { color: var(--secondary); overflow-wrap: anywhere; }
 .detail-fold-body > h3 { margin-block: 14px 4px; color: var(--paper); font: 400 var(--h3)/1.25 var(--serif); }
@@ -93,11 +79,10 @@
 .detail-steps > li { counter-increment: step; }
 .detail-steps h3::before {
   content: counter(step, decimal-leading-zero); margin-right: 12px;
-  color: var(--accent); font: var(--label)/1 var(--mono); letter-spacing: var(--tracking);
+  color: var(--accent); font: var(--label)/1 var(--mono);
 }
 .detail-meta {
-  display: flex; align-items: center; gap: 8px; color: var(--accent);
-  font: var(--label)/1.5 var(--mono); letter-spacing: var(--tracking); text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px; color: var(--muted); font: var(--label)/1.5 var(--sans);
 }
 .detail-meta .icon { width: 16px; height: 16px; }
 .detail-paper .detail-result { margin-bottom: 4px; color: var(--paper); }
@@ -114,7 +99,7 @@
   .facts { display: block; margin-top: 12px; padding: 0; border: 0; }
   .facts > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 12px; padding: 6px 0; border-top: 1px solid var(--rule); }
   .facts > div:last-child { border-bottom: 1px solid var(--rule); }
-  .facts dt { font-size: var(--label); line-height: 1.7; }
+  .facts dt { line-height: 1.7; }
   .facts dd { font-size: 15px; line-height: 1.5; }
   .detail-links { gap: 0 28px; margin-top: 8px; }
   /* The title keeps its line; the line of contents beside it wraps when the row is short. */
@@ -145,8 +130,9 @@
    label and name, the Amazon statement always in view. */
 .detail-uses .detail-cover { max-width: 160px; }
 .detail-pick { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-content: start; align-items: center; column-gap: 14px; }
+.pick-media { display: block; grid-row: 1 / span 2; }
 .pick-text { display: contents; }
-.pick-photo { grid-row: 1 / span 2; width: 72px; height: 72px; object-fit: contain; border-radius: 10px; background: #d8d4cf; }
+.pick-photo { display: block; width: 72px; height: 72px; object-fit: contain; border-radius: var(--radius-small); background: #d8d4cf; }
 .detail-pick .detail-meta { align-self: end; }
 .detail-pick h3 { align-self: start; margin-block: 2px 0; font-size: 17px; }
 .pick-text > :is(p:not(.detail-meta), a, small) { grid-column: 1 / -1; }
@@ -160,7 +146,7 @@
 .detail-pick small { margin-top: -6px; color: var(--muted); }
 .uses-picks { margin-top: 16px; }
 .uses-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--rule); }
-.uses-note h2 { color: var(--muted); font: 400 var(--label)/1.5 var(--mono); letter-spacing: var(--tracking); text-transform: uppercase; }
+.uses-note h2 { color: var(--muted); font: 14px/1.5 var(--sans); }
 .uses-note p { color: var(--secondary); font-size: 14px; }
 .detail-uses .uses-note + .detail-folds { margin-top: 10px; }
 @media (min-width: 600px) {
@@ -182,4 +168,14 @@
 }
 @media (min-width: 1200px) {
   .detail-uses .detail-picks { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 24px; }
+}
+/* A tall desktop screen (tallDesktop in src/partials/detail-page.mjs). The cover leads: 7 of the card's
+   12 parts, up to its original, taken from the empty band above the footer. On "Cosa uso" each pick
+   opens with its picture, as wide as its column (its own wider crop). */
+@media (min-width: 1200px) and (min-height: 840px) {
+  .detail-top { grid-template-columns: min(var(--image-max), (100% - 40px) * 7 / 12) minmax(0, 1fr); }
+  .detail-uses .detail-pick { grid-template-columns: minmax(0, 1fr); }
+  .detail-uses .pick-media { grid-row: auto; }
+  .detail-uses .pick-photo { width: 100%; height: auto; aspect-ratio: 8/5; object-fit: cover; border-radius: var(--radius); margin-bottom: 10px; }
+  .detail-uses .detail-meta .icon { display: none; }
 }

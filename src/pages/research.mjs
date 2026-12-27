@@ -9,7 +9,7 @@ const repository = research.repositories.find(item => item.project === research.
 
 export const page = {
   path: project.page, titleKey: 'researchPageTitle', descriptionKey: 'researchPageLead',
-  image: project.cover.variants.at(-1).src, type: 'CollectionPage', render,
+  image: project.cover.variants.at(-1).src, type: 'CollectionPage', accent: 'research', render,
   entities: (_url, author) => [
     ...research.papers.map(paper => ({
       '@type': 'ScholarlyArticle', '@id': paper.url + '#article',

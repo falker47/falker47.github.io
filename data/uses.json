@@ -18,7 +18,25 @@
         "src": "/assets/uses/router.webp",
         "width": 240,
         "height": 348
-      }
+      },
+      "wideCrop": {
+        "left": 832,
+        "top": 48,
+        "width": 544,
+        "height": 340
+      },
+      "wide": [
+        {
+          "src": "/assets/uses/router-wide-336.webp",
+          "width": 336,
+          "height": 210
+        },
+        {
+          "src": "/assets/uses/router-wide.webp",
+          "width": 544,
+          "height": 340
+        }
+      ]
     },
     {
       "id": "monitor",
@@ -37,7 +55,25 @@
         "src": "/assets/uses/monitor.webp",
         "width": 240,
         "height": 177
-      }
+      },
+      "wideCrop": {
+        "left": 0,
+        "top": 0,
+        "width": 840,
+        "height": 525
+      },
+      "wide": [
+        {
+          "src": "/assets/uses/monitor-wide-336.webp",
+          "width": 336,
+          "height": 210
+        },
+        {
+          "src": "/assets/uses/monitor-wide.webp",
+          "width": 640,
+          "height": 400
+        }
+      ]
     },
     {
       "id": "charger",
@@ -56,7 +92,25 @@
         "src": "/assets/uses/charger.webp",
         "width": 240,
         "height": 194
-      }
+      },
+      "wideCrop": {
+        "left": 350,
+        "top": 518,
+        "width": 416,
+        "height": 260
+      },
+      "wide": [
+        {
+          "src": "/assets/uses/charger-wide-336.webp",
+          "width": 336,
+          "height": 210
+        },
+        {
+          "src": "/assets/uses/charger-wide.webp",
+          "width": 416,
+          "height": 260
+        }
+      ]
     },
     {
       "id": "camera",
@@ -75,7 +129,25 @@
         "src": "/assets/uses/camera.webp",
         "width": 240,
         "height": 139
-      }
+      },
+      "wideCrop": {
+        "left": 768,
+        "top": 474,
+        "width": 536,
+        "height": 335
+      },
+      "wide": [
+        {
+          "src": "/assets/uses/camera-wide-336.webp",
+          "width": 336,
+          "height": 210
+        },
+        {
+          "src": "/assets/uses/camera-wide.webp",
+          "width": 536,
+          "height": 335
+        }
+      ]
     }
   ]
 }

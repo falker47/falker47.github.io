@@ -15,11 +15,12 @@ test('text arrows, ordinary digits and fragments survive the emoji check', () =>
 test('unknown font, insufficient contrast and undersized controls fail Node validation', async () => {
   const root = await mkdtemp(join(tmpdir(), 'site-css-'));
   try {
-    const css = `:root { --bg:#071525; --surface:#0b1d30; --surface-raised:#0d2338; --header-bg:#071525ee; --paper:#f1f4f5; --blue:#9bdcff; --target:44px; }
+    const css = `:root { --bg:#071525; --surface:#0b1d30; --surface-raised:#0d2338; --header-bg:#071525ee; --well:#050f1c; --paper:#f1f4f5; --blue:#9bdcff; --target:44px; }
       :where(.site-header, .site-footer, .detail-top, .detail-crumbs, .deck, .work) :is(a, button) { min-height: var(--target); }
       body { color:var(--paper); background:var(--bg); font-family:system-ui,sans-serif; }`;
     await writeFile(join(root, 'site.css'), css);
     await designChecks(root);
+    await assert.rejects(designChecks(root, [], ['modding']), /No accent inks/);
     await assert.rejects(designChecks(root, ['.detail-link {font-family: Gelaasio, serif}']), /undeclared font/);
     await assert.rejects(designChecks(root, ['.detail-link {color:var(--paper);background:var(--blue)}']), /below 4.5/);
     await assert.rejects(designChecks(root, ['.detail-link {min-height:20px}']), /min-height/);

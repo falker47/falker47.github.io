@@ -15,8 +15,8 @@ const qaDir = process.env.QA_TOOLS_DIR || join(homedir(), 'qa-tools');
 const brandDir = join(homedir(), 'sources', 'brand');
 const OUTPUT = new URL('../../data/brands.json', import.meta.url);
 
-// Hover ink: the brand colour, unless it reads below 3:1 on the card surface (#171a21).
-const surface = '#171a21';
+// Hover ink: the brand colour, unless it reads below 3:1 on the card surface (--surface).
+const surface = /--surface:\s*(#[\da-f]{6});/i.exec(readFileSync(new URL('../../src/styles/tokens.css', import.meta.url), 'utf8'))[1];
 const channel = value => { const c = value / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; };
 const luminance = hex => { const n = parseInt(hex.slice(1), 16); return .2126 * channel(n >> 16) + .7152 * channel(n >> 8 & 255) + .0722 * channel(n & 255); };
 export const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
@@ -96,7 +96,7 @@ export function makeBrands() {
     marks[id] = { title: entry.title, origin: entry.source, licence: entry.licence, source: entry.source, sha256,
       colour: entry.colour, hover: hover(entry.colour), viewBox: entry.viewBox ?? svg.viewBox, body, mono: Boolean(entry.mono) };
   }
-  return { simpleIcons: { version, licence: 'CC0-1.0', url: 'https://github.com/simple-icons/simple-icons' }, surface, marks };
+  return { simpleIcons: { version, licence: 'CC0-1.0', url: 'https://github.com/simple-icons/simple-icons' }, marks };
 }
 
 if (process.argv[1]?.replace(/\\/g, '/').endsWith('scripts/tools/make-brands.mjs')) {

@@ -27,6 +27,8 @@ function checkScript(source, filename, module = false) {
 }
 
 const inlineCss = [];
+// The places with an accent of their own: the pages that name one, and the home's tabs but the first.
+const places = new Set();
 let homeStyles;
 let count = 0;
 for await (const file of walk(siteRoot)) {
@@ -36,6 +38,7 @@ for await (const file of walk(siteRoot)) {
   const budget = await pageBudget(site, { route, source, elements });
   console.log(route + ': ' + budget.bytes + ' HTML+CSS+JS bytes' + (budget.load ? ', initial resources ' + budget.load.bytes + ' bytes / ' + budget.load.requests + ' requests' : ''));
   if (route === '/') homeStyles = budget.styles.map(sheet => sheet.css).join('\n');
+  for (const { name, attrs } of elements) if (name === 'body' && attrs['data-accent']) places.add(attrs['data-accent']);
   assert.equal(new Set(ids).size, ids.length, `${route}: unique HTML and SVG IDs`);
   assert.equal(elements.filter(e => e.name === 'h1').length, 1, `${route}: one primary heading`);
   validateCanonical(elements, route, site.redirects.get(route));
@@ -66,7 +69,8 @@ for await (const file of walk(siteRoot)) {
     if (name === 'img') {
       assert.ok(Object.hasOwn(attrs, 'alt') && /^[1-9]\d*$/.test(attrs.width) && /^[1-9]\d*$/.test(attrs.height), route + ': missing image dimensions or alt ' + attrs.src);
       const high = attrs.fetchpriority === 'high';
-      assert.equal(attrs.loading, high ? 'eager' : 'lazy', route + ': image priority ' + attrs.src);
+      // Lazy by default; the picks of "Cosa uso" are eager too, the largest pictures of its first screen.
+      assert.equal(attrs.loading, high || attrs.src.startsWith('/assets/uses/') ? 'eager' : 'lazy', route + ': image priority ' + attrs.src);
       if (high) priority++;
     }
     if (name === 'script' && attrs.src) assert.ok(attrs.type === 'module' || 'defer' in attrs, route + ': parser-blocking script');
@@ -119,7 +123,9 @@ await validateMigration(site);
 
 const html = await readFile(join(siteRoot, 'index.html'), 'utf8');
 validateHomeCatalogue(html);
-await designChecks(siteRoot, inlineCss);
+for (const [, tab] of html.matchAll(/role="tab"[^>]*data-panel="([\w-]+)"/g)) if (tab !== 'software') places.add(tab);
+assert.equal(places.size, 3, 'Modding, Research and Lessons have their accent');
+const tokens = await designChecks(siteRoot, inlineCss, places);
 assert.doesNotMatch(html, /href=["']\/styleguide\//, 'QA route in public navigation');
 assert.doesNotMatch(await readFile(join(siteRoot,'sitemap.xml'),'utf8'), /\/styleguide\//);
 const css = homeStyles;
@@ -145,8 +151,8 @@ const homeModules = (await site.document(join(siteRoot, 'index.html'))).elements
 assert.ok(homeModules.some(e => e.body.endsWith(nexusClient)), 'Home runs the published live Nexus client');
 assert.match(i18n, /document\.dispatchEvent\(new Event\('portfolio:languagechange'\)\)/, 'Language toggle must preserve fetched Nexus totals');
 assert.match(html, /<a class="skip"[^>]*href="#main"|<a[^>]*href="#main"[^>]*class="skip"/);
-// The home's ground is the navy of the island's own background, so the picture has no visible edge.
-assert.match(css, /:root\{--bg:\s*#01113e;/, "The home takes its ground from the island");
+// The ground of every page is the navy of the island's own background, so the picture has no visible edge.
+assert.equal(tokens.get('--bg'), '#01113e', 'Every page takes its ground from the island');
 assert.match(html, /<meta name="theme-color" content="#01113e">/, 'The browser bar follows the home ground');
 assert.match(css, /\.island-picture\{[^}]*mask:[^}]*intersect/, 'The outer edge of the island fades into the ground');
 assert.doesNotMatch(html, /<video\b/i, 'Video stays forbidden');

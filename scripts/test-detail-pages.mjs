@@ -5,6 +5,7 @@ import research from '../data/research.json' with { type: 'json' };
 import projects from '../data/projects.json' with { type: 'json' };
 import { origin, routes } from '../src/routes.mjs';
 import { footerLinks } from '../src/partials/footer.mjs';
+import { tallDesktop } from '../src/partials/detail-page.mjs';
 import { tags } from './qa/site.mjs';
 
 function pageAt(path) {
@@ -30,7 +31,7 @@ test('detail pages publish a priority picture, a canonical author and working re
     // "← I miei progetti" for project pages, "← Home" for the recommendations.
     const crumb = source.match(/<nav class="detail-crumbs"[^>]*><a href="([^"]+)">/);
     assert.equal(crumb?.[1], path === '/uses/' ? '/' : '/#progetti', path + ' breadcrumb');
-    assert.match(source, /<article class="detail-top[^"]*" aria-labelledby="page-title">[^]*?<dl class="facts">/, path + ' page top');
+    assert.match(source, /<article class="detail-top"[^>]* aria-labelledby="page-title">[^]*?<dl class="facts">/, path + ' page top');
     assert.ok(!/class="[^"]*\b(?:register-row|filter-chips|register-tabs|tavola|sheet-frame|spec)\b/.test(source), path + ' retired components');
     assert.deepEqual(elements.filter(el => el.name === 'a' && el.attrs.href?.startsWith('/#')).map(el => el.attrs.href).slice(0, 3),
       ['/#progetti', '/#ricerca', '/#chi-sono'], path + ' header links');
@@ -116,6 +117,10 @@ test('app pages describe their application for the same author', () => {
   assert.equal(mobile.author['@id'], author);
   const policy = pageAt('/projects/social-viewer/privacy/').graph;
   assert.equal(policy.find(item => item['@type'] === 'WebPage').author['@id'], author);
+});
+
+test('the pictures and the sheet switch to the tall desktop layout together', () => {
+  assert.ok(readFileSync(new URL('../src/styles/detail.css', import.meta.url), 'utf8').includes('@media ' + tallDesktop + ' {'));
 });
 
 test('recommendations preserve the approved affiliate URLs and both original disclosures', () => {

@@ -63,6 +63,8 @@ async function checkPrivacy(page, origin, lang) {
     const reference = await page.context().newPage();
     try {
       await reference.setContent(legacy);
+      // The words are compared, not the capitals that the old page's style gave its title.
+      await reference.addStyleTag({ content: '* { text-transform: none !important; }' });
       await reference.locator(`button[data-language="${lang}"]`).click();
       await reference.locator('details').evaluateAll(nodes => nodes.forEach(node => { node.open = true; }));
       const originalText = await visibleText(reference.locator('main'));

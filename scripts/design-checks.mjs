@@ -44,7 +44,7 @@ export function checkText(text, where) {
   assert.ok(!emoji.test(text) && !/\p{Extended_Pictographic}/u.test(textSymbols), where + ': emoji in rendered text');
 }
 
-export async function designChecks(siteRoot, inlineCss = []) {
+export async function designChecks(siteRoot, inlineCss = [], places = []) {
   const files = [];
   let bytes = 0;
   for await (const file of walk(siteRoot)) {
@@ -65,7 +65,8 @@ export async function designChecks(siteRoot, inlineCss = []) {
     if (selector === ':root') for (const [key, value] of values) if (key.startsWith('--')) tokens.set(key, value);
   }
   const pairs = new Set();
-  const darkSurfaces = ['--bg','--surface','--surface-raised','--header-bg'];
+  const accents = new Set();
+  const darkSurfaces = ['--bg','--surface','--surface-raised','--header-bg','--well'];
   function contrastOf(map, foreground, background) {
     const backdrop = rgb(resolve('var(' + background + ')', map), rgb(map.get('--bg')));
     const [fg, bg] = [luminance(rgb(resolve('var(' + foreground + ')', map), backdrop)), luminance(backdrop)];
@@ -84,13 +85,14 @@ export async function designChecks(siteRoot, inlineCss = []) {
   if (tokens.has('--control-line')) for (const background of darkSurfaces) {
     for (const border of ['--control-line', '--blue', '--stroke']) contrast(border, background, 3);
   }
-  // Category and accent colours mark labels on every dark surface (V3).
-  for (const ink of ['--accent', '--cat-app', '--cat-game', '--cat-tool', '--nexus', '--nexus-amber', '--star']) {
+  // The accents write labels and the category colours draw outlines on every dark surface.
+  for (const ink of ['--accent', '--cat-app', '--cat-game', '--cat-tool', '--nexus', '--star']) {
     if (tokens.has(ink)) for (const background of darkSurfaces) contrast(ink, background);
   }
-  // V4: each tab of "I miei progetti" swaps its accent inks; they keep the same contrast.
+  // Each place swaps its accent inks (a tab of "I miei progetti", the research page); they keep the same contrast.
   for (const { selector, values } of all) {
-    if (!/^\.work\[data-accent="[\w-]+"\]$/.test(selector)) continue;
+    if (!/^\[data-accent="[\w-]+"\]$/.test(selector)) continue;
+    accents.add(selector.slice(14, -2));
     const themed = new Map(tokens);
     for (const [key, value] of values) if (key.startsWith('--')) themed.set(key, value);
     for (const ink of ['--blue', '--stroke', '--accent']) for (const background of darkSurfaces) {
@@ -99,8 +101,9 @@ export async function designChecks(siteRoot, inlineCss = []) {
     }
     assert.ok(contrastOf(themed, '--bg', '--blue') >= 4.5, selector + ': page ink on the accent');
   }
-    // A pressed category pill sets the page background colour on the panel accent.
-  for (const accent of ['--blue', '--nexus']) if (tokens.has(accent)) contrast('--bg', accent);
+  for (const place of places) assert.ok(accents.has(place), 'No accent inks for the place ' + place);
+  // The filled button and a "Scheda" label under the pointer set the page's colour on the accent.
+  contrast('--bg', '--blue');
   const covered = new Set();
   for (const { selector, values } of all) {
     let family = values.get('font-family');
@@ -132,4 +135,5 @@ export async function designChecks(siteRoot, inlineCss = []) {
   }
   assert.deepEqual(covered, new Set(roots), '44px rule must cover every shared control group');
   console.log(`Validated font families, ${bytes}/120000 WOFF2 bytes, ${pairs.size} contrast pairs and 44px control rules.`);
+  return tokens;
 }

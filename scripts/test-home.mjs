@@ -82,7 +82,7 @@ test('every count is the same tile: drawing or mark, number, label, and an arrow
 });
 
 test('the Lessons tab puts the text and its action before the two portals', () => {
-  assert.throws(() => validateHomeCatalogue(home.replace('<p class="lessons-lead">', '<p class="lessons-intro">')));
+  assert.throws(() => validateHomeCatalogue(home.replace('<h4 class="lessons-lead">', '<p class="lessons-intro">')));
   assert.throws(() => validateHomeCatalogue(home.replace('<div class="lesson-cards">', '<article class="card lesson-card"></article><div class="lesson-cards">')), /separate lessons box/);
 });
 
@@ -102,7 +102,7 @@ test('the Research tab draws the certified configurations and both kinds of dots
   assert.throws(() => validateHomeCatalogue(home.replace(/(<span class="paper-bound">C\* ∈ \[<span[^>]*>)[^<]+/, '$1' + '0,1300')), /C\* interval/);
   // V5: the papers are project cards in a rail.
   assert.throws(() => validateHomeCatalogue(home.replace('<div class="rail rail-papers">', '<div class="paper-cards">')), /rail/);
-  assert.throws(() => validateHomeCatalogue(home.replace('<span class="pill">Paper II</span>', '<span class="pill">Paper 2</span>')), /Paper/);
+  assert.throws(() => validateHomeCatalogue(home.replace('<span class="card-kind">Paper II</span>', '<span class="card-kind">Paper 2</span>')), /Paper/);
   assert.throws(() => validateHomeCatalogue(home.replace(/(<circle class="rm-dot" cx="[\d.]+" cy=")[\d.]+/, '$1' + '5')), /scale/);
   assert.throws(() => validateHomeCatalogue(home.replace('<a class="result" href="/research/">', '<a class="result" href="https://arxiv.org/">')), /paper count/);
 });
