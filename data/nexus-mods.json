@@ -1,6 +1,6 @@
 {
   "username": "falker47",
-  "checkedOn": "2026-12-26",
+  "checkedOn": "2026-12-27",
   "source": "Nexus Mods GraphQL mods(filter: uploaderId)",
   "totalCount": 27,
   "mods": [
@@ -10,7 +10,7 @@
       "kind": "mod",
       "game": "Hogwarts Legacy",
       "category": "Tools and Utilities",
-      "downloads": 11374,
+      "downloads": 11475,
       "endorsements": 172,
       "url": "https://www.nexusmods.com/hogwartslegacy/mods/2414",
       "image": null
@@ -21,7 +21,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 484,
+      "downloads": 487,
       "endorsements": 16,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197092",
       "image": {
@@ -37,7 +37,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Immersion",
-      "downloads": 461,
+      "downloads": 462,
       "endorsements": 9,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192394",
       "image": {
@@ -53,7 +53,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Patches",
-      "downloads": 436,
+      "downloads": 437,
       "endorsements": 10,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192204",
       "image": {
@@ -69,7 +69,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 293,
+      "downloads": 295,
       "endorsements": 7,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197145",
       "image": {
@@ -96,7 +96,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Spells & Enchantments",
-      "downloads": 257,
+      "downloads": 258,
       "endorsements": 10,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/198756",
       "image": null
@@ -123,7 +123,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Immersion",
-      "downloads": 106,
+      "downloads": 108,
       "endorsements": 3,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192424",
       "image": {
@@ -139,7 +139,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Spells & Enchantments",
-      "downloads": 90,
+      "downloads": 91,
       "endorsements": 2,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/196616",
       "image": {
@@ -171,7 +171,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Quests and Adventures",
-      "downloads": 51,
+      "downloads": 52,
       "endorsements": 1,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192318",
       "image": {
@@ -187,7 +187,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Weapons",
-      "downloads": 42,
+      "downloads": 43,
       "endorsements": 0,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192150",
       "image": {
@@ -262,6 +262,22 @@
       }
     },
     {
+      "modId": 192168,
+      "name": "Soarin' Over Skyrim 1.4.6",
+      "kind": "translation",
+      "game": "Skyrim Special Edition",
+      "category": "Magic - Spells & Enchantments",
+      "downloads": 29,
+      "endorsements": 0,
+      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192168",
+      "image": {
+        "src": "/assets/nexus/192168.webp",
+        "width": 385,
+        "height": 216,
+        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192168/192168-1789657146-1635287359.png"
+      }
+    },
+    {
       "modId": 197146,
       "name": "DMMF - Multilingual Notifications",
       "kind": "mod",
@@ -275,22 +291,6 @@
         "width": 385,
         "height": 216,
         "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/197146/197146-1793175810-735769804.png"
-      }
-    },
-    {
-      "modId": 192168,
-      "name": "Soarin' Over Skyrim 1.4.6",
-      "kind": "translation",
-      "game": "Skyrim Special Edition",
-      "category": "Magic - Spells & Enchantments",
-      "downloads": 28,
-      "endorsements": 0,
-      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192168",
-      "image": {
-        "src": "/assets/nexus/192168.webp",
-        "width": 385,
-        "height": 216,
-        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192168/192168-1789657146-1635287359.png"
       }
     },
     {
