@@ -113,14 +113,35 @@ const portrait = join(portfolio, 'profile', 'maurizio-falconi-falker47.webp');
 data.profile.photo = await responsive(portrait, 'profile', 'maurizio-falconi', data.profile.photo.alt, [480, 960]);
 
 // The home's island (approved on 26/12/2026, never to be redrawn): cropped to its subject with 40 px of its
-// own navy around it. AVIF with full colour resolution keeps the drawing at half the weight of WebP, within the
-// first-load budget; one WebP serves older browsers. Both qualities keep that navy within one level of
-// rgb(1, 17, 62), the home's ground (src/styles/home.css), so the picture has no visible edge.
+// own background around it. The original is painted on one flat navy, rgb(1, 17, 62); the site's ground is darker
+// (--bg in src/styles/tokens.css), so that navy alone is carried to it, here and never in the original. A colour
+// close to the navy follows it in part, less and less until 44 levels away, so outlines and the lamp's glow keep
+// their soft edges and the drawing keeps its colours. After changing --bg, run this script again.
+// AVIF with full colour resolution keeps the drawing at half the weight of WebP, within the first-load budget;
+// one WebP serves older browsers. Both qualities keep the background within one level of the ground, so the
+// picture has no visible edge.
 {
   const frame = { left: 262, top: 139, width: 1396, height: 1001 };
-  const render = (width, format, options) => store(sharp(join(sources, 'home', 'isola-definitiva.png')).removeAlpha().extract(frame)
-    .resize({ width }).toFormat(format, options), '/assets/home/island-' + width + '.' + format);
-  generatedPrefixes.set('home', new Set(['island']));
+  const painted = [1, 17, 62];
+  const tokens = await readFile(join(root, 'src/styles/tokens.css'), 'utf8');
+  const ground = tokens.match(/--bg:\s*#([\da-f]{6});/i)[1].match(/../g).map(pair => parseInt(pair, 16));
+  const { data: pixels, info: raw } = await sharp(join(sources, 'home', 'isola-definitiva.png')).removeAlpha().extract(frame)
+    .raw().toBuffer({ resolveWithObject: true });
+  const smooth = (from, to, value) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
+  for (let i = 0; i < pixels.length; i += 3) {
+    const offset = painted.map((level, channel) => pixels[i + channel] - level);
+    const distance = Math.max(...offset.map(Math.abs));
+    const follows = 1 - smooth(3, 44, distance);
+    // Up to two levels away is only the noise of the flat navy: it is levelled out.
+    const detail = smooth(2, 8, distance);
+    for (let channel = 0; channel < 3; channel++) {
+      pixels[i + channel] = Math.min(255, Math.max(0, Math.round(painted[channel] + offset[channel] * detail + (ground[channel] - painted[channel]) * follows)));
+    }
+  }
+  const render = (width, format, options) => store(sharp(pixels, { raw: { width: raw.width, height: raw.height, channels: 3 } })
+    .resize({ width }).toFormat(format, options), '/assets/home/island-night-' + width + '.' + format);
+  // The name changed with the ground (28/12/2026), so no browser shows a cached picture on the new one.
+  generatedPrefixes.set('home', new Set(['island', 'island-night']));
   // 800 px serve a 1440 px desktop and a 2x phone, 1212 px a 3x phone and a 1280 px laptop at 2x.
   const variants = [];
   for (const width of [800, 1212, frame.width]) variants.push(await render(width, 'avif', { quality: 55, effort: 5, chromaSubsampling: '4:4:4' }));

@@ -25,27 +25,28 @@
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 
-/* One night on every page (27/12/2026): the navy of the island's own background is the ground, two
-   steps up are the panels and what is raised on them, one step below is the well behind pictures
-   and drawings. Three text inks: paper, secondary, muted. */
+/* One night on every page (27/12/2026, darker since 28/12): the ground is the island's background too,
+   which scripts/tools/make-images.mjs carries to --bg. Two steps up are the panels and what is raised
+   on them, one step below them is the well behind pictures and drawings. Three text inks: paper,
+   secondary, muted. */
 :root {
   color-scheme: dark;
-  --bg: #01113e;
-  --surface: #0a1d50;
-  --surface-raised: #12275f;
-  --well: #061640;
+  --bg: #071525;
+  --surface: #0d2036;
+  --surface-raised: #142b45;
+  --well: #0a1b2e;
   --paper: #f1f4f5;
   --secondary: #c9d7e2;
   --muted: #adbfce;
   --blue: #9bdcff;
   --accent: #60a5fa;
   --stroke: #81bfe5;
-  --rule: #9bb4ff24;
-  --rule-soft: #9bb4ff17;
-  --control-line: #6f84bd;
+  --rule: #9bcbff24;
+  --rule-soft: #9bcbff17;
+  --control-line: #708da3;
   /* The track of the "Su di me" chapters: a visible shape, quieter than a control line. */
-  --track: #5b71a8;
-  --header-bg: #01113eed;
+  --track: #56708a;
+  --header-bg: #071525ed;
   --social-accent: #49c7bb;
   --cat-app: #60a5fa;
   --cat-game: #f0a35e;

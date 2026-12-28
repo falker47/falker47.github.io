@@ -151,9 +151,9 @@ const homeModules = (await site.document(join(siteRoot, 'index.html'))).elements
 assert.ok(homeModules.some(e => e.body.endsWith(nexusClient)), 'Home runs the published live Nexus client');
 assert.match(i18n, /document\.dispatchEvent\(new Event\('portfolio:languagechange'\)\)/, 'Language toggle must preserve fetched Nexus totals');
 assert.match(html, /<a class="skip"[^>]*href="#main"|<a[^>]*href="#main"[^>]*class="skip"/);
-// The ground of every page is the navy of the island's own background, so the picture has no visible edge.
-assert.equal(tokens.get('--bg'), '#01113e', 'Every page takes its ground from the island');
-assert.match(html, /<meta name="theme-color" content="#01113e">/, 'The browser bar follows the home ground');
+// The island's background is rendered in the ground's colour (make-images.mjs), so the picture has no visible edge.
+assert.equal(tokens.get('--bg'), '#071525', 'Render the island again when the ground changes');
+assert.match(html, /<meta name="theme-color" content="#071525">/, 'The browser bar follows the home ground');
 assert.match(css, /\.island-picture\{[^}]*mask:[^}]*intersect/, 'The outer edge of the island fades into the ground');
 assert.doesNotMatch(html, /<video\b/i, 'Video stays forbidden');
 

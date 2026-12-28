@@ -23,7 +23,7 @@ const pairs = [
   ['mobile-visore', 'home-certificate-dialog-it-390'],
 ];
 const gap = 24, band = 34, background = { r: 15, g: 16, b: 20, alpha: 1 };
-const caption = (text, width) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${band}"><rect width="100%" height="100%" fill="#01113e"/><text x="12" y="22" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#d8dee9">${text}</text></svg>`);
+const caption = (text, width) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${band}"><rect width="100%" height="100%" fill="#071525"/><text x="12" y="22" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#d8dee9">${text}</text></svg>`);
 
 const rows = [];
 for (const [before, after] of pairs) {

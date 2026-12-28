@@ -193,7 +193,7 @@ a[data-brand]:is(:hover, :focus-visible, [data-preview="hover"]) .brand { color:
   width: min(960px, 92vw); max-width: none; max-height: calc(100dvh - 16px); margin: auto; padding: 0; overflow: auto;
   border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--paper);
 }
-.certificate-viewer::backdrop { background: #000a26d9; }
+.certificate-viewer::backdrop { background: #030b15d9; }
 .viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 12px 12px 18px; border-bottom: 1px solid var(--rule); }
 .viewer-bar h3 { min-width: 0; font: 600 14px/1.4 var(--sans); }
 .viewer-stage { touch-action: pan-y; background: var(--well); }
