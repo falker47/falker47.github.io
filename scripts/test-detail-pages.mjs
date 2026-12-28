@@ -33,8 +33,8 @@ test('detail pages publish a priority picture, a canonical author and working re
     assert.equal(crumb?.[1], path === '/uses/' ? '/' : '/#progetti', path + ' breadcrumb');
     assert.match(source, /<article class="detail-top"[^>]* aria-labelledby="page-title">[^]*?<dl class="facts">/, path + ' page top');
     assert.ok(!/class="[^"]*\b(?:register-row|filter-chips|register-tabs|tavola|sheet-frame|spec)\b/.test(source), path + ' retired components');
-    assert.deepEqual(elements.filter(el => el.name === 'a' && el.attrs.href?.startsWith('/#')).map(el => el.attrs.href).slice(0, 3),
-      ['/#progetti', '/#ricerca', '/#chi-sono'], path + ' header links');
+    assert.deepEqual(elements.filter(el => el.name === 'a' && el.attrs.href?.startsWith('/#')).map(el => el.attrs.href).slice(0, 2),
+      ['/#progetti', '/#chi-sono'], path + ' header links');
     assert.match(source, /<footer\b[\s\S]*?<a href="\/uses\/"/);
   }
 });
@@ -149,7 +149,7 @@ test('every page links its signature to the home and lists "Cosa uso" last in th
     const links = tags(nav).filter(node => node.name === 'a');
     assert.equal(links.at(-1).attrs.href, '/uses/', route.path + ': "Cosa uso" comes last');
     assert.match(nav, /<a href="\/uses\/"[^>]*><span data-i18n="navUses">Cosa uso<\/span><\/a>/, route.path);
-    assert.deepEqual(links.filter(node => node.attrs['aria-current'] === 'page').map(node => node.attrs.href), route.path === '/uses/' ? ['/uses/'] : [], route.path + ': current item');
+    assert.deepEqual(links.filter(node => node.attrs['aria-current'] === 'page').map(node => node.attrs.href), ['/research/', '/uses/'].includes(route.path) ? [route.path] : [], route.path + ': current item');
     // The Social Viewer privacy text keeps its own policy footer; the site footer follows it. One
     // footer on every page: the signature, then the same links, "Cosa uso" last.
     const footer = source.match(/<footer class="site-footer(?: wrap)?"[^]*?<\/footer>/)?.[0];

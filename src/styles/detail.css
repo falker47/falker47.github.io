@@ -85,6 +85,8 @@
   display: flex; align-items: center; gap: 8px; color: var(--muted); font: var(--label)/1.5 var(--sans);
 }
 .detail-meta .icon { width: 16px; height: 16px; }
+.detail-scene { max-width: 480px; margin-bottom: 14px; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--well); }
+.detail-scene .scene { display: block; width: 100%; height: 100%; }
 .detail-paper + h3 { margin-top: 24px; }
 .detail-paper .detail-result { margin-bottom: 4px; color: var(--paper); }
 .detail-paper .detail-source { margin-block: 8px 4px; }
@@ -179,4 +181,12 @@
   .detail-uses .pick-media { grid-row: auto; }
   .detail-uses .pick-photo { width: 100%; height: auto; aspect-ratio: 8/5; object-fit: cover; border-radius: var(--radius); margin-bottom: 10px; }
   .detail-uses .detail-meta .icon { display: none; }
+}
+
+@media (min-width: 1000px) {
+  /* The scene of a result stands beside its text, which keeps its measure. */
+  .detail-fold-body:has(.detail-scene) { max-width: none; }
+  .detail-paper:has(.detail-scene) { display: grid; grid-template-columns: minmax(0, 68ch) minmax(0, 5fr); column-gap: 28px; }
+  .detail-paper:has(.detail-scene) > * { grid-column: 1; }
+  .detail-paper > .detail-scene { grid-area: 1 / 2 / span 6; align-self: start; max-width: none; margin: 4px 0 0; }
 }

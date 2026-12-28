@@ -3,11 +3,11 @@ import { html, raw } from '../lib/html.mjs';
 import { flagSwitch } from './language-switch.mjs';
 import { label } from './components.mjs';
 
-// The three home destinations ("I miei progetti" on its Software or Research tab,
-// and "Chi sono"), then the recommendations page.
+// "I miei progetti" on its Software tab, the research page, "Su di me", then the recommendations page.
+// The Research tab of the home (#ricerca) opens from the island and from the tabs.
 export const sections = [
   ['#progetti', 'workTitle'],
-  ['#ricerca', 'research'],
+  ['/research/', 'research'],
   ['#chi-sono', 'navAbout'],
   ['/uses/', 'navUses'],
 ];

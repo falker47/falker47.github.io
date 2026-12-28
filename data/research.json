@@ -83,16 +83,16 @@
         "en": "The I3322 Bell inequality"
       },
       "highlight": {
-        "it": "Fino a dimensione locale quattro il massimo quantistico è 1/4, lo stesso che si ottiene con i qubit.",
-        "en": "Up to local dimension four the quantum maximum is 1/4, the same value that qubits reach."
+        "it": "Nel test di Bell I₃₃₂₂ due sistemi a tre o quattro livelli non fanno meglio di due qubit. Era una domanda aperta e il paper la chiude con una dimostrazione esatta.",
+        "en": "In the I₃₃₂₂ Bell test two systems with three or four levels do no better than two qubits. The question was open and the paper settles it with an exact proof."
       },
       "line": {
-        "it": "Un valore sopra 1/4 certifica quindi un entanglement più ampio, con numero di Schmidt almeno cinque. La prima dimensione che supera 1/4 è compresa tra 5 e 12.",
-        "en": "A value above 1/4 therefore certifies larger entanglement, with Schmidt number at least five. The first dimension that exceeds 1/4 lies between 5 and 12."
+        "it": "Il massimo quantistico resta 1/4 fino a dimensione locale quattro. Un esperimento che supera 1/4 certifica quindi un entanglement più ampio, con numero di Schmidt almeno cinque. La prima dimensione che ci riesce è compresa tra 5 e 12.",
+        "en": "The quantum maximum stays at 1/4 up to local dimension four. An experiment that exceeds 1/4 therefore certifies larger entanglement, with Schmidt number at least five. The first dimension that can do it lies between 5 and 12."
       },
       "summary": {
-        "it": "I₃₃₂₂ è la disuguaglianza di Bell più semplice dopo CHSH. In dimensione due il valore 1/4 era già dimostrato da Pauwels, mentre per tre e quattro la prova si appoggia a due certificati, di 904 e 8989 box, che un programma controlla in aritmetica esatta. Dimostrazioni e programmi sono stati prodotti con Claude sotto la mia direzione, come dichiarato nel paper, e ho ricontrollato a mano tutti gli argomenti.",
-        "en": "I₃₃₂₂ is the simplest Bell inequality after CHSH. Pauwels had already proved the value 1/4 in dimension two. For three and four the proof rests on two certificates, of 904 and 8989 boxes, that a program checks in exact arithmetic. The proofs and programs were produced with Claude under my direction, as the paper states, and I checked all the arguments by hand."
+        "it": "I₃₃₂₂ è la disuguaglianza di Bell più semplice dopo CHSH. Due laboratori lontani misurano una coppia entangled scegliendo ogni volta tra tre misure con due esiti, da cui il nome. Il suo massimo quantistico non si raggiunge in nessuna dimensione finita e finora era dimostrato solo il caso dei qubit, da Pauwels. Per tre e quattro la prova si appoggia a due certificati, di 904 e 8989 box, che un programma ricontrolla in aritmetica esatta in meno di mezzo minuto. Dimostrazioni e programmi sono stati prodotti con Claude sotto la mia direzione, come dichiarato nel paper, e ho ricontrollato a mano tutti gli argomenti.",
+        "en": "I₃₃₂₂ is the simplest Bell inequality after CHSH. Two distant laboratories measure an entangled pair, each time choosing among three measurements with two outcomes, which give the inequality its name. Its quantum maximum is not reached in any finite dimension, and until now only the case of qubits had been proved, by Pauwels. For three and four the proof rests on two certificates, of 904 and 8989 boxes, that a program checks in exact arithmetic in under half a minute. The proofs and programs were produced with Claude under my direction, as the paper states, and I checked all the arguments by hand."
       }
     }
   ],
@@ -108,16 +108,16 @@
         "en": "Asymmetric two-coloured trees"
       },
       "highlight": {
-        "it": "La voce ha ora una formula, 27 termini invece di 13 e una tabella fino a n = 100.",
-        "en": "The entry now has a formula, 27 terms instead of 13 and a table up to n = 100."
+        "it": "Quanti alberi hanno metà dei vertici di un colore, metà dell’altro e nessuna simmetria? L’OEIS arrivava a 26 vertici, ora una formula porta la tabella fino a 200.",
+        "en": "How many trees have half their vertices in one colour, half in the other and no symmetry? The OEIS stopped at 26 vertices. A formula now takes the table to 200."
       },
       "line": {
-        "it": "La successione conta gli alberi con 2n vertici, n di un colore e n dell’altro, che non hanno nessuna simmetria.",
-        "en": "The sequence counts the trees with 2n vertices, n of one colour and n of the other, that have no symmetry."
+        "it": "L’albero disegnato è uno dei 4.890.747 con 28 vertici, il primo termine aggiunto alla voce. Con 200 vertici il numero ha già 74 cifre.",
+        "en": "The tree in the drawing is one of the 4,890,747 with 28 vertices, the first term added to the entry. With 200 vertices the number already has 74 digits."
       },
       "summary": {
-        "it": "Il metodo è quello usato da N. Pippenger nel 2001 per tutti gli alberi di questo tipo, applicato a quelli asimmetrici. I valori fino a n = 14 sono confermati generando tutti gli alberi, quelli fino a n = 100 con un secondo metodo di calcolo. La formula l’ha proposta Claude sotto la mia supervisione, io ho ripercorso la dimostrazione passo per passo e inviato il contributo.",
-        "en": "The method is the one N. Pippenger used in 2001 for all trees of this kind, applied to the asymmetric ones. The values up to n = 14 are confirmed by generating every tree, those up to n = 100 by a second method of calculation. Claude proposed the formula under my supervision. I went through the proof step by step and submitted the contribution."
+        "it": "Due vertici collegati hanno sempre colori diversi. Senza simmetrie vuol dire che nessuno scambio di vertici lascia l’albero uguale. La voce passa da 13 a 27 termini, con una formula, un programma e una tabella fino a n = 100. Il metodo è quello usato da N. Pippenger nel 2001 per tutti gli alberi di questo tipo, applicato a quelli asimmetrici. I valori fino a n = 14 sono confermati generando tutti gli alberi, quelli fino a n = 100 con un secondo metodo di calcolo. La formula l’ha proposta Claude sotto la mia supervisione, io ho ripercorso la dimostrazione passo per passo e inviato il contributo.",
+        "en": "Two linked vertices always have different colours, and no symmetry means that no rearrangement of the vertices leaves the tree the same. The entry goes from 13 to 27 terms, with a formula, a program and a table up to n = 100. The method is the one N. Pippenger used in 2001 for all trees of this kind, applied to the asymmetric ones. The values up to n = 14 are confirmed by generating every tree, those up to n = 100 by a second method of calculation. Claude proposed the formula under my supervision. I went through the proof step by step and submitted the contribution."
       }
     }
   ],

@@ -70,7 +70,7 @@ function checkStructure(source) {
   }
   const header = source.match(/<header class="site-header">[^]*?<\/header>/)?.[0];
   assert.ok(header, 'The header bar opens the home');
-  assert.deepEqual(hrefs(header.match(/<nav class="site-nav"[^]*?<\/nav>/)[0]), ['#progetti', '#ricerca', '#chi-sono', '/uses/'], 'Header links: the three home sections, then /uses/');
+  assert.deepEqual(hrefs(header.match(/<nav class="site-nav"[^]*?<\/nav>/)[0]), ['#progetti', '/research/', '#chi-sono', '/uses/'], 'Header links: the two home sections and the research page, then /uses/');
   assert.ok(!header.includes('aria-current'), 'No header link is current on the home');
   assert.match(header, /<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav"/, 'Phone menu button');
   // The first screen (26/12/2026): the motto, then the approved island, whose four places open their tab.
@@ -210,7 +210,7 @@ function checkResearch(source) {
     assert.equal(text(card.match(/<p class="card-summary">([^]*?)<\/p>/)[1]), paper.highlight.it);
     assert.deepEqual(hrefs(card), [paper.url, paper.repository]);
     checkButtons(card.match(/<p class="card-links">([^]*?)<\/p>/)[1], source);
-    assert.match(card, /<(?:svg class="rm-chart"|div class="rm-grid")[^>]* role="img"[^>]* aria-label="[^"]+"/, source + ' describes its drawing');
+    assert.match(card, /<(?:svg class="(?:rm-chart|scene)"|div class="rm-grid")[^>]* role="img"[^>]* aria-label="[^"]+"/, source + ' describes its drawing');
   }
   assert.equal([...papers[0].matchAll(/<div class="rm-cell">/g)].length, ringmin.optima.length, 'One drawing per certified configuration');
   assert.equal([...papers[0].matchAll(/<circle class="rm-centre"/g)].length, ringmin.optima.length);

@@ -19,7 +19,7 @@ const active = locator => locator.evaluate(el => el === document.activeElement);
 const controls = ':is(.site-header,.work-tabs,.picker-bar,.card-links,.rail,.deck,.site-footer,.detail-top,.detail-crumbs) :is(a[href],button):visible';
 const minTargets = page => page.locator(controls).evaluateAll(nodes => Math.min(...nodes.map(el => el.getBoundingClientRect().height)));
 const panelIds = ['software', 'modding', 'research', 'teaching'];
-const headerLinks = ['#progetti', '#ricerca', '#chi-sono', '/uses/'];
+const headerLinks = ['#progetti', '/research/', '#chi-sono', '/uses/'];
 const offset = 76;
 const settled = (page, selector) => page.waitForFunction(query => {
   const details = document.querySelector(query);
@@ -318,13 +318,11 @@ async function checkFragments(page, origin, lang) {
   await page.locator('.place-modding').click();
   await arrived('#progetti', 'island modding, section open');
   const phone = page.viewportSize().width < 700;
-  for (const [hash, expected] of [['#ricerca', 'research'], ['#progetti', 'software']]) {
-    if (phone) await page.locator('.menu-button').click();
-    await page.locator('.site-nav a[href="' + hash + '"]').click();
-    await page.waitForFunction(id => document.getElementById('tab-' + id).getAttribute('aria-selected') === 'true', expected);
-    await arrived('#progetti', 'header ' + hash);
-    if (phone) assert.equal(await page.locator('.menu-button').getAttribute('aria-expanded'), 'false', 'A link closes the menu');
-  }
+  if (phone) await page.locator('.menu-button').click();
+  await page.locator('.site-nav a[href="#progetti"]').click();
+  await page.waitForFunction(() => document.getElementById('tab-software').getAttribute('aria-selected') === 'true');
+  await arrived('#progetti', 'header #progetti');
+  if (phone) assert.equal(await page.locator('.menu-button').getAttribute('aria-expanded'), 'false', 'A link closes the menu');
   if (phone) await page.locator('.menu-button').click();
   await page.locator('.site-nav a[href="#chi-sono"]').click();
   await settled(page, '#chi-sono');
@@ -635,8 +633,8 @@ await withBrowser(async (browser, origin) => {
         assert.equal(header, 'sticky', 'The same header bar on every page');
         const nav = await page.locator('.site-nav a').evaluateAll(links => links.map(a => a.getAttribute('href')));
         assert.deepEqual(nav, headerLinks.map(target => target.startsWith('/') ? target : '/' + target));
-        // "Cosa uso" is marked current on its own page only.
-        assert.deepEqual(await page.locator('.site-nav a[aria-current="page"]').evaluateAll(links => links.map(a => a.getAttribute('href'))), route === '/uses/' ? ['/uses/'] : []);
+        // "Ricerca" and "Cosa uso" are marked current on their own page only.
+        assert.deepEqual(await page.locator('.site-nav a[aria-current="page"]').evaluateAll(links => links.map(a => a.getAttribute('href'))), ['/research/', '/uses/'].includes(route) ? [route] : []);
         await checkMenu(page);
       }
       assert.ok(await minTargets(page) >= 44);

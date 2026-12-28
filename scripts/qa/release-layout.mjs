@@ -80,7 +80,7 @@ async function verify(page, path, lang, width) {
   assert.equal(row.obsoleteWording, false, path + ' outdated copy');
   for (const image of row.images) assert.ok(image.scale <= 1.001, path + ' enlarged ' + JSON.stringify(image));
   if (path === '/' || path.startsWith('/#')) {
-    assert.deepEqual(await page.locator('.site-nav a').evaluateAll(links => links.map(a => a.getAttribute('href'))), ['#progetti', '#ricerca', '#chi-sono', '/uses/']);
+    assert.deepEqual(await page.locator('.site-nav a').evaluateAll(links => links.map(a => a.getAttribute('href'))), ['#progetti', '/research/', '#chi-sono', '/uses/']);
     assert.equal(await page.locator('a[href="/projects/"]').count(), 0, 'The old projects page is not linked');
   } else if (!held.has(path)) {
     assert.equal(await page.locator('.site-footer a[href="/uses/"]').count(), 1);

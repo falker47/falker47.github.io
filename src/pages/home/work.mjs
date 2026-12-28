@@ -9,9 +9,9 @@ import { img } from '../../lib/media.mjs';
 import { aggregateRating, formatScore } from '../../lib/rating.mjs';
 import { actionLink, label, localized, primaryCta } from '../../partials/components.mjs';
 import { brand } from '../../partials/icons.mjs';
-import { bellChart } from '../../partials/i3322.mjs';
+import { bellScene } from '../../partials/i3322.mjs';
 import { chart, configurations, constantRange } from '../../partials/ringmin.mjs';
-import { treesDrawing } from '../../partials/trees.mjs';
+import { treeScene } from '../../partials/trees.mjs';
 
 // "I miei progetti": every project lives here. All groups are rendered at build
 // time; the client only shows one tab and one category at a time.
@@ -141,8 +141,8 @@ function resultCard(t, item, { key, figure, kind, source, platform }) {
 ${raw(actionLink(item.repository, 'GitHub', { title }))}</p></div></li>`;
 }
 
-const paperFigures = { I: configurations, II: chart, I3322: bellChart };
-const sequenceFigures = { A290667: treesDrawing };
+const paperFigures = { I: configurations, II: chart, I3322: bellScene };
+const sequenceFigures = { A290667: treeScene };
 const paperCard = (ctx, paper) => resultCard(ctx.t, paper, {
   key: 'paper', figure: paperFigures[paper.id](ctx), platform: 'arXiv', kind: paper.number ? 'Paper ' + paper.number : localized(paper.field),
   source: raw(html`arXiv ${paper.arxiv}${raw(paper.id === 'II' ? constantLine() : '')}`),
