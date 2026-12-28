@@ -123,6 +123,13 @@
 :is(.fact-research,.brand-arxivmark) {--badge:#f6f3ee}
 .emblem {display:block;fill:#fff}
 /* The way of working: GitHub and Nexus Mods share the first row, the three categories the second. */
+:is(.figure-research,.figure-teaching) .facts-list {grid-template-columns:minmax(0,1fr)}
+/* The scenes of the results, four in a row on a phone and two by two from 600 px. */
+.about-scenes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.about-scenes a {display:block;overflow:hidden;border:1px solid var(--rule);border-radius:var(--radius-small);background:var(--well);transition:border-color .16s}
+.about-scenes a:is(:hover,:focus-visible) {border-color:var(--cat-research,#a78bfa)}
+.about-scenes .scene {display:block;width:100%;height:auto;aspect-ratio:16/9}
+@media(min-width:600px) {.about-scenes {grid-template-columns:1fr 1fr;gap:8px}}
 .figure-approach .facts-list {grid-template-columns:repeat(6,minmax(0,1fr))}
 .figure-approach .facts-list li {grid-column:span 2}
 .figure-approach .facts-list li:nth-child(-n+2) {grid-column:span 3}
@@ -395,11 +402,12 @@ a.result:hover .result-label {color:var(--paper)}
 :is(.about,.work)>summary h2 {padding-top:0;font-size:22px}
 :is(.about,.work)>summary::after {order:2;margin-left:auto}
 .section-teaser {order:3;flex-basis:100%;margin-left:0}
-/* Six chapters keep 44 px each down to a 320 px screen. */
-.about-progress {gap:4px}
+/* Seven chapters keep 44 px each down to a 320 px screen, where they reach into the gutters. */
+.about-progress {gap:2px}
 .about-chapter {background-position:0 20px}
 .about-chapter>span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+@media(max-width:359px) {.about-progress {gap:0;margin-inline:-12px}}
 @media(forced-colors:active) {
 .work-tabs button[aria-selected=true] {border-color:Highlight}
 .picker-toggle[aria-pressed=true] {border-color:Highlight;background:Highlight;color:HighlightText}

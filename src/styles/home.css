@@ -7,6 +7,10 @@
   --chrome: 266px;
   --lead: 118px;
 }
+/* The sky of the first screen: a moon beside the motto and the ringed planet under "Ricerca", in the two
+   empty corners at the left of the island, and the planet of every page at its right. */
+@media(min-width:1000px) {body {--planets:url(/assets/sky/moon.svg) 11vw 96px/44px no-repeat,url(/assets/sky/ringed.svg) -5svh calc(73svh - 128px)/auto 27svh no-repeat,url(/assets/sky/striped.svg) calc(100% + max(92px,290px - 15vw)) 74px/230px no-repeat}}
+@media(max-width:999px) {body::after {background:url(/assets/sky/moon.svg) 24px 78px/22px no-repeat,url(/assets/sky/striped.svg) calc(100% + 66px) 58px/124px no-repeat}}
 a {color:inherit;text-decoration:none}
 button,a {-webkit-tap-highlight-color:transparent}
 

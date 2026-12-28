@@ -1,6 +1,9 @@
 /* Ricerca (28/12): every result the same size. The tiles (scene, title, where it is published, what it
    says) fill the first screen: two by two on a phone and a tablet, four in a row from 1000 px. A tile
    opens its panel below. */
+/* The ringed planet rises in the room between the tiles and the footer. */
+body { --planets: url(/assets/sky/ringed.svg) -70px calc(100% - 100px) / 300px no-repeat, url(/assets/sky/striped.svg) calc(100% + 92px) 74px / 230px no-repeat; }
+@media (max-width: 999px) { body::after { background: url(/assets/sky/ringed.svg) -76px calc(100% - 96px) / 190px no-repeat, url(/assets/sky/striped.svg) calc(100% + 66px) 58px / 124px no-repeat; } }
 .research-top { margin-top: 4px; }
 .research-top h1 { font: 400 clamp(24px, 7vw, 28px)/1.15 var(--serif); letter-spacing: -.015em; }
 .research-top .detail-lead { max-width: none; margin-top: 6px; }

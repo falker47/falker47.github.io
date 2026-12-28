@@ -9,6 +9,9 @@ import { methodDrawing } from '../../partials/about-method.mjs';
 import { studiesDrawing } from '../../partials/about-studies.mjs';
 import { certificateDeck, label, localized } from '../../partials/components.mjs';
 import { brand, brandInk, icon } from '../../partials/icons.mjs';
+import { sceneId } from '../../partials/islet.mjs';
+import { sceneKeys } from '../../partials/scenes.mjs';
+import { results } from '../research.mjs';
 import { categories, emblem } from './work.mjs';
 
 // The figures beside the paragraphs, all counted from the data at build time. The Nexus total
@@ -33,7 +36,7 @@ const figures = {
 
 // Each paragraph and, after it, its figure: who I am in short (the identity card), the studies (the
 // pendulum and its simulation), the path (the certificate fan), the work and the method (a problem
-// reduced to its general form), the way I work outside it, the rest of the time. V5: the work paragraph is split in two, so the slides
+// reduced to its general form), the way I work outside it, the research (its scenes) and the lessons. V5: the work paragraph is split in two, so the slides
 // have similar lengths. Each paragraph opens under the name of its chapter, the same name the
 // chapter's segment wears in the carousel controls.
 export const aboutRows = [
@@ -42,7 +45,8 @@ export const aboutRows = [
   { text: 'aboutWork', chapter: 'chapterPath', figure: 'work', art: ctx => certificates(ctx) },
   { text: 'aboutMethod', chapter: 'chapterWork', figure: 'method', art: ctx => methodDrawing(ctx) },
   { text: 'aboutApproach', chapter: 'chapterProjects', figure: 'approach', facts: ['repos', 'downloads', 'app', 'tool', 'game'] },
-  { text: 'aboutSpare', chapter: 'chapterSpare', figure: 'spare', facts: ['papers', 'rating'], reviews: true },
+  { text: 'aboutResearch', chapter: 'research', figure: 'research', facts: ['papers'], more: resultScenes },
+  { text: 'aboutTeaching', chapter: 'teachingTitle', figure: 'teaching', facts: ['rating'], more: ({ copy }) => reviewStrip(copy) },
 ];
 
 // The photo, the name, the role and the three ways to reach me, each with its platform mark in its colours
@@ -80,9 +84,15 @@ function reviewStrip(copy) {
   return html`<div class="reviews" role="group" aria-label="${copy.it.reviewsLabel}" data-label="reviewsLabel"><p class="reviews-head"><img src="/assets/images/letuelezioni.png" width="20" height="20" alt="" loading="lazy">${portal}<span class="reviews-stars" aria-hidden="true">${raw(stars)}</span></p><ul class="reviews-track" tabindex="0">${raw(items.join(''))}</ul><span class="reviews-bar" aria-hidden="true">${raw(bar)}</span></div>`;
 }
 
+// The scene of each result, drawn once in the Research tab, as the way to its panel on /research/.
+function resultScenes({ t }) {
+  const items = results.map(item => html`<li><a href="/research/#${item.anchor}"><svg class="scene" viewBox="0 0 320 180" aria-hidden="true"><use href="#${sceneId(sceneKeys[item.id])}"/></svg><span class="sr-only">${label(t, item.home + 'Title')}</span></a></li>`);
+  return html`<ul class="about-scenes">${raw(items.join(''))}</ul>`;
+}
+
 function aboutRow(ctx, row) {
   const figure = row.facts
-    ? html`<figure class="about-figure figure-${row.figure}"><ul class="facts-list">${raw(row.facts.map(name => figures[name]).filter(Boolean).map(item => fact(ctx, item)).join(''))}</ul>${raw(row.reviews ? reviewStrip(ctx.copy) : '')}</figure>`
+    ? html`<figure class="about-figure figure-${row.figure}"><ul class="facts-list">${raw(row.facts.map(name => figures[name]).filter(Boolean).map(item => fact(ctx, item)).join(''))}</ul>${raw(row.more ? row.more(ctx) : '')}</figure>`
     : html`<figure class="about-figure figure-${row.figure}"${raw(['identity', 'work'].includes(row.figure) ? '' : ' aria-hidden="true"')}>${raw(row.art(ctx))}</figure>`;
   return html`<div class="about-row"><div class="about-text"><h3 class="about-chapter-title">${label(ctx.t, row.chapter)}</h3><p data-i18n="${row.text}">${ctx.t(row.text)}</p></div>${raw(figure)}</div>`;
 }

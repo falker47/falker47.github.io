@@ -116,7 +116,7 @@ test('Su di me shows each paragraph beside its figure, the facts from data and o
   assert.throws(() => validateHomeCatalogue(home.replace(work + method, method + work)), /order/);
   // V5: the carousel controls wait for the script, and the closing quote is gone.
   assert.throws(() => validateHomeCatalogue(home.replace('<div class="about-nav" hidden>', '<div class="about-nav">')), /hidden until the script/);
-  assert.throws(() => validateHomeCatalogue(home.replace(/<button type="button" class="about-chapter"><span data-i18n="chapterSpare">[^<]+<\/span><\/button>/, '')), /One segment per paragraph/);
+  assert.throws(() => validateHomeCatalogue(home.replace(/<button type="button" class="about-chapter"><span data-i18n="teachingTitle">[^<]+<\/span><\/button>/, '')), /One segment per paragraph/);
   assert.throws(() => validateHomeCatalogue(home.replace('<span data-i18n="chapterPath">', '<span data-i18n="chapterWork">')), /About rows|chapter/);
   assert.throws(() => validateHomeCatalogue(home.replace('<span class="about-step-end" hidden>', '<span class="about-step-end">')), /last label/);
   assert.throws(() => validateHomeCatalogue(home.replace('>y = a x + b</text>', '>y = f(x)</text>')), /straight line/);

@@ -248,10 +248,10 @@ function checkAbout(source) {
   // and method), the second beside a drawing of a problem reduced to its model.
   assert.match(about, /<div class="about-carousel"><div class="about-rows"><div class="about-row">/, 'The rows are the slides of the carousel');
   // Each paragraph opens under the name of its chapter (a heading), the name its segment wears below.
-  const chapters = ['chapterIntro', 'chapterStudies', 'chapterPath', 'chapterWork', 'chapterProjects', 'chapterSpare'];
+  const chapters = ['chapterIntro', 'chapterStudies', 'chapterPath', 'chapterWork', 'chapterProjects', 'research', 'teachingTitle'];
   const rows = [...about.matchAll(/<div class="about-row"><div class="about-text"><h3 class="about-chapter-title"><span data-i18n="(\w+)">([^<]*)<\/span><\/h3><p data-i18n="(\w+)">([^<]*)<\/p><\/div><figure class="about-figure figure-(\w+)"/g)]
     .map(([, chapter, name, key, value, figure]) => [chapter, decode(name), key, decode(value), figure]);
-  assert.deepEqual(rows, [['intro', 'identity'], ['aboutStudies', 'studies'], ['aboutWork', 'work'], ['aboutMethod', 'method'], ['aboutApproach', 'approach'], ['aboutSpare', 'spare']]
+  assert.deepEqual(rows, [['intro', 'identity'], ['aboutStudies', 'studies'], ['aboutWork', 'work'], ['aboutMethod', 'method'], ['aboutApproach', 'approach'], ['aboutResearch', 'research'], ['aboutTeaching', 'teaching']]
     .map(([key, figure], index) => [chapters[index], italianCopy[chapters[index]], key, italianCopy[key], figure]), 'About rows in order');
   const method = about.match(/<figure class="about-figure figure-method" aria-hidden="true"><div class="studies-drawing">([^]*?)<\/div><\/figure>/);
   assert.ok(method, 'The method drawing is decorative, in the pendulum language');
@@ -273,7 +273,7 @@ function checkAbout(source) {
   assert.ok(chapterBar && decode(chapterBar[1]) === italianCopy.aboutChapters, 'One segment per paragraph');
   assert.deepEqual([...chapterBar[2].matchAll(/<button type="button" class="about-chapter( on)?"( aria-current="step")?><span data-i18n="(\w+)">/g)].map(([, on, current, key]) => [Boolean(on), Boolean(current), key]),
     chapters.map((key, index) => [!index, !index, key]), 'One segment per paragraph, named after its chapter');
-  assert.equal(text(nav[1].match(/<p class="about-count" aria-live="polite">([^]*?)<\/p>/)[1]), '1 / 6', 'Slide counter');
+  assert.equal(text(nav[1].match(/<p class="about-count" aria-live="polite">([^]*?)<\/p>/)[1]), '1 / 7', 'Slide counter');
   assert.ok(!about.includes('class="philosophy"') && !('philosophy' in italianCopy), 'The closing quote is gone (V5)');
   assert.ok(!/about-facts|facts-grid/.test(about), 'The "In breve" card is gone');
   const facts = [...about.matchAll(/<li><a class="fact fact-([\w-]+)" href="([^"]+)"><span class="fact-glyph" aria-hidden="true">([^]*?)<\/span><strong class="fact-value"[^>]*>((?:<span[^>]*>[^<]*<\/span>)(?:<span class="sr-only"> <span data-i18n="\w+">[^<]*<\/span><\/span>)?|[^<]+)<\/strong><span class="fact-label">(<span[^>]*>[^<]*<\/span>)<\/span><\/a><\/li>/g)]
@@ -291,6 +291,9 @@ function checkAbout(source) {
     // The score says it is out of five for screen readers (the star is decorative).
     ['#panel-teaching', formatScore(rating.score, 'it') + ' ' + italianCopy.ratingOutOf, italianCopy[rating.count === 1 ? 'ratingReviewsOne' : 'ratingReviewsOther'].replace('{count}', rating.count), 'tutoring', 'icon-star'],
   ], 'Facts from data');
+  // Beside the research, the scene of each result, drawn again from its card, opens its panel.
+  const drawn = [...about.matchAll(/<li><a href="(\/research\/#[\w-]+)"><svg class="scene" [^>]*aria-hidden="true"><use href="#(scene-\w+)"\/><\/svg><span class="sr-only"><span[^>]*>([^<]+)<\/span><\/span><\/a><\/li>/g)].map(match => [match[1], decode(match[3])]);
+  assert.deepEqual(drawn, [...research.papers.map(paper => ['/research/#paper-' + paper.id.toLowerCase(), paper.heading.it]), ...research.sequences.map(item => ['/research/#oeis-' + item.id.toLowerCase(), item.heading.it])], 'The scenes of the results');
   // The certificate fan is the figure of the work paragraph.
   assert.match(about, /<figure class="about-figure figure-work"><section class="credentials" id="certificazioni"/, 'The certificate fan sits beside the work paragraph');
   // Under the tutoring figures, a card of the students' reviews from the data, quoted in Italian: the
@@ -306,7 +309,7 @@ function checkAbout(source) {
     tutoring.reviews.map(review => [review.text, review.name, monthYear(review.date, 'it'), monthYear(review.date, 'en')]), 'Reviews from data');
   assert.equal(strip[5], '<i class="on"></i>' + '<i></i>'.repeat(tutoring.reviews.length - 1), 'One bar segment per review');
   const order = ['data-i18n="intro"', 'class="person"', 'id="contatti"', 'data-i18n="aboutStudies"', 'figure-studies', 'data-i18n="aboutWork"', 'class="credentials"', 'data-i18n="aboutMethod"', 'figure-method', 'data-i18n="aboutApproach"', 'fact-github', 'fact-modding', 'fact-app', 'fact-tool', 'fact-game',
-    'data-i18n="aboutSpare"', 'fact-research', 'fact-tutoring', 'class="reviews"', 'class="about-nav"'].map(part => about.indexOf(part));
+    'data-i18n="aboutResearch"', 'fact-research', 'class="about-scenes"', 'data-i18n="aboutTeaching"', 'fact-tutoring', 'class="reviews"', 'class="about-nav"'].map(part => about.indexOf(part));
   assert.ok(order.every(index => index >= 0) && order.every((index, i) => !i || index > order[i - 1]), 'About order: each figure after its paragraph, then the controls');
   assert.ok(!about.includes('about-action') && !about.includes('research-links'), 'The profile links live in the footer');
   const deck = tags(about).filter(node => node.name === 'button' && node.attrs.class === 'deck-card');

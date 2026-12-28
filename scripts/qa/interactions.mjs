@@ -471,7 +471,7 @@ async function checkNoScript(browser, origin, viewport) {
     await page.locator('#chi-sono > summary').click();
     assert.equal(await page.locator('.deck-card:visible').count(), certificates.length);
     // V5: without scripts the paragraphs stay in a column and the carousel controls stay hidden.
-    assert.equal(await page.locator('.about-row:visible').count(), 6, 'Every paragraph is readable without scripts');
+    assert.equal(await page.locator('.about-row:visible').count(), 7, 'Every paragraph is readable without scripts');
     assert.equal(await page.locator('.about-nav:visible').count(), 0);
     const tops = await page.locator('.about-row').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().top));
     assert.ok(tops.every((top, i) => !i || top > tops[i - 1]), 'The paragraphs follow one another down the page');
@@ -519,7 +519,7 @@ async function home(page, origin, lang) {
   assert.equal(await slide(), '1', 'The carousel opens on the first paragraph');
   assert.equal(await back.getAttribute('aria-disabled'), 'true', 'No step back from the first paragraph');
   const rows = [], places = [];
-  for (let index = 0; index < 6; index++) {
+  for (let index = 0; index < 7; index++) {
     if (index) await next.click();
     await fitted(index);
     assert.equal(await slide(), String(index + 1), 'The counter follows the steps');
@@ -561,7 +561,7 @@ async function home(page, origin, lang) {
       const box = node.querySelector(selector).getBoundingClientRect();
       return { left: box.left, right: box.right, middle: box.top + box.height / 2 };
     }));
-    assert.ok(Math.abs(boxes[0].left - rows[5].text.left) <= 1 && Math.abs(boxes[2].right - rows[5].figure.right) <= 1, 'The controls span the slide');
+    assert.ok(Math.abs(boxes[0].left - rows.at(-1).text.left) <= 1 && Math.abs(boxes[2].right - rows.at(-1).figure.right) <= 1, 'The controls span the slide');
     assert.ok(boxes[0].right < boxes[1].left && boxes[1].right < boxes[2].left, 'Indietro, the chapters, Avanti');
     assert.ok(boxes.every(box => Math.abs(box.middle - boxes[0].middle) <= 3), 'The controls share one row');
   }

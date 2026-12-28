@@ -2,12 +2,25 @@
 /* The header is sticky: anchors and deep links stop 76 px below the top. */
 html { scroll-padding-block-start: 76px; }
 body {
+  position: relative;
   margin: 0;
   color: var(--paper);
   background-color: var(--bg);
   font: var(--body)/1.6 var(--sans);
 }
 :where(h1, h2, h3, p, figure) { margin: 0; }
+/* The sky (28/12/2026, scripts/tools/make-sky.mjs): the stars stand still behind the page, the planets
+   belong to its empty places and scroll with it: one at the top right of every page, the others where
+   home.css and research.css hang them (--planets). */
+body::before, body::after { content: ''; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: url(/assets/sky/stars.svg) 50% 0 / 720px; }
+body::after { position: absolute; background: var(--planets, url(/assets/sky/striped.svg) calc(100% + 92px) 74px / 230px no-repeat); }
+@media (max-width: 999px) { body::after { background: url(/assets/sky/striped.svg) calc(100% + 66px) 58px / 124px no-repeat; } }
+/* A halo of the night keeps the stars off the letters that stand on the bare ground. */
+:is(.hero-lead, .place-name, .site-footer, .detail-crumbs, .research-top, .about-text, .category-intro, .research-foot, .pick-text, .uses-note, summary) {
+  text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg);
+}
+/* Rows of small figures and dots: no star may pass for one of them. */
+.site-footer, .about > summary, .work > summary { background-color: var(--bg); }
 :where(h1, h2, h3) { font-family: var(--serif); font-weight: 400; line-height: 1.18; }
 :where(h1, h2) { font-size: var(--h2); }
 :where(h3) { font-size: var(--h3); }
