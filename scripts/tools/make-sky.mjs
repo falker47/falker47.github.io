@@ -58,4 +58,4 @@ const out = (name, text) => writeFile(new URL(name, folder), text);
 }
 await out('striped.svg', svg(300, 300, strips(150, 150, 140, ['#113844', '#154551', '#10333f', '#19515d', '#133d48', '#0f2f3b'], rng(12), 'disc', -14)));
 await out('moon.svg', svg(100, 100, sheets(50, 50, 42, ['#4d3d2c', '#634c33', '#7a5e3c'], rng(9))));
-await out('stars.svg', stars(720, 90, [[455, 352, 6.5, true], [640, 585, 5], [262, 606, 6, true], [70, 372, 5]], 909));
+await out('stars.svg', stars(720, 90, [[455, 352, 6.5, true], [640, 585, 5], [262, 640, 6, true], [40, 300, 5]], 909));
