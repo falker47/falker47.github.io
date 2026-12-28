@@ -3,6 +3,11 @@ import { img } from '../lib/media.mjs';
 import { brand, brandFor, brandInk, icon } from './icons.mjs';
 
 export const label = (t, key) => raw(html`<span data-i18n="${key}">${t(key)}</span>`);
+// The kind of an OEIS contribution, with the encyclopedia's name written out after its acronym.
+export const oeisKind = t => raw(html`${label(t, 'oeisKind')} <span class="oeis-name" lang="en">(On-Line Encyclopedia of Integer Sequences)</span>`);
+// A project opens in a tab of its own, so the site stays open behind it. layout.mjs adds the same to
+// every link that leaves the site, and the line #new-tab that says it to screen readers.
+export const newTab = ' target="_blank" rel="noopener" aria-describedby="new-tab"';
 export const localized = (value, lang = 'it') => raw(html`<span data-text-it="${value.it}" data-text-en="${value.en}">${value[lang]}</span>`);
 const group = items => raw(items.join('\n'));
 

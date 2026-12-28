@@ -112,6 +112,10 @@ for await (const file of walk(siteRoot)) {
   }
   assert.ok(priority <= 1, route + ': more than one high priority image');
   for (const lang of ['it','en']) assert.deepEqual(Object.keys(translations[lang] || {}).sort(), [...used].sort(), `${route}: page-scoped ${lang} copy`);
+  // Every link that leaves the site opens in a new tab, and says so.
+  if (!redirect) for (const { attrs } of elements.filter(e => e.name === 'a' && /^https?:/.test(e.attrs.href))) {
+    assert.ok(attrs.target === '_blank' && attrs.rel.split(' ').includes('noopener') && attrs['aria-describedby'] === 'new-tab', `${route}: ${attrs.href} opens in a new tab`);
+  }
   for (const ref of references(elements)) {
     const { kind } = await site.check(ref, route);
     if (!ref.navigation) assert.notEqual(kind, 'external', `${route}: external resource ${ref.value}`);

@@ -1,7 +1,7 @@
 import projects from '../../data/projects.json' with { type: 'json' };
 import research from '../../data/research.json' with { type: 'json' };
 import { html, raw } from '../lib/html.mjs';
-import { label, localized } from '../partials/components.mjs';
+import { label, localized, oeisKind } from '../partials/components.mjs';
 import { action, crumb } from '../partials/detail-page.mjs';
 import { sceneAgain } from '../partials/islet.mjs';
 import { chart, configurations } from '../partials/ringmin.mjs';
@@ -45,7 +45,7 @@ export const results = [
   })),
   ...research.sequences.map(sequence => ({
     ...sequence, anchor: 'oeis-' + sequence.id.toLowerCase(), home: 'sequence' + sequence.id, key: 'researchSequence' + sequence.id,
-    kind: t => label(t, 'oeisKind'), source: sequence.id,
+    kind: oeisKind, source: sequence.id,
   })),
 ];
 

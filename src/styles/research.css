@@ -27,7 +27,7 @@
 .tile-text { color: var(--secondary); font-size: 14px; line-height: 1.5; }
 .tile-more { display: none; margin-top: auto; padding-top: 6px; color: var(--blue); font: 600 13px/1.4 var(--sans); }
 .result-tile:hover .tile-more { text-decoration: underline; }
-@media (max-width: 599px) { .tile-text, .tile-body .tile-source { display: none; } }
+@media (max-width: 599px) { .tile-text, .tile-body .tile-source, .tile-body .oeis-name { display: none; } }
 
 /* One result in full, shown only while the address points at it or at something inside it. */
 .result-panel { display: none; margin-top: 16px; padding: 14px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
@@ -49,7 +49,10 @@
 @media (min-width: 600px) {
   .research-top h1 { font-size: 32px; }
   .result-tiles { gap: 16px; margin-top: 14px; }
-  .tile-body .tile-meta { margin-top: 0; }
+  /* A line of text, so the number follows the OEIS name written out on its second line. */
+  .tile-body .tile-meta { display: block; margin-top: 0; }
+  .tile-body .tile-source { margin-left: 6px; }
+  .tile-arrow { float: right; }
   .tile-body { padding: 12px 16px 14px; }
   .tile-body h2 { font-size: 20px; }
   .tile-meta { font-size: 13px; }

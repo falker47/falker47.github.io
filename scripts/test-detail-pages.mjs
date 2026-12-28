@@ -83,10 +83,11 @@ test('the research page gives every result the same tile and a panel of its own'
   assert.equal(source.match(/<nav class="detail-crumbs"[^>]*><a href="([^"]+)">/)?.[1], '/#progetti');
   const items = [...research.papers, ...research.sequences];
   assert.deepEqual(results.map(item => item.id), items.map(item => item.id));
-  // The tiles: a hidden picture, one link on the title, the same parts in the same order for each result.
+  // The tiles: a hidden picture, one link on the title, the same parts in the same order for each result
+  // (the OEIS tile also has the encyclopedia's name written out).
   const tiles = [...source.matchAll(/<li class="result-tile">([^]*?)<\/li>/g)].map(match => match[1]);
   assert.equal(tiles.length, items.length);
-  const shape = markup => tags(markup.replace(/<svg\b[^]*?<\/svg>/, '<svg></svg>')).map(node => node.name + '.' + (node.attrs.class ?? '')).filter(name => name !== 'span.').join(' ');
+  const shape = markup => tags(markup.replace(/<svg\b[^]*?<\/svg>/, '<svg></svg>')).map(node => node.name + '.' + (node.attrs.class ?? '')).filter(name => !['span.', 'span.oeis-name'].includes(name)).join(' ');
   for (const [index, tile] of tiles.entries()) {
     assert.match(tile, /^<div class="tile-scene" aria-hidden="true"><svg class="scene"/, items[index].id + ' picture');
     assert.deepEqual([...tile.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]), ['#' + results[index].anchor]);

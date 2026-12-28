@@ -11,6 +11,7 @@ import italianCopy from '../data/i18n/it.json' with { type: 'json' };
 import { decode, tags } from './qa/site.mjs';
 import { routes } from '../src/routes.mjs';
 import { aggregateRating, formatScore } from '../src/lib/rating.mjs';
+import { newTab } from '../src/partials/components.mjs';
 
 // The V3 home: header bar, hero, "Chi sono" and "I miei progetti". Every project,
 // published mod and paper is rendered inside the page and read back from the data here.
@@ -200,7 +201,7 @@ function checkResearch(source) {
   assert.equal(papers.length, items.length);
   for (const [index, card] of papers.entries()) {
     const paper = items[index];
-    const [kind, source] = paper.arxiv ? [paper.field.it, `arXiv ${paper.arxiv}`] : [italianCopy.oeisKind, paper.id];
+    const [kind, source] = paper.arxiv ? [paper.field.it, `arXiv ${paper.arxiv}`] : [italianCopy.oeisKind + ' (On-Line Encyclopedia of Integer Sequences)', paper.id];
     assert.match(card, /^<div class="card-cover paper-figure">/, source + ' drawing as the cover');
     assert.equal(text(card.match(/<span class="card-kind">([^]*?)<\/span>(?=<span class="card-stack">)/)[1]), kind);
     assert.equal(text(card.match(/<span class="card-stack">([^]*?)<\/span><\/p>/)[1]), source);
@@ -337,7 +338,17 @@ function checkLinks(source) {
   }
 }
 
-export function validateHomeCatalogue(source) {
+// The projects open in a new tab: every link that leaves the site and the project pages of the cards. The
+// other checks read the page without those attributes.
+function checkNewTabs(source) {
+  for (const [tag, title] of source.matchAll(/(<h4>)?<a [^>]*>/g)) {
+    const href = /\bhref="([^"]*)"/.exec(tag)[1];
+    assert.equal(tag.includes(newTab), /^https?:/.test(href) || Boolean(title), href + ' new tab');
+  }
+}
+
+export function validateHomeCatalogue(page) {
+  const source = page.replaceAll(newTab, '');
   checkStructure(source);
   checkSoftware(source);
   checkModding(source);
@@ -345,4 +356,5 @@ export function validateHomeCatalogue(source) {
   checkLessons(source);
   checkAbout(source);
   checkLinks(source);
+  checkNewTabs(page);
 }

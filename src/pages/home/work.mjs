@@ -7,7 +7,7 @@ import tutoring from '../../../data/tutoring.json' with { type: 'json' };
 import { html, raw } from '../../lib/html.mjs';
 import { img } from '../../lib/media.mjs';
 import { aggregateRating, formatScore } from '../../lib/rating.mjs';
-import { actionLink, label, localized, primaryCta } from '../../partials/components.mjs';
+import { actionLink, label, localized, newTab, oeisKind, primaryCta } from '../../partials/components.mjs';
 import { brand } from '../../partials/icons.mjs';
 import { scenes } from '../../partials/scenes.mjs';
 
@@ -62,7 +62,7 @@ function projectCard(t, project) {
   // The title opens the project's own page when this site has one. V5: its "Scheda" label sits on
   // the cover (part of the link's name, the arrow is CSS), and the link spreads over the cover, so
   // the picture opens the page too.
-  const title = project.page ? html`<a href="${project.page}">${project.title} <span class="cover-chip" data-i18n="projectPage">${t('projectPage')}</span></a>` : html`${project.title}`;
+  const title = project.page ? html`<a href="${project.page}"${raw(newTab)}>${project.title} <span class="cover-chip" data-i18n="projectPage">${t('projectPage')}</span></a>` : html`${project.title}`;
   return html`<li class="card">
 <div class="card-cover">${raw(img(project.cover, { sizes: cardSizes }))}</div>
 <div class="card-body"><h4>${raw(title)}</h4>
@@ -134,7 +134,7 @@ ${raw(actionLink(item.repository, 'GitHub', { title: source }))}</p></div></li>`
 }
 
 const paperCard = (ctx, paper) => resultCard(ctx, paper, { key: 'paper', platform: 'arXiv', kind: localized(paper.field), source: 'arXiv ' + paper.arxiv });
-const sequenceCard = (ctx, sequence) => resultCard(ctx, sequence, { key: 'sequence', platform: 'OEIS', kind: label(ctx.t, 'oeisKind'), source: sequence.id });
+const sequenceCard = (ctx, sequence) => resultCard(ctx, sequence, { key: 'sequence', platform: 'OEIS', kind: oeisKind(ctx.t), source: sequence.id });
 
 const star = '<svg viewBox="0 0 24 24"><path d="m12 2.5 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>';
 function ratingCard(copy, rating, logo) {

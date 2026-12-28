@@ -1,8 +1,13 @@
 import { html, jsonScript, raw } from '../lib/html.mjs';
+import { newTab } from './components.mjs';
 import { head } from './head.mjs';
 import { header } from './header.mjs';
 import { sprite } from './icons.mjs';
 import { footer } from './footer.mjs';
+
+// Every link that leaves the site opens in a new tab; one with its own rel (the Amazon links) keeps it.
+const outbound = markup => markup.replace(/<a (?=[^>]*\bhref="https?:)[^>]*>/g, tag =>
+  tag.slice(0, -1) + (/ rel="/.test(tag) ? newTab.replace(' rel="noopener"', '') : newTab) + '>');
 
 export async function layout(ctx, bundleScripts) {
   const { route, copy, t } = ctx;
@@ -12,10 +17,12 @@ ${raw(route.path === '/'
     // On the phone the home's island runs edge to edge, so its sections bring their own gutters.
     ? route.render(ctx) + '\n' + footer(ctx)
     : '<div class="page">\n' + route.render(ctx) + '\n' + footer(ctx) + '\n</div>')}`;
+  const linked = outbound(page);
   let content = html`${raw(head(ctx))}
 <body${raw(route.accent ? html` data-accent="${route.accent}"` : '')}>
 ${raw(sprite(page))}
-${raw(page)}`;
+${raw(linked)}
+${linked.includes('="new-tab"') ? raw(html`<span id="new-tab" hidden data-i18n="newTab">${t('newTab')}</span>`) : ''}`;
   const keys = new Set(Array.from(content.matchAll(/\bdata-(?:i18n|label|meta-i18n)="([^"]+)"/g), match => match[1]));
   const scripts = [];
   if (/\bdata-(?:alt|text)-it="/.test(content)) scripts.push('/scripts/catalogue.js');
