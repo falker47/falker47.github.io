@@ -193,21 +193,24 @@ function checkResearch(source) {
   const markup = panel(source, 'research');
   checkTiles(markup, 'Research', 1);
   // V5: the papers are project cards in a rail, like Software and Modding: the drawing as the cover,
-  // the title, "Paper I" and the arXiv number in the card's meta line, the result as the summary.
+  // the title, "Paper I" (or the field) and the arXiv number in the card's meta line, the result as the
+  // summary. The published OEIS contributions follow as the same cards.
   assert.match(markup, /<div class="rail rail-papers"><ul class="rail-track"><li class="card paper-card">/, 'The papers sit in a rail');
   assert.ok(!/paper-cards|paper-highlight|card-label|<article/.test(markup), 'No separate paper layout');
   const papers = [...markup.matchAll(/<li class="card paper-card">([^]*?)<\/li>/g)].map(match => match[1]);
-  assert.equal(papers.length, research.papers.length);
-  const repo = research.repositories.find(item => item.project === research.id).url;
+  const items = [...research.papers, ...research.sequences];
+  assert.equal(papers.length, items.length);
   for (const [index, card] of papers.entries()) {
-    const paper = research.papers[index];
-    assert.match(card, /^<div class="card-cover paper-figure">/, 'Paper ' + paper.number + ' drawing as the cover');
-    assert.equal(text(card.match(/<span class="card-kind">([^]*?)<\/span>(?=<span class="card-stack">)/)[1]), `Paper ${paper.number}`);
-    assert.equal(text(card.match(/<span class="card-stack">([^]*?)<\/span>(?:<\/span>)?<\/p>/)[1]).split(' · ')[0], `arXiv ${paper.arxiv}`);
+    const paper = items[index];
+    const [kind, source] = paper.arxiv ? [paper.number ? `Paper ${paper.number}` : paper.field.it, `arXiv ${paper.arxiv}`] : [italianCopy.oeisKind, paper.id];
+    assert.match(card, /^<div class="card-cover paper-figure">/, source + ' drawing as the cover');
+    assert.equal(text(card.match(/<span class="card-kind">([^]*?)<\/span>(?=<span class="card-stack">)/)[1]), kind);
+    assert.equal(text(card.match(/<span class="card-stack">([^]*?)<\/span>(?:<\/span>)?<\/p>/)[1]).split(' · ')[0], source);
     assert.equal(text(card.match(/<h4>([^]*?)<\/h4>/)[1]), paper.heading.it);
     assert.equal(text(card.match(/<p class="card-summary">([^]*?)<\/p>/)[1]), paper.highlight.it);
-    assert.deepEqual(hrefs(card), [paper.url, repo]);
-    checkButtons(card.match(/<p class="card-links">([^]*?)<\/p>/)[1], 'Paper ' + paper.number);
+    assert.deepEqual(hrefs(card), [paper.url, paper.repository]);
+    checkButtons(card.match(/<p class="card-links">([^]*?)<\/p>/)[1], source);
+    assert.match(card, /<(?:svg class="rm-chart"|div class="rm-grid")[^>]* role="img"[^>]* aria-label="[^"]+"/, source + ' describes its drawing');
   }
   assert.equal([...papers[0].matchAll(/<div class="rm-cell">/g)].length, ringmin.optima.length, 'One drawing per certified configuration');
   assert.equal([...papers[0].matchAll(/<circle class="rm-centre"/g)].length, ringmin.optima.length);

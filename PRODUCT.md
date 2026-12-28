@@ -16,7 +16,7 @@ La home di falker47.github.io è il profilo vetrina di Maurizio, la sua immagine
 
 ## Positioning
 
-Un solo sito tiene insieme quattro attività reali e verificabili: app e strumenti pubblicati, mod Nexus con download misurati, due paper arXiv (Ringmin) e lezioni con recensioni degli studenti. I numeri sono calcolati dai dati, mai scritti a mano.
+Un solo sito tiene insieme quattro attività reali e verificabili: app e strumenti pubblicati, mod Nexus con download misurati, ricerca con paper su arXiv (Ringmin e la disuguaglianza di Bell I3322) e un contributo pubblicato nell’OEIS, e lezioni con recensioni degli studenti. I numeri sono calcolati dai dati, mai scritti a mano.
 
 ## Operating Context
 
@@ -36,7 +36,7 @@ Sito statico su GitHub Pages, costruito con Node 22 senza dipendenze (`node scri
 
 ## Evidence on Hand
 
-Progetti in `data/projects.json`, mod in `data/nexus-mods.json`, paper in `data/research.json` e `data/ringmin.json`, certificati in `data/certifications.json`, recensioni reali degli studenti in `data/tutoring.json`. Nessuna testimonianza, cliente o metrica va inventata.
+Progetti in `data/projects.json`, mod in `data/nexus-mods.json`, paper e contributi OEIS in `data/research.json` (Ringmin anche in `data/ringmin.json`), certificati in `data/certifications.json`, recensioni reali degli studenti in `data/tutoring.json`. Nessuna testimonianza, cliente o metrica va inventata.
 
 ## Product Principles
 

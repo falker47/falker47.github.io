@@ -49,21 +49,21 @@ export function readAsymptotic(source) {
 /**
  * The certified interval for the asymptotic constant C* = lim R*(n)/n².
  * Lower end: Paper II (arXiv 2609.13630), Proposition "Explicit global lower bound", whose directed
- * enclosure starts above this decimal. Upper end: the exact (directed-enclosure) bound on
- * limsup R*(n)/n² recorded in knowledge/GLOBAL_BOUNDS_ASYMPTOTICS.md; Paper II names its sharper
- * U_4 without a decimal value. Paper II proves that the limit exists, so both bound C*.
+ * enclosure starts above this decimal. Upper end: Proposition 6.1 of the same paper (from v4), as
+ * knowledge/GLOBAL_BOUNDS_ASYMPTOTICS.md records it. The ledger may hold sharper bounds that no paper
+ * states yet: the site shows the published ones.
  */
 export function readAsymptoticConstant(source) {
   const paper = join(source, 'paper_assets', 'asymptotic_sequel', 'ringmin_asymptotic.tex');
   const ledger = join(source, 'knowledge', 'GLOBAL_BOUNDS_ASYMPTOTICS.md');
   const lower = /exact directed enclosure\s*\\\[\s*(\.\d+)\s*<\s*C_\{\\rm term\}\+\\eta_\{\\rm width\}/.exec(readFileSync(paper, 'utf8'))?.[1];
-  const upper = /weaker exact bound\s+limsup R\*\(n\)\/n\^2\s*<\s*(0\.\d+)/.exec(readFileSync(ledger, 'utf8'))?.[1];
+  const upper = /Proposition 6\.1: `C_\* < (0\.\d+)`/.exec(readFileSync(ledger, 'utf8'))?.[1];
   if (!lower) throw Error(paper + ': no lower enclosure for C_term + eta_width');
-  if (!upper) throw Error(ledger + ': no exact upper bound for limsup R*(n)/n^2');
+  if (!upper) throw Error(ledger + ': no upper bound for C* from Proposition 6.1');
   const result = {
     lower: Number('0' + lower), upper: Number(upper),
     lowerSource: 'Paper II (arXiv 2609.13630), Proposition "Explicit global lower bound": C* ≥ C_term + η_width > 0' + lower,
-    upperSource: 'ringmin knowledge/GLOBAL_BOUNDS_ASYMPTOTICS.md, shifted-family corollary: limsup R*(n)/n² < ' + upper,
+    upperSource: 'Paper II (arXiv 2609.13630), Proposition 6.1, from ringmin knowledge/GLOBAL_BOUNDS_ASYMPTOTICS.md: C* < ' + upper,
   };
   if (!(1 / 8 < result.lower && result.lower < result.upper && result.upper < 1 / (2 * Math.PI))) throw Error('Inconsistent bounds for C*');
   return result;

@@ -9,7 +9,9 @@ import { img } from '../../lib/media.mjs';
 import { aggregateRating, formatScore } from '../../lib/rating.mjs';
 import { actionLink, label, localized, primaryCta } from '../../partials/components.mjs';
 import { brand } from '../../partials/icons.mjs';
+import { bellChart } from '../../partials/i3322.mjs';
 import { chart, configurations, constantRange } from '../../partials/ringmin.mjs';
+import { treesDrawing } from '../../partials/trees.mjs';
 
 // "I miei progetti": every project lives here. All groups are rendered at build
 // time; the client only shows one tab and one category at a time.
@@ -126,17 +128,28 @@ function constantLine() {
   return html` · <span class="paper-bound">C* ∈ [<span data-text-it="${it[0]}" data-text-en="${en[0]}">${it[0]}</span>; <span data-text-it="${it[1]}" data-text-en="${en[1]}">${it[1]}</span>]</span>`;
 }
 
-// V5: a paper is a project card: its drawing as the cover, "Paper I" and the arXiv number in the
-// meta line, the result as the summary, arXiv and GitHub at the foot.
-function paperCard(t, paper, figure, repo, extra = '') {
-  const key = 'paper' + paper.number;
+// V5: a paper is a project card: its drawing as the cover, "Paper I" (the Ringmin series) or its field
+// and the arXiv number in the meta line, the result as the summary, arXiv and GitHub at the foot.
+// A published OEIS contribution is the same card with its sequence number.
+function resultCard(t, item, { key, figure, kind, source, platform }) {
+  const title = item.number ? 'Paper ' + item.number : source;
   return html`<li class="card paper-card"><div class="card-cover paper-figure">${raw(figure)}</div>
-<div class="card-body"><h4>${label(t, key + 'Title')}</h4>
-<p class="card-meta"><span class="card-kind">Paper ${paper.number}</span><span class="card-stack">arXiv ${paper.arxiv}${raw(extra)}</span></p>
-<p class="card-summary">${label(t, key + 'Highlight')}</p>
-<p class="card-links">${raw(actionLink(paper.url, 'arXiv', { title: 'Paper ' + paper.number }))}
-${raw(actionLink(repo, 'GitHub', { title: 'Paper ' + paper.number }))}</p></div></li>`;
+<div class="card-body"><h4>${label(t, key + item.id + 'Title')}</h4>
+<p class="card-meta"><span class="card-kind">${kind}</span><span class="card-stack">${source}</span></p>
+<p class="card-summary">${label(t, key + item.id + 'Highlight')}</p>
+<p class="card-links">${raw(actionLink(item.url, platform, { title }))}
+${raw(actionLink(item.repository, 'GitHub', { title }))}</p></div></li>`;
 }
+
+const paperFigures = { I: configurations, II: chart, I3322: bellChart };
+const sequenceFigures = { A290667: treesDrawing };
+const paperCard = (ctx, paper) => resultCard(ctx.t, paper, {
+  key: 'paper', figure: paperFigures[paper.id](ctx), platform: 'arXiv', kind: paper.number ? 'Paper ' + paper.number : localized(paper.field),
+  source: raw(html`arXiv ${paper.arxiv}${raw(paper.id === 'II' ? constantLine() : '')}`),
+});
+const sequenceCard = (ctx, sequence) => resultCard(ctx.t, sequence, {
+  key: 'sequence', figure: sequenceFigures[sequence.id](ctx), platform: 'OEIS', kind: label(ctx.t, 'oeisKind'), source: sequence.id,
+});
 
 const star = '<svg viewBox="0 0 24 24"><path d="m12 2.5 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>';
 function ratingCard(copy, rating, logo) {
@@ -172,7 +185,6 @@ export function workSection(ctx) {
 <h3 class="panel-heading"${raw(id === 'research' ? ' id="ricerca"' : '')}>${label(t, key)}</h3>${intro ? raw(html`<p class="category-intro">${label(t, intro)}</p>`) : ''}
 ${raw(body)}
 </section>`;
-  const repo = research.repositories.find(item => item.project === research.id).url;
   const power = research.repositories.find(item => item.project === 'power-ringmin').url;
   return html`<details class="work" id="progetti"><summary><h2 id="work-title">${label(t, 'myProjects')}</h2><span class="section-teaser">${localized(workTeaser())}</span></summary>
 <div class="work-content"><div class="work-tabs" role="tablist" aria-label="${copy.it.workAreas}" data-label="workAreas" hidden>${join(tabs.map(tab))}</div>
@@ -180,8 +192,7 @@ ${raw(body)}
 ${raw(panel('software', 'softwareTitle', 'softwareIntro', picker(ctx, 'software', categories, 'softwareCategories', projectCard)))}
 ${raw(panel('modding', 'moddingTitle', 'moddingIntro', picker(ctx, 'modding', modGroups, 'moddingCategories', modCard, ' rail-mods', nexusTotal(t))))}
 ${raw(panel('research', 'researchTitle', 'researchIntro', html`<div class="results-row"><a class="result" href="/research/">${brand('arxivmark')}<span class="result-body"><strong class="result-value">${research.papers.length}</strong><span class="result-label">${label(t, 'papersLabel')}</span></span><span class="result-arrow" aria-hidden="true">→</span></a></div>
-<div class="rail rail-papers"><ul class="rail-track">${raw(paperCard(t, research.papers[0], configurations(ctx), repo))}
-${raw(paperCard(t, research.papers[1], chart(ctx), repo, constantLine()))}</ul></div>
+<div class="rail rail-papers"><ul class="rail-track">${join([...research.papers.map(paper => paperCard(ctx, paper)), ...research.sequences.map(sequence => sequenceCard(ctx, sequence))])}</ul></div>
 <p class="research-foot">${label(t, 'researchAlso')} ${raw(actionLink(power, 'Power-Ringmin'))} <span aria-hidden="true">·</span> ${raw(actionLink(research.zenodo.url, 'Zenodo'))}</p>`))}
 ${raw(panel('teaching', 'teachingTitle', null, html`<div class="lessons">
 <div class="lessons-text"><h4 class="lessons-title">${label(t, 'lessonsTitle')}</h4><p class="lessons-body">${label(t, 'lessonsText')}</p>

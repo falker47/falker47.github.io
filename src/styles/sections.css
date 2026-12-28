@@ -306,6 +306,8 @@ a.result:hover .result-label {color:var(--paper)}
 .rm-trend {fill:none;stroke:var(--stroke);stroke-width:1;opacity:.45}
 .rm-dot {fill:var(--stroke);stroke:var(--stroke);stroke-width:1.2}
 .rm-dot.rm-open {fill:var(--well)}
+.bell-open {fill:color-mix(in srgb,var(--stroke) 14%,var(--well))}
+.bell-arrow,.tree-edges {fill:none;stroke:var(--stroke);stroke-width:1.2}
 .research-foot {display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font:14px/1.6 var(--sans);color:var(--muted)}
 .research-foot a {display:inline-flex;align-items:center;gap:6px;color:var(--blue)}
 .research-foot :is(.icon,.brand) {width:16px;height:16px}
@@ -426,6 +428,8 @@ a.result:hover .result-label {color:var(--paper)}
 .rm-centre,.rm-circle,.rm-dot.rm-open {fill:Canvas}
 .rm-dot,.rm-limit {fill:CanvasText}
 .rm-label {fill:CanvasText}
+.bell-arrow,.tree-edges {stroke:CanvasText}
+.bell-open {fill:Canvas;stroke:CanvasText}
 .platform-logo {filter:none}
 .emblem {fill:CanvasText}
 .picker-toggle[aria-pressed=true] .emblem {fill:HighlightText}

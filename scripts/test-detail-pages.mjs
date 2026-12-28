@@ -39,7 +39,7 @@ test('detail pages publish a priority picture, a canonical author and working re
   }
 });
 
-test('Ringmin articles preserve their identifiers, summaries and authorship', () => {
+test('the research articles and sequences preserve their identifiers, summaries and authorship', () => {
   const { elements, graph } = pageAt('/research/');
   const copy = JSON.parse(elements.find(el => el.attrs.id === 'page-i18n').body);
   const articles = graph.filter(item => item['@type'] === 'ScholarlyArticle');
@@ -51,12 +51,12 @@ test('Ringmin articles preserve their identifiers, summaries and authorship', ()
   assert.equal(code.identifier, research.zenodo.url);
   assert.equal(code.author['@id'], origin + '/#person');
   assert.deepEqual(articles.map(item => item.identifier), research.papers.map(paper => 'arXiv:' + paper.arxiv));
-  assert.equal(articles[0].headline, 'Minimum central circles: chain order, seam obstructions, and exact finite certification');
+  assert.equal(articles[0].headline, 'Exact global bounds for minimum central circles with prescribed integer radii');
   for (const [index, article] of articles.entries()) {
     const paper = research.papers[index];
     assert.equal(article.url, paper.url);
     assert.equal(article.author['@id'], origin + '/#person');
-    const key = 'researchPaper' + paper.number, home = 'paper' + paper.number;
+    const key = 'researchPaper' + paper.id, home = 'paper' + paper.id;
     for (const lang of ['it', 'en']) {
       assert.equal(copy[lang].researchProgramSummary, research.summary[lang]);
       assert.equal(copy[lang][key + 'Title'], paper.title);
@@ -68,6 +68,13 @@ test('Ringmin articles preserve their identifiers, summaries and authorship', ()
       assert.doesNotMatch(paper.summary[lang], /euristic|heuristic/i);
     }
   }
+  for (const sequence of research.sequences) for (const lang of ['it', 'en']) {
+    const key = 'researchSequence' + sequence.id, home = 'sequence' + sequence.id;
+    assert.deepEqual([copy[lang][key + 'Title'], copy[lang][key + 'Summary'], copy[lang][home + 'Title'], copy[lang][home + 'Highlight'], copy[lang][home + 'Line']],
+      [sequence.title, sequence.summary[lang], sequence.heading[lang], sequence.highlight[lang], sequence.line[lang]]);
+  }
+  const links = elements.filter(el => el.name === 'a').map(el => el.attrs.href);
+  for (const item of [...research.papers, ...research.sequences]) for (const url of [item.url, item.repository]) assert.ok(links.includes(url), url);
 });
 
 test('project covers and public app links match the source catalogue', () => {

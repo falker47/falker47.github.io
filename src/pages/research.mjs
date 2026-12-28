@@ -1,8 +1,8 @@
 import projects from '../../data/projects.json' with { type: 'json' };
 import research from '../../data/research.json' with { type: 'json' };
-import { html } from '../lib/html.mjs';
-import { label } from '../partials/components.mjs';
-import { action, detailPage, folds, projectFacts, section } from '../partials/detail-page.mjs';
+import { html, raw } from '../lib/html.mjs';
+import { label, localized } from '../partials/components.mjs';
+import { action, detailPage, facts, folds, section } from '../partials/detail-page.mjs';
 
 const project = projects.find(item => item.id === research.id);
 const repository = research.repositories.find(item => item.project === research.id).url;
@@ -24,31 +24,40 @@ export const page = {
   ],
 };
 
-// Each paper is a row that opens, titled as in the Research tab of the home ("Paper I · arXiv …" as
-// its line of contents): the result, the line, then the arXiv title and a longer summary.
-function publication(t, paper) {
-  const home = 'paper' + paper.number, key = 'researchPaper' + paper.number;
-  return section(t, home + 'Title', html`<div class="detail-paper">
-    <p class="detail-result">${label(t, home + 'Highlight')}</p>
-    <p>${label(t, home + 'Line')}</p>
-    <p class="detail-source" lang="en"><a href="${paper.url}">${label(t, key + 'Title')} <span aria-hidden="true">↗</span></a></p>
-    <p>${label(t, key + 'Summary')}</p>
-  </div>`, 'paper-' + paper.number.toLowerCase(), html`Paper ${paper.number} · arXiv ${paper.arxiv}`);
+// A result: what it says, a second line, then the original title with its link and a longer summary.
+// The Ringmin code is linked at the top of the page, any other here.
+function publication(t, item, home, key) {
+  return html`<div class="detail-paper">
+    <p class="detail-result">${label(t, home + item.id + 'Highlight')}</p>
+    <p>${label(t, home + item.id + 'Line')}</p>
+    <p class="detail-source" lang="en"><a href="${item.url}">${label(t, key + item.id + 'Title')} <span aria-hidden="true">↗</span></a></p>
+    <p>${label(t, key + item.id + 'Summary')}</p>
+    ${item.repository === repository ? '' : raw(html`<p>${raw(action(t, item.repository, 'researchCodeLink'))}</p>`)}
+  </div>`;
 }
+const paperText = (t, paper) => publication(t, paper, 'paper', 'researchPaper');
+
+// One row for each line of research, so the closed page fits the first screen: the Ringmin series with
+// its papers under their own headings and links (#paper-i, #paper-ii), then every other paper and every
+// published OEIS contribution, titled as in the Research tab of the home.
+const series = research.papers.filter(paper => paper.number), others = research.papers.filter(paper => !paper.number);
+const seriesRow = t => section(t, 'researchProgramName', html`<p>${label(t, 'researchProgramSummary')}</p>
+    ${raw(series.map(paper => html`<h3 id="paper-${paper.id.toLowerCase()}">Paper ${paper.number}. ${label(t, 'paper' + paper.id + 'Title')}</h3>
+    ${raw(paperText(t, paper))}`).join('\n'))}
+    <h3 id="riproducibilita">${label(t, 'researchReproTitle')}</h3>
+    <p>${label(t, 'researchReproText')}</p>`, 'ringmin', html`${research.title} · ${series.length} ${label(t, 'papersLabel')}`);
+const paperRow = (t, paper) => section(t, 'paper' + paper.id + 'Title', paperText(t, paper), 'paper-' + paper.id.toLowerCase(),
+  html`${localized(paper.field)} · arXiv ${paper.arxiv}`);
+const sequenceRow = (t, sequence) => section(t, 'sequence' + sequence.id + 'Title', publication(t, sequence, 'sequence', 'researchSequence'),
+  'oeis-' + sequence.id.toLowerCase(), html`OEIS ${sequence.id}`);
 
 export function render(ctx) {
   const { t } = ctx;
   const repo = research.repositories.find(item => item.project === research.id);
   return detailPage(ctx, {
     kicker: 'research', media: project.cover, altKey: 'researchImageAlt',
-    spec: projectFacts(t, project),
+    spec: facts(t, [['specKind', localized(research.facts.kind)], ['specStack', research.facts.stack.join(' · ')], ['specWhere', localized(research.facts.where)]]),
     actions: [action(t, repo.url, 'researchRepoLink'), action(t, research.zenodo.url, 'researchZenodoLink')],
-    // The programme and how to reproduce it share the first row; each paper has its own.
-    body: folds([
-      section(t, 'researchProgramName', html`<p>${label(t, 'researchProgramSummary')}</p>
-    <h3 id="riproducibilita">${label(t, 'researchReproTitle')}</h3>
-    <p>${label(t, 'researchReproText')}</p>`, 'ringmin'),
-      ...research.papers.map(paper => publication(t, paper)),
-    ]),
+    body: folds([seriesRow(t), ...others.map(paper => paperRow(t, paper)), ...research.sequences.map(sequence => sequenceRow(t, sequence))]),
   });
 }

@@ -119,15 +119,30 @@ test('featured mods, certificates, research, tutoring and profile have their req
   assert.equal(research.id, 'ringmin');
   string(research.title);
   pair(research.summary);
-  assert.deepEqual(research.papers.map(p => p.arxiv), ['2607.28654', '2609.13630']);
+  assert.deepEqual(research.papers.map(p => p.arxiv), ['2607.28654', '2609.13630', '2612.40716']);
   for (const paper of research.papers) {
-    assert.ok(['I', 'II'].includes(paper.number));
+    // The Ringmin series is numbered; any other paper states its field.
+    if (paper.number) assert.equal(paper.id, paper.number); else pair(paper.field);
+    https(paper.repository);
     string(paper.title);
     pair(paper.summary);
     pair(paper.heading);
     pair(paper.highlight);
     pair(paper.line);
     assert.equal(paper.url, 'https://arxiv.org/abs/' + paper.arxiv);
+  }
+  assert.deepEqual(research.papers.map(p => [p.id, p.number]), [['I', 'I'], ['II', 'II'], ['I3322', undefined]]);
+  pair(research.facts.kind);
+  pair(research.facts.where);
+  research.facts.stack.forEach(string);
+  // Only approved OEIS contributions, with the day of the approval.
+  for (const sequence of research.sequences) {
+    assert.match(sequence.id, /^A\d{6}$/);
+    assert.equal(sequence.url, 'https://oeis.org/' + sequence.id);
+    assert.match(sequence.approved, /^\d{4}-\d{2}-\d{2}$/);
+    https(sequence.repository);
+    string(sequence.title);
+    for (const key of ['heading', 'highlight', 'line', 'summary']) pair(sequence[key]);
   }
   assert.deepEqual(research.repositories.map(r => r.project), ['ringmin', 'power-ringmin']);
   for (const repo of research.repositories) {

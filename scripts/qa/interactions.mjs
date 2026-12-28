@@ -6,6 +6,7 @@ import { options, viewports, visit, withBrowser } from './browser.mjs';
 import { isolateNetwork } from './network.mjs';
 import snapshot from '../../data/nexus-downloads.json' with { type: 'json' };
 import certificates from '../../data/certifications.json' with { type: 'json' };
+import research from '../../data/research.json' with { type: 'json' };
 import tutoring from '../../data/tutoring.json' with { type: 'json' };
 import italianCopy from '../../data/i18n/it.json' with { type: 'json' };
 import englishCopy from '../../data/i18n/en.json' with { type: 'json' };
@@ -195,14 +196,14 @@ async function checkPickers(page) {
       }
     }
   }
-  // Research (V5): the paper count is the same tile; the two papers are project cards in a rail,
+  // Research (V5): the paper count is the same tile; the papers and the OEIS contributions are project cards in a rail,
   // side by side on a phone like the other tabs, ending with the same buttons.
   await page.locator('#tab-research').click();
   await checkTiles(page.locator('#panel-research'), 'research');
   await checkCardButtons(page.locator('#panel-research .rail-papers'), 'research');
   const papers = await page.locator('#panel-research .rail-papers .card').evaluateAll(cards => cards.map(card => card.getBoundingClientRect()).map(box => ({ top: box.top, width: box.width })));
-  assert.equal(papers.length, 2);
-  assert.ok(Math.abs(papers[0].top - papers[1].top) < 1, 'The papers sit side by side');
+  assert.equal(papers.length, research.papers.length + research.sequences.length);
+  assert.ok(papers.every(card => Math.abs(card.top - papers[0].top) < 1), 'The papers sit side by side');
   const row = await page.locator('#panel-research .rail-track').evaluate(node => node.clientWidth);
   if (page.viewportSize().width < 600) assert.ok(papers[0].width / row <= .8 && papers[0].width / row > .7, 'phone paper card ' + papers[0].width / row);
   else if (page.viewportSize().width >= 1000) assert.ok(Math.abs(papers[0].width - (row - 48) / 4) < 2, 'paper card width ' + papers[0].width);

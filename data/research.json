@@ -2,37 +2,55 @@
   "id": "ringmin",
   "title": "Ringmin",
   "summary": {
-    "it": "Ringmin studia il problema del cerchio centrale minimo. I due paper affrontano rispettivamente i casi finiti certificati e la teoria asintotica globale.",
-    "en": "Ringmin asks how small the central circle can be. The first paper certifies solutions for finite cases. The second describes what happens as the number of circles grows."
+    "it": "Ringmin chiede quanto può essere piccolo il cerchio al centro di un anello di cerchi. Il primo paper certifica le soluzioni dei casi finiti, il secondo descrive cosa succede quando il numero di cerchi cresce.",
+    "en": "Ringmin asks how small the circle at the centre of a ring of circles can be. The first paper certifies solutions for finite cases. The second describes what happens as the number of circles grows."
+  },
+  "facts": {
+    "kind": {
+      "it": "Matematica e fisica",
+      "en": "Maths and physics"
+    },
+    "stack": [
+      "Python",
+      "PARI/GP"
+    ],
+    "where": {
+      "it": "arXiv, OEIS, GitHub e Zenodo",
+      "en": "arXiv, OEIS, GitHub, Zenodo"
+    }
   },
   "papers": [
     {
+      "id": "I",
       "number": "I",
       "arxiv": "2607.28654",
-      "title": "Minimum central circles: chain order, seam obstructions, and exact finite certification",
+      "title": "Exact global bounds for minimum central circles with prescribed integer radii",
       "url": "https://arxiv.org/abs/2607.28654",
+      "repository": "https://github.com/falker47/ringmin",
       "heading": {
         "it": "Certificazione esatta dei casi finiti",
         "en": "Exact certification of the finite cases"
       },
       "highlight": {
-        "it": "Ottimo globale certificato per ogni n da 3 a 14, con limiti razionali distanti meno di 10⁻¹¹.",
-        "en": "Certified global optimum for every n from 3 to 14, with rational bounds less than 10⁻¹¹ apart."
+        "it": "Ottimo globale certificato per ogni n da 3 a 14, tra due limiti razionali distanti 10⁻¹¹.",
+        "en": "Certified global optimum for every n from 3 to 14, between two rational bounds 10⁻¹¹ apart."
       },
       "line": {
-        "it": "Ordine ottimo della catena, ostruzioni di cucitura classificate per k = 1, 2, 3 e certificati che non dipendono dalla virgola mobile.",
-        "en": "Optimal chain order, seam obstructions classified for k = 1, 2, 3, and certificates that do not depend on floating point."
+        "it": "Il metodo vale per qualsiasi lista di almeno tre raggi interi distinti e certifica anche i quadrati 1², …, n², sempre per n da 3 a 14.",
+        "en": "The method works for any list of at least three distinct integer radii and also certifies the squares 1², …, n², again for n from 3 to 14."
       },
       "summary": {
-        "it": "Riduce il problema di ordinamento a un TSP Supnick/anti-Monge; certificati espliciti e un verificatore indipendente rendono i risultati riproducibili.",
-        "en": "The paper reduces circle ordering to a Supnick/anti-Monge traveling salesman problem. Explicit certificates and an independent verifier let readers reproduce the results."
+        "it": "Riduce il problema di ordinamento a un TSP Supnick/anti-Monge e classifica le ostruzioni di cucitura per k = 1, 2, 3. I certificati non dipendono dalla virgola mobile e un verificatore indipendente rende i risultati riproducibili.",
+        "en": "The paper reduces circle ordering to a Supnick/anti-Monge traveling salesman problem and classifies the seam obstructions for k = 1, 2, 3. The certificates do not depend on floating point and an independent verifier lets readers reproduce the results."
       }
     },
     {
+      "id": "II",
       "number": "II",
       "arxiv": "2609.13630",
-      "title": "Minimum central circles: an effective characterization of the global asymptotic constant",
+      "title": "The minimum central circle for prescribed radius profiles",
       "url": "https://arxiv.org/abs/2609.13630",
+      "repository": "https://github.com/falker47/ringmin",
       "heading": {
         "it": "La costante asintotica globale",
         "en": "The global asymptotic constant"
@@ -42,12 +60,64 @@
         "en": "R*(n) = C* n² + o(n²), with C* computable to any precision."
       },
       "line": {
-        "it": "Programmi lineari finiti racchiudono C* in un intervallo stretto a piacere; il limite inferiore esplicito supera 1/8.",
-        "en": "Finite linear programs enclose C* in an arbitrarily narrow interval; the explicit lower bound exceeds 1/8."
+        "it": "Programmi lineari finiti racchiudono C* in un intervallo stretto a piacere. I limiti espliciti del paper sono 0,1405694688 < C* < 0,140958576058.",
+        "en": "Finite linear programs enclose C* in an arbitrarily narrow interval. The explicit bounds in the paper are 0.1405694688 < C* < 0.140958576058."
       },
       "summary": {
-        "it": "Caratterizza C* tramite programmi lineari finiti su parole bilanciate con un bound d’errore rigoroso che tende a zero. Restano aperti una forma chiusa elementare e un algoritmo di valutazione efficiente.",
-        "en": "Finite linear programs on balanced words characterize C* with a rigorous error bound that tends to zero. Finding an elementary closed form or an efficient way to evaluate C* remains open."
+        "it": "Il teorema vale per qualsiasi profilo limitato di raggi e il coefficiente dipende solo da come i raggi sono distribuiti. Con i quadrati 1², …, n² il raggio minimo cresce come n³, con un coefficiente tra 0,0881 e 0,0886. Restano aperti un modo efficiente di valutare i programmi lineari e i termini successivi.",
+        "en": "The theorem holds for any bounded radius profile, and the coefficient depends only on how the radii are distributed. For the squares 1², …, n² the minimum radius grows like n³, with a coefficient between 0.0881 and 0.0886. An efficient way to evaluate the linear programs and the next-order terms remain open."
+      }
+    },
+    {
+      "id": "I3322",
+      "arxiv": "2612.40716",
+      "title": "The maximum of the I₃₃₂₂ Bell inequality up to local dimension four is 1/4",
+      "url": "https://arxiv.org/abs/2612.40716",
+      "repository": "https://github.com/falker47/i3322-local-dimension",
+      "field": {
+        "it": "Fisica quantistica",
+        "en": "Quantum physics"
+      },
+      "heading": {
+        "it": "La disuguaglianza di Bell I3322",
+        "en": "The I3322 Bell inequality"
+      },
+      "highlight": {
+        "it": "Fino a dimensione locale quattro il massimo quantistico è 1/4, lo stesso che si ottiene con i qubit.",
+        "en": "Up to local dimension four the quantum maximum is 1/4, the same value that qubits reach."
+      },
+      "line": {
+        "it": "Un valore sopra 1/4 certifica quindi un entanglement più ampio, con numero di Schmidt almeno cinque. La prima dimensione che supera 1/4 è compresa tra 5 e 12.",
+        "en": "A value above 1/4 therefore certifies larger entanglement, with Schmidt number at least five. The first dimension that exceeds 1/4 lies between 5 and 12."
+      },
+      "summary": {
+        "it": "I₃₃₂₂ è la disuguaglianza di Bell più semplice dopo CHSH. In dimensione due il valore 1/4 era già dimostrato da Pauwels, mentre per tre e quattro la prova si appoggia a due certificati, di 904 e 8989 box, che un programma controlla in aritmetica esatta. Dimostrazioni e programmi sono stati prodotti con Claude sotto la mia direzione, come dichiarato nel paper, e ho ricontrollato a mano tutti gli argomenti.",
+        "en": "I₃₃₂₂ is the simplest Bell inequality after CHSH. Pauwels had already proved the value 1/4 in dimension two. For three and four the proof rests on two certificates, of 904 and 8989 boxes, that a program checks in exact arithmetic. The proofs and programs were produced with Claude under my direction, as the paper states, and I checked all the arguments by hand."
+      }
+    }
+  ],
+  "sequences": [
+    {
+      "id": "A290667",
+      "url": "https://oeis.org/A290667",
+      "repository": "https://github.com/falker47/oeis-A290667",
+      "approved": "2026-12-23",
+      "title": "Number of asymmetric equicolorable (unrooted) trees with 2*n vertices",
+      "heading": {
+        "it": "Alberi bicolori senza simmetrie",
+        "en": "Asymmetric two-coloured trees"
+      },
+      "highlight": {
+        "it": "La voce ha ora una formula, 27 termini invece di 13 e una tabella fino a n = 100.",
+        "en": "The entry now has a formula, 27 terms instead of 13 and a table up to n = 100."
+      },
+      "line": {
+        "it": "La successione conta gli alberi con 2n vertici, n di un colore e n dell’altro, che non hanno nessuna simmetria.",
+        "en": "The sequence counts the trees with 2n vertices, n of one colour and n of the other, that have no symmetry."
+      },
+      "summary": {
+        "it": "Il metodo è quello usato da N. Pippenger nel 2001 per tutti gli alberi di questo tipo, applicato a quelli asimmetrici. I valori fino a n = 14 sono confermati generando tutti gli alberi, quelli fino a n = 100 con un secondo metodo di calcolo. La formula l’ha proposta Claude sotto la mia supervisione, io ho ripercorso la dimostrazione passo per passo e inviato il contributo.",
+        "en": "The method is the one N. Pippenger used in 2001 for all trees of this kind, applied to the asymmetric ones. The values up to n = 14 are confirmed by generating every tree, those up to n = 100 by a second method of calculation. Claude proposed the formula under my supervision. I went through the proof step by step and submitted the contribution."
       }
     }
   ],
