@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { scenes } from '../../src/partials/scenes.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const sources = join(homedir(), 'sources');
@@ -156,6 +157,17 @@ for (const item of data.uses.items) {
     .webp({ quality: 80, effort: 6 }), '/assets/uses/' + item.id + suffix + '.webp');
   item.image = await cut(item.crop, 240, '');
   item.wide = [await cut(item.wideCrop, 336, '-wide-336'), await cut(item.wideCrop, 640, '-wide')];
+}
+
+// The picture that a shared link to /research/ shows: the scenes of the results (src/partials/scenes.mjs),
+// two by two under one sky. Run this script again after changing a scene or adding a result.
+{
+  const tokens = await readFile(join(root, 'src/styles/tokens.css'), 'utf8');
+  const well = tokens.match(/--well:\s*(#[\da-f]{6});/i)[1];
+  const cells = Object.values(scenes).map((draw, i) => draw({ copy: { it: {} } })
+    .replace('<svg ', `<svg x="${i % 2 * 580 + 40}" y="${Math.floor(i / 2) * 310 + 14}" width="540" height="304" `).replaceAll('var(--well)', well));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="${well}"/>${cells.join('')}</svg>`;
+  await store(sharp(Buffer.from(svg)).png({ palette: true, colours: 128, effort: 10 }), '/assets/research/results-1200.png');
 }
 
 const total = [...assets.values()].reduce((sum, bytes) => sum + bytes.length, 0);

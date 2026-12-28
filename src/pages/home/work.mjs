@@ -9,9 +9,7 @@ import { img } from '../../lib/media.mjs';
 import { aggregateRating, formatScore } from '../../lib/rating.mjs';
 import { actionLink, label, localized, primaryCta } from '../../partials/components.mjs';
 import { brand } from '../../partials/icons.mjs';
-import { bellScene } from '../../partials/i3322.mjs';
-import { chart, configurations, constantRange } from '../../partials/ringmin.mjs';
-import { treeScene } from '../../partials/trees.mjs';
+import { scenes } from '../../partials/scenes.mjs';
 
 // "I miei progetti": every project lives here. All groups are rendered at build
 // time; the client only shows one tab and one category at a time.
@@ -122,34 +120,21 @@ function nexusTotal(t) {
   return html`<a class="result nexus-total" href="${featured.profile}">${brand('nexusmods')}<span class="result-body"><strong class="result-value" data-i18n="moddingNumber">${t('moddingNumber')}</strong><span class="result-label">${label(t, 'factDownloads')}</span></span><span class="result-arrow" aria-hidden="true">↗</span></a>`;
 }
 
-// Paper II states the certified interval for C* in its meta line, in the reader's number format.
-function constantLine() {
-  const [it, en] = [constantRange('it'), constantRange('en')];
-  return html` · <span class="paper-bound">C* ∈ [<span data-text-it="${it[0]}" data-text-en="${en[0]}">${it[0]}</span>; <span data-text-it="${it[1]}" data-text-en="${en[1]}">${it[1]}</span>]</span>`;
-}
-
-// V5: a paper is a project card: its drawing as the cover, "Paper I" (the Ringmin series) or its field
-// and the arXiv number in the meta line, the result as the summary, arXiv and GitHub at the foot.
-// A published OEIS contribution is the same card with its sequence number.
-function resultCard(t, item, { key, figure, kind, source, platform }) {
-  const title = item.number ? 'Paper ' + item.number : source;
-  return html`<li class="card paper-card"><div class="card-cover paper-figure">${raw(figure)}</div>
+// V5: a paper is a project card: its scene as the cover, its field and the arXiv number in the meta
+// line, the result as the summary, arXiv and GitHub at the foot. A published OEIS contribution is the
+// same card with its sequence number.
+function resultCard(ctx, item, { key, kind, source, platform }) {
+  const { t } = ctx;
+  return html`<li class="card paper-card"><div class="card-cover paper-figure">${raw(scenes[item.id](ctx))}</div>
 <div class="card-body"><h4>${label(t, key + item.id + 'Title')}</h4>
 <p class="card-meta"><span class="card-kind">${kind}</span><span class="card-stack">${source}</span></p>
 <p class="card-summary">${label(t, key + item.id + 'Highlight')}</p>
-<p class="card-links">${raw(actionLink(item.url, platform, { title }))}
-${raw(actionLink(item.repository, 'GitHub', { title }))}</p></div></li>`;
+<p class="card-links">${raw(actionLink(item.url, platform, { title: source }))}
+${raw(actionLink(item.repository, 'GitHub', { title: source }))}</p></div></li>`;
 }
 
-const paperFigures = { I: configurations, II: chart, I3322: bellScene };
-const sequenceFigures = { A290667: treeScene };
-const paperCard = (ctx, paper) => resultCard(ctx.t, paper, {
-  key: 'paper', figure: paperFigures[paper.id](ctx), platform: 'arXiv', kind: paper.number ? 'Paper ' + paper.number : localized(paper.field),
-  source: raw(html`arXiv ${paper.arxiv}${raw(paper.id === 'II' ? constantLine() : '')}`),
-});
-const sequenceCard = (ctx, sequence) => resultCard(ctx.t, sequence, {
-  key: 'sequence', figure: sequenceFigures[sequence.id](ctx), platform: 'OEIS', kind: label(ctx.t, 'oeisKind'), source: sequence.id,
-});
+const paperCard = (ctx, paper) => resultCard(ctx, paper, { key: 'paper', platform: 'arXiv', kind: localized(paper.field), source: 'arXiv ' + paper.arxiv });
+const sequenceCard = (ctx, sequence) => resultCard(ctx, sequence, { key: 'sequence', platform: 'OEIS', kind: label(ctx.t, 'oeisKind'), source: sequence.id });
 
 const star = '<svg viewBox="0 0 24 24"><path d="m12 2.5 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>';
 function ratingCard(copy, rating, logo) {

@@ -2,23 +2,26 @@ import projects from '../../data/projects.json' with { type: 'json' };
 import research from '../../data/research.json' with { type: 'json' };
 import { html, raw } from '../lib/html.mjs';
 import { label, localized } from '../partials/components.mjs';
-import { action, detailPage, facts, folds, section } from '../partials/detail-page.mjs';
-import { bellScene } from '../partials/i3322.mjs';
-import { treeScene } from '../partials/trees.mjs';
+import { action, crumb } from '../partials/detail-page.mjs';
+import { sceneAgain } from '../partials/islet.mjs';
+import { chart, configurations } from '../partials/ringmin.mjs';
+import { scenes } from '../partials/scenes.mjs';
 
 const project = projects.find(item => item.id === research.id);
 const repository = research.repositories.find(item => item.project === research.id).url;
 
 export const page = {
   path: project.page, titleKey: 'researchPageTitle', descriptionKey: 'researchPageLead',
-  image: project.cover.variants.at(-1).src, type: 'CollectionPage', accent: 'research', render,
+  styles: ['/styles/detail.css', '/styles/research.css'],
+  // The four scenes in one picture (scripts/tools/make-images.mjs).
+  image: '/assets/research/results-1200.png', type: 'CollectionPage', accent: 'research', render,
   entities: (_url, author) => [
     ...research.papers.map(paper => ({
       '@type': 'ScholarlyArticle', '@id': paper.url + '#article',
       headline: paper.title, identifier: 'arXiv:' + paper.arxiv,
       datePublished: '20' + paper.arxiv.slice(0, 2), url: paper.url, sameAs: paper.url, author,
     })),
-    // The code and its archived release, both linked on the page.
+    // The Ringmin code and its archived release, both linked in the panels of its papers.
     {
       '@type': 'SoftwareSourceCode', '@id': repository + '#code', name: research.title, codeRepository: repository,
       programmingLanguage: project.stack, identifier: research.zenodo.url, sameAs: research.zenodo.url, author,
@@ -26,44 +29,68 @@ export const page = {
   ],
 };
 
-// A result: what it says, a second line, then the original title with its link and a longer summary.
-// The Ringmin code is linked at the top of the page, any other here. A result with a scene on its card
-// shows it here too: its second line may refer to it.
-const scenes = { I3322: bellScene, A290667: treeScene };
-function publication(ctx, item, home, key) {
-  const { t } = ctx, scene = scenes[item.id];
-  return html`<div class="detail-paper">
-    ${scene ? raw(html`<div class="detail-scene">${raw(scene(ctx))}</div>`) : ''}
-    <p class="detail-result">${label(t, home + item.id + 'Highlight')}</p>
-    <p>${label(t, home + item.id + 'Line')}</p>
-    <p class="detail-source" lang="en"><a href="${item.url}">${label(t, key + item.id + 'Title')} <span aria-hidden="true">↗</span></a></p>
-    <p>${label(t, key + item.id + 'Summary')}</p>
-    ${item.repository === repository ? '' : raw(html`<p>${raw(action(t, item.repository, 'researchCodeLink'))}</p>`)}
-  </div>`;
-}
-const paperText = (ctx, paper) => publication(ctx, paper, 'paper', 'researchPaper');
+// What the page shows of a result, a paper or a published OEIS contribution alike: the anchor of its panel,
+// the keys of its texts (home: those of its card), its two labels and the figure beside its text, either
+// the certified data or its scene again, larger.
+const figures = {
+  I: { draw: configurations, caption: 'ringminGridCaption' },
+  II: { draw: chart, caption: 'ringminChartCaption' },
+  I3322: { draw: ({ copy }) => sceneAgain({ copy, key: 'i3322SceneLabel' }) },
+  A290667: { draw: ({ copy }) => sceneAgain({ copy, key: 'treesLabel' }) },
+};
+export const results = [
+  ...research.papers.map(paper => ({
+    ...paper, anchor: 'paper-' + paper.id.toLowerCase(), home: 'paper' + paper.id, key: 'researchPaper' + paper.id,
+    kind: () => localized(paper.field), source: 'arXiv ' + paper.arxiv, series: paper.number && research.title + ' ' + paper.number,
+  })),
+  ...research.sequences.map(sequence => ({
+    ...sequence, anchor: 'oeis-' + sequence.id.toLowerCase(), home: 'sequence' + sequence.id, key: 'researchSequence' + sequence.id,
+    kind: t => label(t, 'oeisKind'), source: sequence.id,
+  })),
+];
 
-// One row for each line of research, so the closed page fits the first screen: the Ringmin series with
-// its papers under their own headings and links (#paper-i, #paper-ii), then every other paper and every
-// published OEIS contribution, titled as in the Research tab of the home.
-const series = research.papers.filter(paper => paper.number), others = research.papers.filter(paper => !paper.number);
-const seriesRow = ctx => section(ctx.t, 'researchProgramName', html`<p>${label(ctx.t, 'researchProgramSummary')}</p>
-    ${raw(series.map(paper => html`<h3 id="paper-${paper.id.toLowerCase()}">Paper ${paper.number}. ${label(ctx.t, 'paper' + paper.id + 'Title')}</h3>
-    ${raw(paperText(ctx, paper))}`).join('\n'))}
-    <h3 id="riproducibilita">${label(ctx.t, 'researchReproTitle')}</h3>
-    <p>${label(ctx.t, 'researchReproText')}</p>`, 'ringmin', html`${research.title} · ${series.length} ${label(ctx.t, 'papersLabel')}`);
-const paperRow = (ctx, paper) => section(ctx.t, 'paper' + paper.id + 'Title', paperText(ctx, paper), 'paper-' + paper.id.toLowerCase(),
-  html`${localized(paper.field)} · arXiv ${paper.arxiv}`);
-const sequenceRow = (ctx, sequence) => section(ctx.t, 'sequence' + sequence.id + 'Title', publication(ctx, sequence, 'sequence', 'researchSequence'),
-  'oeis-' + sequence.id.toLowerCase(), html`OEIS ${sequence.id}`);
+// The results side by side, all the same size: the scene, the title, where it is published and what it says.
+// The link of the title covers the whole tile and opens the panel below.
+function tile(ctx, item) {
+  const { t } = ctx;
+  return html`<li class="result-tile"><div class="tile-scene" aria-hidden="true">${raw(scenes[item.id](ctx))}</div>
+<div class="tile-body"><h2><a href="#${item.anchor}">${label(t, item.home + 'Title')}</a></h2>
+<p class="tile-meta"><span>${item.kind(t)}</span> <span class="tile-source">${item.source}</span> <span class="tile-arrow" aria-hidden="true">↓</span></p>
+<p class="tile-text">${label(t, item.home + 'Highlight')}</p>
+<p class="tile-more" aria-hidden="true">${label(t, 'openResult')} ↓</p></div></li>`;
+}
+
+// One result in full. research.css shows a panel only while the address points at it or inside it, so it
+// opens without scripts, can be linked and closes with the browser's back. Two addresses of the earlier
+// page, #ringmin and #riproducibilita, open the first paper of the series.
+function panel(ctx, item) {
+  const { t } = ctx, figure = figures[item.id];
+  const ringmin = item.repository === repository, first = ringmin && item === results.find(other => other.repository === repository);
+  return html`<section class="result-panel" id="${item.anchor}" aria-labelledby="${item.anchor}-title">
+<div class="panel-head"${raw(first ? ' id="ringmin"' : '')}><div><h2 id="${item.anchor}-title">${label(t, item.home + 'Title')}</h2>
+<p class="tile-meta"><span>${item.kind(t)}${item.series ? ' · ' + item.series : ''}</span> <span class="tile-source">${item.source}</span></p></div>
+<a class="detail-link panel-close" href="#risultati">${label(t, 'closeResult')} <span aria-hidden="true">×</span></a></div>
+<div class="panel-body">
+<p class="panel-result">${label(t, item.home + 'Highlight')}</p>
+<p>${label(t, item.home + 'Line')}</p>
+<figure class="panel-figure"><div class="panel-drawing">${raw(figure.draw(ctx))}</div>${figure.caption ? raw(html`<figcaption>${label(t, figure.caption)}</figcaption>`) : ''}</figure>
+<p class="detail-source" lang="en"><a href="${item.url}">${label(t, item.key + 'Title')} <span aria-hidden="true">↗</span></a></p>
+<p>${label(t, item.key + 'Summary')}</p>
+<div class="detail-links"${raw(first ? ' id="riproducibilita"' : '')}>${raw(ringmin
+    ? action(t, repository, 'researchRepoLink') + action(t, research.zenodo.url, 'researchZenodoLink')
+    : action(t, item.repository, 'researchCodeLink'))}</div>
+</div></section>`;
+}
 
 export function render(ctx) {
-  const { t } = ctx;
-  const repo = research.repositories.find(item => item.project === research.id);
-  return detailPage(ctx, {
-    kicker: 'research', media: project.cover, altKey: 'researchImageAlt',
-    spec: facts(t, [['specKind', localized(research.facts.kind)], ['specStack', research.facts.stack.join(' · ')], ['specWhere', localized(research.facts.where)]]),
-    actions: [action(t, repo.url, 'researchRepoLink'), action(t, research.zenodo.url, 'researchZenodoLink')],
-    body: folds([seriesRow(ctx), ...others.map(paper => paperRow(ctx, paper)), ...research.sequences.map(sequence => sequenceRow(ctx, sequence))]),
-  });
+  const { route, t } = ctx;
+  return html`<main id="main" tabindex="-1" class="detail-page">
+${raw(crumb(ctx))}
+<div class="research-top"><h1 id="page-title">${label(t, route.headingKey)}</h1>
+<p class="detail-lead">${label(t, route.descriptionKey)}</p></div>
+<ul class="result-tiles" id="risultati">
+${raw(results.map(item => tile(ctx, item)).join('\n'))}
+</ul>
+${raw(results.map(item => panel(ctx, item)).join('\n'))}
+</main>`;
 }

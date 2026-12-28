@@ -598,6 +598,54 @@ async function home(page, origin, lang) {
   await checkLiveNexus(page, origin, lang);
 }
 
+// Research: four tiles of one size, each opening its own panel under the header; one panel at a time, closed
+// by its link or by the browser's back, with the earlier addresses still working. It is all links and CSS,
+// so it works without scripts too.
+async function researchPage(page, origin, lang) {
+  // The check of the menu ends with a click on the page, which may have opened a tile.
+  await page.goto('about:blank');
+  await visit(page, origin, '/research/', lang);
+  const open = () => page.locator('.result-panel:visible').evaluateAll(panels => panels.map(panel => panel.id));
+  const tiles = await page.locator('.result-tile').evaluateAll(items => items.map(item => item.getBoundingClientRect()).map(box => [Math.round(box.width), Math.round(box.height)]));
+  assert.equal(tiles.length, research.papers.length + research.sequences.length);
+  for (const [width, height] of tiles) assert.ok(Math.abs(width - tiles[0][0]) <= 1 && height >= 44, 'Every result has the same width');
+  assert.deepEqual(await open(), [], 'The page opens on the tiles alone');
+  const links = page.locator('.result-tile h2 a');
+  const ids = await links.evaluateAll(items => items.map(item => item.hash.slice(1)));
+  for (const [index, id] of ids.entries()) {
+    // A click anywhere on the tile: here its picture.
+    await page.locator('.result-tile').nth(index).scrollIntoViewIfNeeded();
+    const box = await page.locator('.tile-scene').nth(index).boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * .7);
+    await page.waitForFunction(target => location.hash === '#' + target, id);
+    assert.deepEqual(await open(), [id], 'One panel at a time');
+    const { top, bottom } = await page.locator('#' + id + '-title').evaluate(node => { const { top, bottom } = node.getBoundingClientRect(); return { top, bottom }; });
+    assert.ok(top >= 64 && bottom <= page.viewportSize().height, id + ': its title is in view under the header (' + Math.round(top) + ' px)');
+    const drawing = await page.locator('#' + id + ' .panel-drawing').evaluate(node => { const { width, height } = node.firstElementChild.getBoundingClientRect(); return { width, height }; });
+    assert.ok(drawing.width > 200 && drawing.height > 100, id + ': its figure is drawn');
+    await page.locator('#' + id + ' .panel-close').click();
+    assert.deepEqual(await open(), [], 'The link closes the panel');
+    assert.ok(await page.locator('.result-tile').first().evaluate(node => node.getBoundingClientRect().top) >= 64, 'and goes back to the tiles');
+  }
+  await links.first().focus();
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await open(), [ids[0]], 'The keyboard opens a result');
+  await page.goBack();
+  assert.deepEqual(await open(), [], 'Back closes it');
+  for (const [hash, id] of [['#ringmin', 'paper-i'], ['#riproducibilita', 'paper-i'], ['#paper-ii', 'paper-ii']]) {
+    await page.goto('about:blank'); // else only the fragment changes, with no new load
+    await visit(page, origin, '/research/' + hash, lang);
+    assert.deepEqual(await open(), [id], hash + ' opens its result');
+  }
+  const context = await page.context().browser().newContext({ viewport: page.viewportSize(), javaScriptEnabled: false, serviceWorkers: 'block' });
+  try {
+    const still = await context.newPage();
+    await still.goto(origin + '/research/');
+    await still.locator('.result-tile h2 a').nth(2).click();
+    assert.deepEqual(await still.locator('.result-panel:visible').count(), 1, 'A result opens without scripts');
+  } finally { await context.close(); }
+}
+
 async function guide(page) {
   const preview = page.locator('#preview-state');
   for (const state of ['hover', 'focus', 'selected', 'disabled', 'default']) {
@@ -653,7 +701,8 @@ await withBrowser(async (browser, origin) => {
           await checkOpening(browser, origin, viewport);
           if (viewport.width < 600) await checkOpening(browser, origin, { width: 390, height: 664 });
         }
-      } else if (route === '/styleguide/') await guide(page);
+      } else if (route === '/research/') await researchPage(page, origin, lang);
+      else if (route === '/styleguide/') await guide(page);
       verifyNetwork();
       assert.deepEqual(errors, []);
       checks.push({ route, lang, width: viewport.width, targets: '>=44px', result: 'pass' });

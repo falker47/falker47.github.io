@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { auditRoutes } from './audit-routes.mjs';
-import { homeStates, options, qaRequire, viewports, visit, visitReviewState, withBrowser } from './browser.mjs';
+import { homeStates, options, qaRequire, resultStates, viewports, visit, visitReviewState, withBrowser } from './browser.mjs';
 import { isolateNetwork } from './network.mjs';
 import { localPath, siteRoot } from './serve.mjs';
 
 const { out, langs } = await options();
 const { routes } = await auditRoutes();
-const sections = homeStates;
+const sections = [...homeStates, ...resultStates];
 const held = new Set(routes.filter(route => route.stub).map(route => route.path));
 const sharp = qaRequire('sharp');
 const assets = new Map();

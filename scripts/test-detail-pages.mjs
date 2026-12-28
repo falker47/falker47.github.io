@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import research from '../data/research.json' with { type: 'json' };
 import projects from '../data/projects.json' with { type: 'json' };
 import { origin, routes } from '../src/routes.mjs';
+import { results } from '../src/pages/research.mjs';
 import { footerLinks } from '../src/partials/footer.mjs';
 import { tallDesktop } from '../src/partials/detail-page.mjs';
 import { tags } from './qa/site.mjs';
@@ -18,7 +19,7 @@ function pageAt(path) {
 }
 
 test('detail pages publish a priority picture, a canonical author and working return links', () => {
-  for (const path of ['/research/', '/projects/prof-gecko/', '/projects/camaleonte/', '/uses/']) {
+  for (const path of ['/projects/prof-gecko/', '/projects/camaleonte/', '/uses/']) {
     const { source, elements, graph } = pageAt(path);
     const images = elements.filter(el => el.name === 'img' && el.attrs.fetchpriority === 'high');
     assert.equal(images.length, 1, path);
@@ -58,7 +59,6 @@ test('the research articles and sequences preserve their identifiers, summaries 
     assert.equal(article.author['@id'], origin + '/#person');
     const key = 'researchPaper' + paper.id, home = 'paper' + paper.id;
     for (const lang of ['it', 'en']) {
-      assert.equal(copy[lang].researchProgramSummary, research.summary[lang]);
       assert.equal(copy[lang][key + 'Title'], paper.title);
       assert.equal(copy[lang][key + 'Summary'], paper.summary[lang]);
       // The same three texts as the Research tab of the home.
@@ -77,13 +77,44 @@ test('the research articles and sequences preserve their identifiers, summaries 
   for (const item of [...research.papers, ...research.sequences]) for (const url of [item.url, item.repository]) assert.ok(links.includes(url), url);
 });
 
+test('the research page gives every result the same tile and a panel of its own', () => {
+  const { source, elements, graph } = pageAt('/research/');
+  assert.equal(graph.find(item => item.url === origin + '/research/').author['@id'], origin + '/#person');
+  assert.equal(source.match(/<nav class="detail-crumbs"[^>]*><a href="([^"]+)">/)?.[1], '/#progetti');
+  const items = [...research.papers, ...research.sequences];
+  assert.deepEqual(results.map(item => item.id), items.map(item => item.id));
+  // The tiles: a hidden picture, one link on the title, the same parts in the same order for each result.
+  const tiles = [...source.matchAll(/<li class="result-tile">([^]*?)<\/li>/g)].map(match => match[1]);
+  assert.equal(tiles.length, items.length);
+  const shape = markup => tags(markup.replace(/<svg\b[^]*?<\/svg>/, '<svg></svg>')).map(node => node.name + '.' + (node.attrs.class ?? '')).filter(name => name !== 'span.').join(' ');
+  for (const [index, tile] of tiles.entries()) {
+    assert.match(tile, /^<div class="tile-scene" aria-hidden="true"><svg class="scene"/, items[index].id + ' picture');
+    assert.deepEqual([...tile.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]), ['#' + results[index].anchor]);
+    assert.equal(shape(tile), shape(tiles[0]), items[index].id + ' has the parts of the others');
+  }
+  assert.ok(!elements.some(el => el.name === 'img' && /ringmin/.test(el.attrs.src)), 'no result gives the page its cover');
+  // The panels: named by their heading, with the way back to the tiles, the source and the code.
+  const panels = [...source.matchAll(/<section class="result-panel" id="([\w-]+)" aria-labelledby="\1-title">([^]*?)<\/section>/g)];
+  assert.deepEqual(panels.map(match => match[1]), ['paper-i', 'paper-ii', 'paper-i3322', 'oeis-a290667']);
+  for (const [index, [, id, markup]] of panels.entries()) {
+    const item = items[index], links = [...markup.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(links, ['#risultati', item.url, item.repository, ...(item.number ? [research.zenodo.url] : [])], id + ' links');
+    assert.match(markup, /<figure class="panel-figure"><div class="panel-drawing"><(?:svg|div) [^>]*role="img"[^>]* aria-label="[^"]+"/, id + ' figure');
+  }
+  // Addresses of the earlier page still open a panel.
+  for (const id of ['ringmin', 'riproducibilita']) assert.ok(panels[0][2].includes(' id="' + id + '"'), '#' + id);
+  const css = readFileSync(new URL('../src/styles/research.css', import.meta.url), 'utf8');
+  assert.match(css, /\.result-panel \{ display: none;/);
+  assert.match(css, /\.result-panel:is\(:target, :has\(:target\)\) \{ display: block; \}/);
+  assert.equal(elements.find(el => el.attrs.property === 'og:image').attrs.content, origin + '/assets/research/results-1200.png');
+});
+
 test('project covers and public app links match the source catalogue', () => {
-  for (const id of ['ringmin', 'prof-gecko', 'camaleonte']) {
+  for (const id of ['prof-gecko', 'camaleonte']) {
     const project = projects.find(item => item.id === id);
     const { elements } = pageAt(project.page);
     const image = elements.find(el => el.attrs.fetchpriority === 'high');
     for (const lang of ['it', 'en']) assert.equal(image.attrs['data-alt-' + lang], project.cover.alt[lang]);
-    if (id === 'ringmin') continue;
     const external = elements.filter(el => el.name === 'a').map(el => el.attrs.href);
     for (const link of project.links) assert.ok(external.includes(link.url), link.url);
     if (id === 'prof-gecko') assert.ok(!external.some(href => /github\.com\/[^/]+\/prof-gecko/i.test(href)));

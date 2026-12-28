@@ -35,7 +35,7 @@ function configuration(optimum) {
   return html`<div class="rm-cell"><svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><circle class="rm-centre" r="${fixed(optimum.R_float64 * scale)}"/>${raw(outer)}</svg><span>n=${optimum.n}</span></div>`;
 }
 
-/** Paper I: the twelve certified configurations, six by two (four columns on a phone). */
+/** Paper I: the twelve certified configurations, six by two (four by three on a phone). */
 export function configurations({ copy }) {
   return html`<div class="rm-grid" role="img" data-label="ringminGridLabel" aria-label="${copy.it.ringminGridLabel}">${raw(data.optima.map(configuration).join(''))}</div>`;
 }

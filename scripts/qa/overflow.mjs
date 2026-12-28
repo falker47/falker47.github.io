@@ -5,12 +5,12 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { routes } from '../../src/routes.mjs';
-import { homeStates, options, visitReviewState, withBrowser } from './browser.mjs';
+import { homeStates, options, resultStates, visitReviewState, withBrowser } from './browser.mjs';
 import { isolateNetwork } from './network.mjs';
 
 const { out, langs } = await options();
 const widths = [360, 390, 768, 1024, 1440];
-const pages = [...routes.map(route => route.path), ...homeStates];
+const pages = [...routes.map(route => route.path), ...homeStates, ...resultStates];
 const rows = [];
 await withBrowser(async (browser, origin) => {
   for (const width of widths) for (const lang of langs) {

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import redirectMap from '../../data/redirects.json' with { type: 'json' };
+import { results } from '../../src/pages/research.mjs';
 import { startServer } from './serve.mjs';
 
 const qaDir = process.env.QA_TOOLS_DIR || join(homedir(), 'qa-tools');
@@ -53,6 +54,8 @@ export async function visit(page, origin, route, lang, bilingualFallback = false
 
 // Home states for review. A fragment opens its section; "#tab-…" also selects that tab.
 export const homeStates = ['/#chi-sono', '/#progetti', '/#tab-modding', '/#ricerca', '/#tab-teaching', '/#certificazioni'];
+// The research page with each of its results open.
+export const resultStates = results.map(item => '/research/#' + item.anchor);
 
 /** Open a home state as a visitor would: the certificate fragment is captured with its viewer open. */
 export async function visitReviewState(page, origin, route, lang, stub = false) {

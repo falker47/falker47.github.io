@@ -284,30 +284,9 @@ a.result:hover .result-label {color:var(--paper)}
 .mod-stats {display:flex;align-items:baseline;gap:6px;margin:4px 0 0;font:13px/20px var(--sans);color:var(--muted)}
 .mod-stats strong {font:400 20px/1 var(--serif);color:var(--paper)}
 
-/* V5: the papers are project cards in a rail; the drawing is the cover. On a phone the card is 78%
-   of the row: a thin padding keeps the chart labels at 11 px or more. */
-.paper-figure {display:flex;align-items:center;justify-content:center;min-height:0;padding:8px;border-bottom:1px solid var(--rule)}
-.rm-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 4px;width:100%}
-.rm-cell {display:flex;flex-direction:column;align-items:center;gap:2px;font:11px/1 var(--mono);color:var(--muted);white-space:nowrap}
-.rm-cell svg {display:block;width:100%;height:auto;aspect-ratio:1}
-.rm-centre {fill:color-mix(in srgb,var(--stroke) 18%,var(--well));stroke:var(--blue);stroke-width:1}
-.rm-circle {fill:var(--surface);stroke:var(--stroke);stroke-width:.9}
-.rm-floating {fill:none;stroke:#f0a35e;stroke-width:.9;stroke-dasharray:2 1.6}
-.rm-chart {display:block;width:auto;height:100%;max-width:100%}
-.rm-label {font:500 15px var(--sans);fill:var(--muted)}
-.rm-key {font-weight:600;font-size:16px;fill:var(--blue)}
-.paper-bound {color:var(--blue)}
-.rm-tick {font-size:13px}
-.rm-legend {font-size:12.4px}
-.rm-arc {fill:none;stroke:var(--blue);stroke-dasharray:6 4}
-.rm-limit {fill:var(--blue)}
-.rm-axis {stroke:var(--control-line);stroke-width:1}
-.rm-grid-line {stroke:var(--rule);stroke-width:1}
-.rm-trend {fill:none;stroke:var(--stroke);stroke-width:1;opacity:.45}
-.rm-dot {fill:var(--stroke);stroke:var(--stroke);stroke-width:1.2}
-.rm-dot.rm-open {fill:var(--well)}
-/* A scene (src/partials/islet.mjs) is a picture: it fills the cover, like a project's. */
-.paper-figure:has(.scene) {padding:0}
+/* V5: the papers are project cards in a rail; the scene (src/partials/islet.mjs) fills the cover, like a
+   project's picture. */
+.paper-figure {border-bottom:1px solid var(--rule)}
 .scene {display:block;width:100%;height:100%}
 .research-foot {display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font:14px/1.6 var(--sans);color:var(--muted)}
 .research-foot a {display:inline-flex;align-items:center;gap:6px;color:var(--blue)}
@@ -425,10 +404,6 @@ a.result:hover .result-label {color:var(--paper)}
 .work-tabs button[aria-selected=true] {border-color:Highlight}
 .picker-toggle[aria-pressed=true] {border-color:Highlight;background:Highlight;color:HighlightText}
 .card-links a {box-shadow:none;border-left:1px solid CanvasText}
-.rm-circle,.rm-floating,.rm-centre,.rm-arc,.rm-axis,.rm-grid-line,.rm-trend,.rm-dot {stroke:CanvasText}
-.rm-centre,.rm-circle,.rm-dot.rm-open {fill:Canvas}
-.rm-dot,.rm-limit {fill:CanvasText}
-.rm-label {fill:CanvasText}
 .platform-logo {filter:none}
 .emblem {fill:CanvasText}
 .picker-toggle[aria-pressed=true] .emblem {fill:HighlightText}

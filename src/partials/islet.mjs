@@ -8,12 +8,16 @@ export const ink = '#0b1024';
 export const colours = { violet: '#a98bff', warm: '#ffc64d' };
 const stars = [[22, 22], [58, 48], [96, 16], [131, 34], [187, 20], [226, 40], [262, 14], [301, 46], [12, 88], [309, 96], [146, 158], [176, 166]];
 
+const frame = (copy, key, content) => html`<svg class="scene" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" data-label="${key}" aria-label="${copy.it[key]}">${raw(content)}</svg>`;
+const sceneId = key => 'scene-' + key.replace(/(?:Scene)?Label$/, '');
+
 export function scene({ copy, key, body }) {
-  return html`<svg class="scene" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" data-label="${key}" aria-label="${copy.it[key]}">
-<path d="${stars.map(([x, y]) => `M${x} ${y}h0`).join('')}" stroke="#c9d7e2" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>
-${raw(body)}
-</svg>`;
+  return frame(copy, key, html`<g id="${sceneId(key)}"><path d="${stars.map(([x, y]) => `M${x} ${y}h0`).join('')}" stroke="#c9d7e2" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>
+${raw(body)}</g>`);
 }
+
+/** The same scene once more on a page that already draws it. */
+export const sceneAgain = ({ copy, key }) => frame(copy, key, html`<use href="#${sceneId(key)}"/>`);
 
 /** A floating piece of ground, 100 wide and 44 deep, its grass at y = 0; `at` is an SVG transform. */
 export const islet = (at = '') => html`<g${raw(at && ` transform="${at}"`)} stroke-linejoin="round">

@@ -1,24 +1,6 @@
 {
   "id": "ringmin",
   "title": "Ringmin",
-  "summary": {
-    "it": "Ringmin chiede quanto può essere piccolo il cerchio al centro di un anello di cerchi. Il primo paper certifica le soluzioni dei casi finiti, il secondo descrive cosa succede quando il numero di cerchi cresce.",
-    "en": "Ringmin asks how small the circle at the centre of a ring of circles can be. The first paper certifies solutions for finite cases. The second describes what happens as the number of circles grows."
-  },
-  "facts": {
-    "kind": {
-      "it": "Matematica e fisica",
-      "en": "Maths and physics"
-    },
-    "stack": [
-      "Python",
-      "PARI/GP"
-    ],
-    "where": {
-      "it": "arXiv, OEIS, GitHub e Zenodo",
-      "en": "arXiv, OEIS, GitHub, Zenodo"
-    }
-  },
   "papers": [
     {
       "id": "I",
@@ -27,17 +9,21 @@
       "title": "Exact global bounds for minimum central circles with prescribed integer radii",
       "url": "https://arxiv.org/abs/2607.28654",
       "repository": "https://github.com/falker47/ringmin",
+      "field": {
+        "it": "Geometria",
+        "en": "Geometry"
+      },
       "heading": {
-        "it": "Certificazione esatta dei casi finiti",
-        "en": "Exact certification of the finite cases"
+        "it": "Il cerchio centrale minimo",
+        "en": "The smallest central circle"
       },
       "highlight": {
-        "it": "Ottimo globale certificato per ogni n da 3 a 14, tra due limiti razionali distanti 10⁻¹¹.",
-        "en": "Certified global optimum for every n from 3 to 14, between two rational bounds 10⁻¹¹ apart."
+        "it": "Quanto può essere piccolo un cerchio perché altri n, con raggi da 1 a n, gli stiano tutti attorno e lo tocchino senza sovrapporsi? Il paper dà la risposta certificata per ogni n da 3 a 14.",
+        "en": "How small can a circle be if n others, with radii from 1 to n, must all surround it and touch it without overlapping? The paper gives the certified answer for every n from 3 to 14."
       },
       "line": {
-        "it": "Il metodo vale per qualsiasi lista di almeno tre raggi interi distinti e certifica anche i quadrati 1², …, n², sempre per n da 3 a 14.",
-        "en": "The method works for any list of at least three distinct integer radii and also certifies the squares 1², …, n², again for n from 3 to 14."
+        "it": "Ogni raggio minimo è racchiuso tra due limiti razionali distanti 10⁻¹¹. Il metodo vale per qualsiasi lista di almeno tre raggi interi distinti e certifica anche i quadrati 1², …, n², sempre per n da 3 a 14.",
+        "en": "Each minimum radius lies between two rational bounds 10⁻¹¹ apart. The method works for any list of at least three distinct integer radii and also certifies the squares 1², …, n², again for n from 3 to 14."
       },
       "summary": {
         "it": "Riduce il problema di ordinamento a un TSP Supnick/anti-Monge e classifica le ostruzioni di cucitura per k = 1, 2, 3. I certificati non dipendono dalla virgola mobile e un verificatore indipendente rende i risultati riproducibili.",
@@ -51,13 +37,17 @@
       "title": "The minimum central circle for prescribed radius profiles",
       "url": "https://arxiv.org/abs/2609.13630",
       "repository": "https://github.com/falker47/ringmin",
+      "field": {
+        "it": "Geometria",
+        "en": "Geometry"
+      },
       "heading": {
-        "it": "La costante asintotica globale",
-        "en": "The global asymptotic constant"
+        "it": "Il cerchio centrale verso l’infinito",
+        "en": "The central circle towards infinity"
       },
       "highlight": {
-        "it": "R*(n) = C* n² + o(n²), con C* calcolabile a qualsiasi precisione.",
-        "en": "R*(n) = C* n² + o(n²), with C* computable to any precision."
+        "it": "Con sempre più cerchi attorno, il raggio minimo cresce come C* n². Il paper dimostra che la costante C* esiste e dà un metodo per calcolarla con la precisione che si vuole.",
+        "en": "With more and more circles around it, the smallest radius grows like C* n². The paper proves that the constant C* exists and gives a method to compute it to any precision."
       },
       "line": {
         "it": "Programmi lineari finiti racchiudono C* in un intervallo stretto a piacere. I limiti espliciti del paper sono 0,1405694688 < C* < 0,140958576058.",

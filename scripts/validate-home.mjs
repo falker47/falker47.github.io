@@ -3,7 +3,6 @@ import projects from '../data/projects.json' with { type: 'json' };
 import featured from '../data/mods.json' with { type: 'json' };
 import nexus from '../data/nexus-mods.json' with { type: 'json' };
 import research from '../data/research.json' with { type: 'json' };
-import ringmin from '../data/ringmin.json' with { type: 'json' };
 import tutoring from '../data/tutoring.json' with { type: 'json' };
 import certificates from '../data/certifications.json' with { type: 'json' };
 import identity from '../data/profile.json' with { type: 'json' };
@@ -192,9 +191,8 @@ function checkModding(source) {
 function checkResearch(source) {
   const markup = panel(source, 'research');
   checkTiles(markup, 'Research', 1);
-  // V5: the papers are project cards in a rail, like Software and Modding: the drawing as the cover,
-  // the title, "Paper I" (or the field) and the arXiv number in the card's meta line, the result as the
-  // summary. The published OEIS contributions follow as the same cards.
+  // V5: the papers are project cards in a rail, like Software and Modding: the scene as the cover,
+  // the title, the field and the arXiv number in the card's meta line, the result as the summary. The published OEIS contributions follow as the same cards.
   assert.match(markup, /<div class="rail rail-papers"><ul class="rail-track"><li class="card paper-card">/, 'The papers sit in a rail');
   assert.ok(!/paper-cards|paper-highlight|card-label|<article/.test(markup), 'No separate paper layout');
   const papers = [...markup.matchAll(/<li class="card paper-card">([^]*?)<\/li>/g)].map(match => match[1]);
@@ -202,46 +200,16 @@ function checkResearch(source) {
   assert.equal(papers.length, items.length);
   for (const [index, card] of papers.entries()) {
     const paper = items[index];
-    const [kind, source] = paper.arxiv ? [paper.number ? `Paper ${paper.number}` : paper.field.it, `arXiv ${paper.arxiv}`] : [italianCopy.oeisKind, paper.id];
+    const [kind, source] = paper.arxiv ? [paper.field.it, `arXiv ${paper.arxiv}`] : [italianCopy.oeisKind, paper.id];
     assert.match(card, /^<div class="card-cover paper-figure">/, source + ' drawing as the cover');
     assert.equal(text(card.match(/<span class="card-kind">([^]*?)<\/span>(?=<span class="card-stack">)/)[1]), kind);
-    assert.equal(text(card.match(/<span class="card-stack">([^]*?)<\/span>(?:<\/span>)?<\/p>/)[1]).split(' · ')[0], source);
+    assert.equal(text(card.match(/<span class="card-stack">([^]*?)<\/span><\/p>/)[1]), source);
     assert.equal(text(card.match(/<h4>([^]*?)<\/h4>/)[1]), paper.heading.it);
     assert.equal(text(card.match(/<p class="card-summary">([^]*?)<\/p>/)[1]), paper.highlight.it);
     assert.deepEqual(hrefs(card), [paper.url, paper.repository]);
     checkButtons(card.match(/<p class="card-links">([^]*?)<\/p>/)[1], source);
-    assert.match(card, /<(?:svg class="(?:rm-chart|scene)"|div class="rm-grid")[^>]* role="img"[^>]* aria-label="[^"]+"/, source + ' describes its drawing');
+    assert.match(card, /<svg class="scene"[^>]* role="img"[^>]* aria-label="[^"]+"/, source + ' describes its scene');
   }
-  assert.equal([...papers[0].matchAll(/<div class="rm-cell">/g)].length, ringmin.optima.length, 'One drawing per certified configuration');
-  assert.equal([...papers[0].matchAll(/<circle class="rm-centre"/g)].length, ringmin.optima.length);
-  assert.equal([...papers[0].matchAll(/<circle class="rm-(?:circle|floating)"/g)].length, ringmin.optima.reduce((sum, item) => sum + item.n, 0));
-  assert.equal([...papers[0].matchAll(/<circle class="rm-floating"/g)].length, ringmin.optima.reduce((sum, item) => sum + item.floating_circles.length, 0));
-  // Paper II: a 16:9 chart on true scales. R(n)/n² rises from the zero line on one scale, n runs
-  // to the right on a 1/n scale ending at n = ∞, filled dots are certified and hollow ones not, and
-  // the C* line sits on the same vertical scale, at least as thick as the certified interval.
-  assert.match(papers[1], /<svg class="rm-chart" viewBox="0 0 272 153"/, 'Paper II is drawn at 16:9');
-  const dots = [...papers[1].matchAll(/<circle class="rm-dot( rm-open)?" cx="([\d.]+)" cy="([\d.]+)" r="3"\/>/g)]
-    .map(([, open, x, y]) => ({ open: Boolean(open), x: Number(x), y: Number(y) }));
-  const points = dots;
-  assert.equal(dots.length, ringmin.asymptotic.length, 'One dot per n');
-  assert.equal([...papers[1].matchAll(/<circle class="rm-dot(?: rm-open)?" cx="[\d.]+" cy="[\d.]+" r="2.4"\/>/g)].length, 2, 'Two smaller dots in the legend');
-  assert.deepEqual(points.map(item => item.open), ringmin.asymptotic.map(row => !row.certified), 'Filled dots are certified values, hollow ones non-exhaustive');
-  const zero = Number(papers[1].match(/<line class="rm-axis" x1="[\d.]+" y1="([\d.]+)" x2="[\d.]+" y2="\1"\/>/)[1]);
-  const scales = points.map((item, i) => (zero - item.y) / ringmin.asymptotic[i].ratio);
-  assert.ok(Math.max(...scales) - Math.min(...scales) < .02 * scales[0], 'Each dot is R(n)/n² on one scale from zero');
-  const first = ringmin.asymptotic[0].n, slope = (points[1].x - points[0].x) / (1 / first - 1 / ringmin.asymptotic[1].n);
-  assert.ok(points.every((item, i) => Math.abs(item.x - points[0].x - slope * (1 / first - 1 / ringmin.asymptotic[i].n)) < .05), 'n runs on a 1/n scale');
-  const line = papers[1].match(/<line class="rm-arc" x1="[\d.]+" y1="([\d.]+)" x2="[\d.]+" y2="\1" stroke-width="([\d.]+)"\/>/);
-  assert.ok(line && Math.abs(zero - Number(line[1]) - scales[0] * (ringmin.constant.lower + ringmin.constant.upper) / 2) < .2, 'The C* line is on the same scale');
-  assert.ok(Number(line[2]) >= scales[0] * (ringmin.constant.upper - ringmin.constant.lower) - .01, 'The C* line is as thick as the certified interval');
-  const infinity = Number(papers[1].match(/<circle class="rm-limit" cx="([\d.]+)"/)[1]);
-  assert.ok(Math.abs(infinity - points[0].x - slope / first) < .05, 'The limit dot sits at n = ∞ on the 1/n scale');
-  assert.ok(points.every(item => item.y > Number(line[1])), 'Every dot stays under C*');
-  assert.deepEqual([...papers[1].matchAll(/<text class="rm-label[^"]*"[^>]*>([^<]+)<\/text>/g)].map(match => decode(match[1])),
-    ['0,05', '0,10', 'n = 3', '4', '6', '10', '18', '∞', '0', 'C*', 'R(n)/n²', italianCopy.ringminCertified, italianCopy.ringminBestFound], 'The labels of the chart');
-  const it = value => new Intl.NumberFormat('it-IT', { minimumFractionDigits: 4, maximumFractionDigits: 4 }).format(value);
-  const [low, high] = [Math.floor(ringmin.constant.lower * 1e4) / 1e4, Math.ceil(ringmin.constant.upper * 1e4) / 1e4];
-  assert.equal(text(papers[1].match(/<span class="paper-bound">([^]*?)<\/span><\/span><\/p>/)[1]).replace(/\s+(?=[;\]])|(?<=\[)\s+/g, ''), `C* ∈ [${it(low)}; ${it(high)}]`, 'The C* interval from data/ringmin.json');
   const foot = markup.match(/<p class="research-foot">[^]*?<\/p>/)[0];
   assert.deepEqual(hrefs(foot), [research.repositories.find(item => item.project === 'power-ringmin').url, research.zenodo.url]);
   checkButtons(foot, 'Research foot');
