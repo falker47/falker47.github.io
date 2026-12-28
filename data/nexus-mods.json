@@ -1,6 +1,6 @@
 {
   "username": "falker47",
-  "checkedOn": "2026-12-27",
+  "checkedOn": "2026-12-28",
   "source": "Nexus Mods GraphQL mods(filter: uploaderId)",
   "totalCount": 27,
   "mods": [
@@ -10,7 +10,7 @@
       "kind": "mod",
       "game": "Hogwarts Legacy",
       "category": "Tools and Utilities",
-      "downloads": 11475,
+      "downloads": 11555,
       "endorsements": 172,
       "url": "https://www.nexusmods.com/hogwartslegacy/mods/2414",
       "image": null
@@ -21,7 +21,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 487,
+      "downloads": 489,
       "endorsements": 16,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197092",
       "image": {
@@ -53,7 +53,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Patches",
-      "downloads": 437,
+      "downloads": 441,
       "endorsements": 10,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192204",
       "image": {
@@ -96,7 +96,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Spells & Enchantments",
-      "downloads": 258,
+      "downloads": 262,
       "endorsements": 10,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/198756",
       "image": null
@@ -155,7 +155,7 @@
       "kind": "translation",
       "game": "Skyrim Special Edition",
       "category": "Player homes",
-      "downloads": 61,
+      "downloads": 62,
       "endorsements": 1,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192171",
       "image": {
@@ -198,6 +198,22 @@
       }
     },
     {
+      "modId": 192264,
+      "name": "Hearthfire Multiple Adoptions Expanded",
+      "kind": "translation",
+      "game": "Skyrim Special Edition",
+      "category": "Gameplay",
+      "downloads": 41,
+      "endorsements": 2,
+      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192264",
+      "image": {
+        "src": "/assets/nexus/192264.webp",
+        "width": 385,
+        "height": 216,
+        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192264/192264-1789821454-1654082245.png"
+      }
+    },
+    {
       "modId": 192352,
       "name": "My Home is Your Home (MHiYH 2plus) - SSE",
       "kind": "translation",
@@ -211,22 +227,6 @@
         "width": 385,
         "height": 216,
         "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192352/192352-1789824097-307206086.png"
-      }
-    },
-    {
-      "modId": 192264,
-      "name": "Hearthfire Multiple Adoptions Expanded",
-      "kind": "translation",
-      "game": "Skyrim Special Edition",
-      "category": "Gameplay",
-      "downloads": 38,
-      "endorsements": 2,
-      "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192264",
-      "image": {
-        "src": "/assets/nexus/192264.webp",
-        "width": 385,
-        "height": 216,
-        "source": "https://staticdelivery.nexusmods.com/mods/1704/images/thumbnails/192264/192264-1789821454-1654082245.png"
       }
     },
     {
