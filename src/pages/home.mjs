@@ -72,7 +72,7 @@ export const graph = [
 // one, a tablet, a phone.
 const islandSizes = ['(min-width: 1000px) and (max-height: 740px) min(100vw - 396px, (100vh - 286px) * 1.395)',
   '(min-width: 1000px) min(100vw - 396px, 1108px, (100vh - 330px) * 1.395)',
-  '(min-width: 600px) min(100vw - 80px, max(320px, (100vh - 430px) * 1.395))', '100vw'].join(', ');
+  '(min-width: 600px) min(100vw - 80px, max(320px, (100vh - 408px) * 1.395))', '100vw'].join(', ');
 
 // The four places of the island, each a link over its place that opens its tab in "I miei progetti".
 // Box and name are in percent of the picture (src/styles/home.css sets the name's place per layout).
@@ -83,7 +83,7 @@ export function render(ctx) {
 <section class="hero wrap" aria-label="Maurizio Falconi">
 <div class="hero-lead"><h1><span lang="it">${t('headlineStart')}</span> <em lang="it">${t('headlineEnd')}</em><span lang="en">${copy.en.headlineStart}</span> <em lang="en">${copy.en.headlineEnd}</em></h1></div>
 <div class="island">${raw(picture(profile.island, { className: 'island-picture', fetchpriority: 'high', sizes: islandSizes }))}
-<svg class="island-leads" viewBox="0 0 1396 1001" aria-hidden="true"><path d="M38 191H216M-72 567H84M1328 191H1170M1454 567H1276"/><circle cx="222" cy="191" r="7"/><circle cx="90" cy="567" r="7"/><circle cx="1164" cy="191" r="7"/><circle cx="1270" cy="567" r="7"/></svg>
+<svg class="island-leads" viewBox="0 0 1396 1001" aria-hidden="true"><path d="M105 245H219M-20 489H184M1278 245H1196M1416 489H1282"/><circle cx="225" cy="245" r="7"/><circle cx="190" cy="489" r="7"/><circle cx="1190" cy="245" r="7"/><circle cx="1276" cy="489" r="7"/></svg>
 <nav aria-label="${copy.it.workAreas}" data-label="workAreas">${raw(links)}</nav></div>
 </section>
 <div class="home-sections wrap">

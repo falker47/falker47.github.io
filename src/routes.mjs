@@ -42,7 +42,7 @@ export const routes = [
     path: '/',
     title: it['title./'],
     descriptionKey: 'intro',
-    styles: ['/styles/home.css', '/styles/sections.css'],
+    styles: ['/styles/home.css', '/styles/sections.css', '/styles/about.css'],
     image: '/assets/images/maurizio-falconi-native.webp',
     graph,
     render,

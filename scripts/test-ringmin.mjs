@@ -74,7 +74,7 @@ test('the certified interval for C* lies above 1/8 and above every finite value'
   assert.match(lowerSource, /arXiv 2609\.13630/);
   assert.match(upperSource, /arXiv 2609\.13630.*GLOBAL_BOUNDS_ASYMPTOTICS\.md/);
   // The same decimals as the text of Paper II on the site.
-  const [, second] = research.papers, digits = value => String(value).slice(0, 12);
+  const second = research.papers.find(item => item.id === 'II'), digits = value => String(value).slice(0, 12);
   assert.ok(second.line.en.includes(digits(lower) + ' < C* < ' + upper), 'the interval in the English text');
   assert.ok(second.line.it.includes((digits(lower) + ' < C* < ' + upper).replaceAll('.', ',')), 'the interval in the Italian text');
 });

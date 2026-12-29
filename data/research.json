@@ -3,6 +3,33 @@
   "title": "Ringmin",
   "papers": [
     {
+      "id": "I3322",
+      "arxiv": "2612.40716",
+      "title": "The maximum of the I₃₃₂₂ Bell inequality up to local dimension four is 1/4",
+      "url": "https://arxiv.org/abs/2612.40716",
+      "repository": "https://github.com/falker47/i3322-local-dimension",
+      "field": {
+        "it": "Fisica quantistica",
+        "en": "Quantum physics"
+      },
+      "heading": {
+        "it": "La disuguaglianza di Bell I3322",
+        "en": "The I3322 Bell inequality"
+      },
+      "highlight": {
+        "it": "Nel test di Bell I₃₃₂₂ era risolto solo il caso dei qubit. Ho risolto anche i sistemi a tre e quattro livelli, con la dimostrazione esatta che non fanno meglio.",
+        "en": "In the I₃₃₂₂ Bell test only the case of qubits had been solved. I solved systems with three and four levels too, with an exact proof that they do no better."
+      },
+      "line": {
+        "it": "Il massimo quantistico resta 1/4 fino a dimensione locale quattro. Un esperimento che supera 1/4 certifica quindi un entanglement più ampio, con numero di Schmidt almeno cinque. La prima dimensione che ci riesce è compresa tra 5 e 12.",
+        "en": "The quantum maximum stays at 1/4 up to local dimension four. An experiment that exceeds 1/4 therefore certifies larger entanglement, with Schmidt number at least five. The first dimension that can do it lies between 5 and 12."
+      },
+      "summary": {
+        "it": "I₃₃₂₂ è la disuguaglianza di Bell più semplice dopo CHSH. Due laboratori lontani misurano una coppia entangled scegliendo ogni volta tra tre misure con due esiti, da cui il nome. Il suo massimo quantistico non si raggiunge in nessuna dimensione finita e finora era dimostrato solo il caso dei qubit, da Pauwels. Per tre e quattro la prova si appoggia a due certificati, di 904 e 8989 box, che un programma ricontrolla in aritmetica esatta in meno di mezzo minuto. Dimostrazioni e programmi sono stati prodotti con Claude sotto la mia direzione, come dichiarato nel paper, e ho ricontrollato a mano tutti gli argomenti.",
+        "en": "I₃₃₂₂ is the simplest Bell inequality after CHSH. Two distant laboratories measure an entangled pair, each time choosing among three measurements with two outcomes, which give the inequality its name. Its quantum maximum is not reached in any finite dimension, and until now only the case of qubits had been proved, by Pauwels. For three and four the proof rests on two certificates, of 904 and 8989 boxes, that a program checks in exact arithmetic in under half a minute. The proofs and programs were produced with Claude under my direction, as the paper states, and I checked all the arguments by hand."
+      }
+    },
+    {
       "id": "I",
       "number": "I",
       "arxiv": "2607.28654",
@@ -56,33 +83,6 @@
       "summary": {
         "it": "Il teorema vale per qualsiasi profilo limitato di raggi e il coefficiente dipende solo da come i raggi sono distribuiti. Con i quadrati 1², …, n² il raggio minimo cresce come n³, con un coefficiente tra 0,0881 e 0,0886. Restano aperti un modo efficiente di valutare i programmi lineari e i termini successivi.",
         "en": "The theorem holds for any bounded radius profile, and the coefficient depends only on how the radii are distributed. For the squares 1², …, n² the minimum radius grows like n³, with a coefficient between 0.0881 and 0.0886. An efficient way to evaluate the linear programs and the next-order terms remain open."
-      }
-    },
-    {
-      "id": "I3322",
-      "arxiv": "2612.40716",
-      "title": "The maximum of the I₃₃₂₂ Bell inequality up to local dimension four is 1/4",
-      "url": "https://arxiv.org/abs/2612.40716",
-      "repository": "https://github.com/falker47/i3322-local-dimension",
-      "field": {
-        "it": "Fisica quantistica",
-        "en": "Quantum physics"
-      },
-      "heading": {
-        "it": "La disuguaglianza di Bell I3322",
-        "en": "The I3322 Bell inequality"
-      },
-      "highlight": {
-        "it": "Nel test di Bell I₃₃₂₂ era risolto solo il caso dei qubit. Ho risolto anche i sistemi a tre e quattro livelli, con la dimostrazione esatta che non fanno meglio.",
-        "en": "In the I₃₃₂₂ Bell test only the case of qubits had been solved. I solved systems with three and four levels too, with an exact proof that they do no better."
-      },
-      "line": {
-        "it": "Il massimo quantistico resta 1/4 fino a dimensione locale quattro. Un esperimento che supera 1/4 certifica quindi un entanglement più ampio, con numero di Schmidt almeno cinque. La prima dimensione che ci riesce è compresa tra 5 e 12.",
-        "en": "The quantum maximum stays at 1/4 up to local dimension four. An experiment that exceeds 1/4 therefore certifies larger entanglement, with Schmidt number at least five. The first dimension that can do it lies between 5 and 12."
-      },
-      "summary": {
-        "it": "I₃₃₂₂ è la disuguaglianza di Bell più semplice dopo CHSH. Due laboratori lontani misurano una coppia entangled scegliendo ogni volta tra tre misure con due esiti, da cui il nome. Il suo massimo quantistico non si raggiunge in nessuna dimensione finita e finora era dimostrato solo il caso dei qubit, da Pauwels. Per tre e quattro la prova si appoggia a due certificati, di 904 e 8989 box, che un programma ricontrolla in aritmetica esatta in meno di mezzo minuto. Dimostrazioni e programmi sono stati prodotti con Claude sotto la mia direzione, come dichiarato nel paper, e ho ricontrollato a mano tutti gli argomenti.",
-        "en": "I₃₃₂₂ is the simplest Bell inequality after CHSH. Two distant laboratories measure an entangled pair, each time choosing among three measurements with two outcomes, which give the inequality its name. Its quantum maximum is not reached in any finite dimension, and until now only the case of qubits had been proved, by Pauwels. For three and four the proof rests on two certificates, of 904 and 8989 boxes, that a program checks in exact arithmetic in under half a minute. The proofs and programs were produced with Claude under my direction, as the paper states, and I checked all the arguments by hand."
       }
     }
   ],

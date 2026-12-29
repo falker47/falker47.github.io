@@ -19,6 +19,7 @@ const drawings = {
   'chevron-right': '<path d="m9 6 6 6-6 6"/>',
   code: '<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8h19M9 12l-2.5 2.5L9 17m6-5 2.5 2.5L15 17"/>',
   medal: '<circle cx="12" cy="15" r="5.5"/><path d="m9 9.8-3-6.8h4l2 4 2-4h4l-3 6.8M12 12.5v5"/>',
+  zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5.2 5.2M10.5 7.7v5.6m-2.8-2.8h5.6"/>',
   star: '<path d="m12 2.5 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/>',
   // V5: a terminal prompt for the software figure; a central circle and the circles tangent to it for the research link.
   terminal: '<path d="m6 7.5 4.5 4.5L6 16.5m7 1h5.5"/>',
@@ -44,7 +45,7 @@ export function brandFor(url) {
 /** A platform mark from the sprite; one-colour marks take the text colour. */
 export function brand(name) {
   if (!Object.hasOwn(brands.marks, name)) throw Error(`Unknown brand: ${name}`);
-  return raw(html`<svg class="brand brand-${name}" aria-hidden="true" focusable="false"><use href="#brand-${name}"/></svg>`);
+  return raw(html`<svg class="brand brand-${name}" aria-hidden="true"><use href="#brand-${name}"/></svg>`);
 }
 
 /** The hover ink of a mark: its brand colour, or near white where that colour is too dark on the cards. */

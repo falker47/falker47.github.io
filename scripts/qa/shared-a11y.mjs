@@ -21,13 +21,16 @@ export async function runReflow(pages, langs) {
         // Open the home disclosures so their tabs and links are measured too.
         await page.evaluate(() => document.querySelectorAll('details.about, details.work').forEach(details => { details.open = true; }));
         const tabs = await page.getByRole('tab').all();
-        for (const tab of tabs.length ? tabs : [null]) {
-          if (tab) {
-            await tab.click();
-            assert.equal(await tab.getAttribute('aria-selected'), 'true');
-          }
+        // On the home every stop of "Su di me" too: what waits on a distant islet is inert until its stop opens.
+        const stops = await page.locator('.about-chapter').all();
+        for (const control of tabs.length ? [...tabs, ...stops] : [null]) {
+          if (control) await control.click();
+          if (tabs.includes(control)) assert.equal(await control.getAttribute('aria-selected'), 'true');
           const problems = await page.evaluate(() => {
             const small = [...document.querySelectorAll('a[href],button,summary,select')].filter(el => {
+              // In the ring of the certificates the card in front is the target; the others only turn with it. The island
+              // of the home at the end of the way is one from the last stop.
+              if (el.closest('[inert], .deck-ring li:not([data-front]), .islet-home:not(.next)') || getComputedStyle(el).visibility === 'hidden') return false;
               const { width, height } = el.getBoundingClientRect();
               return height > 0 && (width < 44 || height < 44);
             }).map(el => el.textContent.trim().slice(0, 30));

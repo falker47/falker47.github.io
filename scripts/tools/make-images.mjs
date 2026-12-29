@@ -150,6 +150,20 @@ data.profile.photo = await responsive(portrait, 'profile', 'maurizio-falconi', d
   data.profile.island = { ...fallback, nativeWidth: frame.width, alt: data.profile.island.alt, variants };
 }
 
+// The islets of "Su di me" and of the tabs of "I miei progetti" (approved on 29/12/2026): cut-outs of pictures made with
+// ChatGPT from the home's island, beside their originals and prompts in <HOME>/sources/about. The home, the little man
+// and the stones are cut from the home's island. A tab shows its islet small, so the forge has one size.
+{
+  const cut = (name, width, suffix, quality) => store(sharp(join(sources, 'about', name + '.png')).resize({ width, withoutEnlargement: true })
+    .webp({ quality, alphaQuality: 90, effort: 6 }), '/assets/about/' + name + suffix + '.webp');
+  for (const name of ['studi', 'percorso', 'lavoro', 'progetti', 'ricerca', 'lezioni']) {
+    await cut(name, 640, '-640', 82);
+    await cut(name, 1280, '', 82);
+  }
+  await cut('modding', 640, '-640', 82);
+  for (const [name, width] of [['casa', 640], ['omino', 220], ['sasso1', 80], ['sasso2', 80]]) await cut(name, width, '', 84);
+}
+
 // The "Cosa uso" picks: each product cut from the page's own cover illustration, 240 px wide for its
 // thumbnail and, in a wider 8:5 crop, 336 and up to 640 px for the picture above its text on tall desktops.
 for (const item of data.uses.items) {

@@ -89,6 +89,10 @@ function checkStructure(source) {
   assert.ok(!/<details class="(?:about|work)"[^>]*\bopen\b/.test(source), 'Both disclosures start collapsed');
   const tabs = [...source.matchAll(/<button id="tab-([\w-]+)" role="tab"/g)].map(match => match[1]);
   assert.deepEqual(tabs, ['software', 'modding', 'research', 'teaching']);
+  // Each tab is an islet of "Su di me" on the same path (Modding has its own forge); the pictures are decorative.
+  assert.deepEqual([...source.matchAll(/<button id="tab-([\w-]+)" [^>]*><img loading="lazy" src="\/assets\/about\/(\w+)-640\.webp"[^>]* alt=""><span data-i18n="\w+">/g)].map(match => match.slice(1)),
+    [['software', 'progetti'], ['modding', 'modding'], ['research', 'ricerca'], ['teaching', 'lezioni']], 'Each tab is an islet');
+  assert.match(source, /<div class="work-tabs" role="tablist"[^>]* hidden><svg class="tabs-way"[^>]* aria-hidden="true">[^]*?<span class="tabs-walker" aria-hidden="true">/, 'The path and the little man of the tabs');
   assert.match(panel(source, 'research'), /<h3 class="panel-heading" id="ricerca">/, '#ricerca is the Research tab');
   assert.match(source, /<footer class="site-footer wrap"><a class="footer-home" href="\/"><span><span class="footer-name">Maurizio Falconi<\/span> <span class="footer-handle">falker47<\/span><\/span><\/a>/, 'The signature links to the home, on one line');
   // The footer holds every place to find me, in monochrome: GitHub's mark,
@@ -239,79 +243,69 @@ function checkLessons(source) {
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'Text and action first, then the lead and the two portals');
 }
 
+// "Su di me" (29/12/2026): who I am, then a journey over six islets, one for each chapter. The page holds every
+// stop in reading order; the script lays them along the path, and without it they stay in a column.
+const stops = [['studi', 'chapterStudies', 'aboutStudies'], ['percorso', 'chapterPath', 'aboutWork'], ['lavoro', 'chapterWork', 'aboutMethod'],
+  ['progetti', 'chapterProjects', 'aboutApproach'], ['ricerca', 'research', 'aboutResearch'], ['lezioni', 'teachingTitle', 'aboutTeaching']];
 function checkAbout(source) {
   const about = source.match(/<details class="about" id="chi-sono"[^]*?<\/details>/)[0];
-  assert.ok(!/journey|jr-/.test(about), 'The "Percorso" drawing is gone');
-  // The rows: each paragraph, then its figure. The figures are counted from the data and link
-  // to their section; the first row is the identity card, the second a drawing (studies have no number). V5: the rows are the
-  // slides of a carousel, one per paragraph; the work paragraph is split in two (path, then work
-  // and method), the second beside a drawing of a problem reduced to its model.
-  assert.match(about, /<div class="about-carousel"><div class="about-rows"><div class="about-row">/, 'The rows are the slides of the carousel');
-  // Each paragraph opens under the name of its chapter (a heading), the name its segment wears below.
-  const chapters = ['chapterIntro', 'chapterStudies', 'chapterPath', 'chapterWork', 'chapterProjects', 'research', 'teachingTitle'];
-  const rows = [...about.matchAll(/<div class="about-row"><div class="about-text"><h3 class="about-chapter-title"><span data-i18n="(\w+)">([^<]*)<\/span><\/h3><p data-i18n="(\w+)">([^<]*)<\/p><\/div><figure class="about-figure figure-(\w+)"/g)]
-    .map(([, chapter, name, key, value, figure]) => [chapter, decode(name), key, decode(value), figure]);
-  assert.deepEqual(rows, [['intro', 'identity'], ['aboutStudies', 'studies'], ['aboutWork', 'work'], ['aboutMethod', 'method'], ['aboutApproach', 'approach'], ['aboutResearch', 'research'], ['aboutTeaching', 'teaching']]
-    .map(([key, figure], index) => [chapters[index], italianCopy[chapters[index]], key, italianCopy[key], figure]), 'About rows in order');
-  const method = about.match(/<figure class="about-figure figure-method" aria-hidden="true"><div class="studies-drawing">([^]*?)<\/div><\/figure>/);
-  assert.ok(method, 'The method drawing is decorative, in the pendulum language');
-  assert.deepEqual([...method[1].matchAll(/data-i18n="(\w+)">([^<]+)</g)].map(match => [match[1], match[2]]), [['figureProblem', italianCopy.figureProblem], ['figureModel', italianCopy.figureModel]], 'Method labels');
-  assert.match(method[1], /<text class="studies-eq"[^>]*>y = a x \+ b<\/text>/, 'The model is a straight line');
-  assert.equal([...method[1].matchAll(/<circle class="st-pt(?: quiet)?" cx="\d+" cy="\d+" r="2.2"\/>/g)].length, 16, 'The same eight points on both panels');
-  // The carousel controls wait for the script: without it the rows stay in a column.
-  const nav = about.match(/<div class="about-nav" hidden>([^]*?<\/button>)<\/div><\/div>/);
-  assert.ok(nav, 'The carousel controls are hidden until the script runs');
-  const controls = [...nav[1].matchAll(/<button type="button" class="about-step" data-step="(-?1)">([^]*?)<\/button>/g)].map(([, step, body]) => [step, text(body), /#icon-(chevron-\w+)/.exec(body)?.[1]]);
-  assert.deepEqual(controls, [['-1', italianCopy.aboutPrevious, 'chevron-left'], ['1', italianCopy.aboutNext + ' ' + italianCopy.myProjects, 'chevron-right']], '"Indietro" and "Avanti" with their chevrons');
-  // On the last paragraph "Avanti" becomes "I miei progetti": both labels are in the button, the second hidden.
-  assert.match(nav[1], /<span class="about-step-next"><span data-i18n="aboutNext">[^<]+<\/span><\/span><span class="about-step-end" hidden><span data-i18n="myProjects">[^<]+<\/span><\/span>/, '"Avanti" and its last label');
-  // The controls in reading order: "Indietro", the chapters, the counter, "Avanti" (one row from 900 px).
-  const parts = ['data-step="-1"', 'class="about-progress"', 'class="about-count"', 'data-step="1"'].map(part => nav[1].indexOf(part));
-  assert.ok(parts.every((index, i) => index >= 0 && (!i || index > parts[i - 1])), 'Carousel controls in reading order');
-  // The chapters, one named button per paragraph, the first filled and current; the counter is announced on a step.
-  const chapterBar = nav[1].match(/<div class="about-progress" role="group" aria-label="([^"]+)" data-label="aboutChapters">((?:<button type="button" class="about-chapter(?: on)?"(?: aria-current="step")?><span data-i18n="\w+">[^<]+<\/span><\/button>)+)<\/div>/);
-  assert.ok(chapterBar && decode(chapterBar[1]) === italianCopy.aboutChapters, 'One segment per paragraph');
-  assert.deepEqual([...chapterBar[2].matchAll(/<button type="button" class="about-chapter( on)?"( aria-current="step")?><span data-i18n="(\w+)">/g)].map(([, on, current, key]) => [Boolean(on), Boolean(current), key]),
-    chapters.map((key, index) => [!index, !index, key]), 'One segment per paragraph, named after its chapter');
-  assert.equal(text(nav[1].match(/<p class="about-count" aria-live="polite">([^]*?)<\/p>/)[1]), '1 / 7', 'Slide counter');
-  assert.ok(!about.includes('class="philosophy"') && !('philosophy' in italianCopy), 'The closing quote is gone (V5)');
-  assert.ok(!/about-facts|facts-grid/.test(about), 'The "In breve" card is gone');
-  const facts = [...about.matchAll(/<li><a class="fact fact-([\w-]+)" href="([^"]+)"><span class="fact-glyph" aria-hidden="true">([^]*?)<\/span><strong class="fact-value"[^>]*>((?:<span[^>]*>[^<]*<\/span>)(?:<span class="sr-only"> <span data-i18n="\w+">[^<]*<\/span><\/span>)?|[^<]+)<\/strong><span class="fact-label">(<span[^>]*>[^<]*<\/span>)<\/span><\/a><\/li>/g)]
-    .map(([, tone, href, glyph, number, name]) => [href, text(number), text(name), tone, /href="#((?:icon|brand)-[\w-]+)"/.exec(glyph)?.[1] ?? /^<svg class="emblem (emblem-\w+)" viewBox="0 0 24 24" aria-hidden="true" focusable="false">/.exec(glyph)?.[1] ?? null]);
+  const rows = [...about.matchAll(/<article class="about-row"><figure class="islet islet-(\w+)"[^>]*data-feet="[\d. ]+">([^]*?)<\/figure><div class="about-text"><h3 data-i18n="(\w+)">([^<]*)<\/h3><p data-i18n="(\w+)">([^<]*)<\/p>([^]*?)<\/div><\/article>/g)]
+    .map(([, islet, figure, titleKey, title, key, value, more]) => ({ islet, figure, titleKey, title: decode(title), key, value: decode(value), more }));
+  assert.deepEqual(rows.map(row => [row.islet, row.titleKey, row.title, row.key, row.value]),
+    stops.map(([islet, , key]) => [islet, key + 'Lead', italianCopy[key + 'Lead'], key, italianCopy[key]]), 'About rows in order');
+  const [studies, path, work, projectsRow, researchRow, lessons] = rows;
+  // Each islet is a decorative picture that waits for the section to open: `loading` comes before `src`.
+  for (const [index, row] of rows.entries()) {
+    assert.match(row.figure, new RegExp('^<span class="islet-float"><img loading="lazy" src="/assets/about/' + row.islet + '-640\\.webp" srcset="/assets/about/' + row.islet + '-640\\.webp 640w, /assets/about/' + row.islet + '\\.webp \\d+w"[^>]* alt="">'), row.islet + ' picture');
+    assert.match(row.figure, new RegExp('<span class="islet-sign" aria-hidden="true"><small><span data-i18n="aboutNextStop">[^<]+</span></small><span data-i18n="' + stops[index][1] + '">[^<]+</span></span>$'), row.islet + ' sign');
+  }
+  // Who I am stays above the journey, and what only the script moves waits for it: the stones, the little man, the island.
+  assert.match(about, /<div class="about-content"><div class="about-me"><img class="portrait"[^>]*>[^]*?<p class="person-intro" data-i18n="aboutIntro">[^]*?<nav class="contacts" id="contatti"/, 'The identity strip opens the section');
+  assert.match(about, /<div class="trip-world" aria-hidden="true" hidden>/, 'The little man waits for the script');
+  assert.match(about, /<a class="islet islet-home" href="#progetti"[^>]* tabindex="-1" aria-hidden="true" hidden>/, 'The island of the home waits for the script');
+  // The path: one named button for each stop, the first current, and the stop announced when it changes.
+  const nav = about.match(/<div class="about-nav" role="group" aria-label="([^"]+)" data-label="aboutChapters" hidden>([^]*?)<\/div>/);
+  assert.ok(nav && decode(nav[1]) === italianCopy.aboutChapters, 'The path is hidden until the script runs');
+  assert.deepEqual([...nav[2].matchAll(/<button type="button" class="about-chapter"( aria-current="step")?><i><\/i><span data-i18n="(\w+)">([^<]+)<\/span><\/button>/g)].map(([, current, key, name]) => [Boolean(current), key, decode(name)]),
+    stops.map(([, chapter], index) => [!index, chapter, italianCopy[chapter]]), 'One stop for each chapter');
+  assert.equal(text(nav[2].match(/<p class="about-count sr-only" aria-live="polite">([^]*?)<\/p>/)[1]), '1 / 6', 'Stop counter');
+  assert.ok(!/class="philosophy"|deck-default|studies-drawing/.test(about), 'The parts of the old section are gone');
+  assert.ok(!about.includes('about-action') && !about.includes('research-links'), 'The profile links live in the footer');
+  // The figures are counted from the data and open their section, each with the mark of the place.
+  const figures = markup => [...markup.matchAll(/<a class="fact fact-([\w-]+)" href="([^"]+)"><span class="fact-glyph" aria-hidden="true">([^]*?)<\/span><strong class="fact-value"[^>]*>([^]*?)<\/strong><span class="fact-label">(<span[^>]*>[^<]*<\/span>)<\/span><\/a>/g)]
+    .map(([, tone, href, glyph, number, name]) => [href, text(number), text(name), tone, /href="#((?:icon|brand)-[\w-]+)"/.exec(glyph)?.[1] ?? null]);
   const rating = aggregateRating(tutoring.ratings);
-  // V5: the public GitHub repositories (the count GitHub shows, in data/profile.json) beside the Nexus
-  // total, then the three software categories, each with its emblem in its colour. Then the papers
-  // before the rating. Each glyph is a badge like the Nexus emblem.
   assert.ok(Number.isInteger(identity.githubRepositories.count) && identity.githubRepositories.count > 0, 'GitHub repository count');
-  assert.deepEqual(facts, [
+  assert.deepEqual(figures(projectsRow.more), [
     [identity.links.github, italian(identity.githubRepositories.count), 'repository su GitHub', 'github', 'brand-github'],
     ['#panel-modding', italian(snapshot.uniqueModDownloads), 'download unici', 'modding', 'brand-nexusmods'],
-    ...[['app', 'app'], ['tool', 'strumenti'], ['game', 'giochi']].map(([id, word]) => ['#progetti', italian(visible.filter(item => item.category === id).length), word, id, 'emblem-' + id]),
-    ['#ricerca', italian(research.papers.length), 'articoli su arXiv', 'research', 'brand-arxivmark'],
-    // The score says it is out of five for screen readers (the star is decorative).
-    ['#panel-teaching', formatScore(rating.score, 'it') + ' ' + italianCopy.ratingOutOf, italianCopy[rating.count === 1 ? 'ratingReviewsOne' : 'ratingReviewsOther'].replace('{count}', rating.count), 'tutoring', 'icon-star'],
   ], 'Facts from data');
-  // Beside the research, the scene of each result, drawn again from its card, opens its panel.
-  const drawn = [...about.matchAll(/<li><a href="(\/research\/#[\w-]+)"><svg class="scene" [^>]*aria-hidden="true"><use href="#(scene-\w+)"\/><\/svg><span class="sr-only"><span[^>]*>([^<]+)<\/span><\/span><\/a><\/li>/g)].map(match => [match[1], decode(match[3])]);
-  assert.deepEqual(drawn, [...research.papers.map(paper => ['/research/#paper-' + paper.id.toLowerCase(), paper.heading.it]), ...research.sequences.map(item => ['/research/#oeis-' + item.id.toLowerCase(), item.heading.it])], 'The scenes of the results');
-  // The certificate fan is the figure of the work paragraph.
-  assert.match(about, /<figure class="about-figure figure-work"><section class="credentials" id="certificazioni"/, 'The certificate fan sits beside the work paragraph');
-  // Under the tutoring figures, a card of the students' reviews from the data, quoted in Italian: the
-  // portal with five stars, each excerpt signed with the student's name, month and year in the
-  // reader's language, one bar segment each.
-  const strip = about.match(/<div class="reviews" role="group" aria-label="([^"]+)" data-label="reviewsLabel"><p class="reviews-head"><img src="\/assets\/images\/letuelezioni\.png"[^>]*>([^<]+)<span class="reviews-stars" aria-hidden="true">((?:<svg class="icon"[^>]*><use href="#icon-star"\/><\/svg>){5})<\/span><\/p><ul class="reviews-track" tabindex="0">([^]*?)<\/ul><span class="reviews-bar" aria-hidden="true">([^]*?)<\/span><\/div>/);
-  assert.ok(strip && decode(strip[1]) === italianCopy.reviewsLabel && strip[2] === tutoring.reviews[0].source, 'The reviews card follows the tutoring figures');
+  assert.deepEqual(figures(researchRow.more), [
+    ['#ricerca', italian(research.papers.length), 'articoli su arXiv', 'research', 'brand-arxivmark'],
+    ['/research/#oeis-' + research.sequences[0].id.toLowerCase(), italian(research.sequences.length), italianCopy.factSequence, 'oeis', 'icon-oeis'],
+  ], 'Facts from data');
+  // The score says it is out of five for screen readers (the stars are decorative).
+  assert.deepEqual(figures(lessons.more), [['#panel-teaching', formatScore(rating.score, 'it') + ' ' + italianCopy.ratingOutOf,
+    italianCopy[rating.count === 1 ? 'ratingReviewsOne' : 'ratingReviewsOther'].replace('{count}', rating.count), 'tutoring', 'icon-star']], 'Facts from data');
+  assert.deepEqual([studies, path, work].map(row => figures(row.more).length), [0, 0, 0], 'Facts from data');
+  // The students' reviews from the data, quoted in Italian: each excerpt signed with the student's name, month
+  // and year in the reader's language, a dot for each and the portal.
+  const strip = lessons.more.match(/^<div class="reviews" role="group" aria-label="([^"]+)" data-label="reviewsLabel"><div class="reviews-head">[^]*?<span class="reviews-stars" aria-hidden="true">((?:<svg class="icon"[^>]*><use href="#icon-star"\/><\/svg>){5})<\/span><\/div><ul class="reviews-track" tabindex="0">([^]*?)<\/ul><p class="reviews-foot"><span class="reviews-bar" aria-hidden="true">([^]*?)<\/span><img src="\/assets\/images\/letuelezioni\.png"[^>]*><span>([^<]+)<\/span><\/p><\/div>$/);
+  assert.ok(strip && decode(strip[1]) === italianCopy.reviewsLabel && strip[5] === tutoring.reviews[0].source, 'The reviews follow the lessons');
   const monthYear = (date, lang) => new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date + '-15'));
   // The build moves the English month into the page catalogue (data-text-key).
   const english = JSON.parse(source.match(/<script type="application\/json" id="catalogue-en">([^]*?)<\/script>/)[1]);
-  assert.deepEqual([...strip[4].matchAll(/<li class="review"><blockquote lang="it"><p>([^<]+)<\/p><\/blockquote><p class="review-by"><strong>([^<]+)<\/strong> · <span data-text-key="(\d+)">([^<]+)<\/span><\/p><\/li>/g)]
+  assert.deepEqual([...strip[3].matchAll(/<li class="review"><blockquote lang="it"><p>([^<]+)<\/p><\/blockquote><p class="review-by"><strong>([^<]+)<\/strong> · <span data-text-key="(\d+)">([^<]+)<\/span><\/p><\/li>/g)]
     .map(([, quote, name, key, when]) => [decode(quote), decode(name), decode(when), english[key] ?? english.text?.[key] ?? null]),
     tutoring.reviews.map(review => [review.text, review.name, monthYear(review.date, 'it'), monthYear(review.date, 'en')]), 'Reviews from data');
-  assert.equal(strip[5], '<i class="on"></i>' + '<i></i>'.repeat(tutoring.reviews.length - 1), 'One bar segment per review');
-  const order = ['data-i18n="intro"', 'class="person"', 'id="contatti"', 'data-i18n="aboutStudies"', 'figure-studies', 'data-i18n="aboutWork"', 'class="credentials"', 'data-i18n="aboutMethod"', 'figure-method', 'data-i18n="aboutApproach"', 'fact-github', 'fact-modding', 'fact-app', 'fact-tool', 'fact-game',
-    'data-i18n="aboutResearch"', 'fact-research', 'class="about-scenes"', 'data-i18n="aboutTeaching"', 'fact-tutoring', 'class="reviews"', 'class="about-nav"'].map(part => about.indexOf(part));
-  assert.ok(order.every(index => index >= 0) && order.every((index, i) => !i || index > order[i - 1]), 'About order: each figure after its paragraph, then the controls');
-  assert.ok(!about.includes('about-action') && !about.includes('research-links'), 'The profile links live in the footer');
+  assert.equal(strip[4], '<i class="on"></i>' + '<i></i>'.repeat(tutoring.reviews.length - 1), 'One dot per review');
+  // The certificates stand in a ring on the stage of their islet, the first in front; beside the words, their
+  // count and the button that enlarges the one in front.
+  assert.match(path.figure, new RegExp('<div class="islet-float islet-on"><section class="credentials" id="certificazioni" aria-labelledby="credentials-title">[^]*?<ul class="deck-ring" style="--all:' + certificates.length + '"'), 'The certificates stand on their islet');
+  assert.equal(text(path.more.match(/<p class="fact fact-path">([^]*?)<\/p>/)[1]), certificates.length + ' certificazioni', 'Certificate count');
+  assert.equal(text(path.more.match(/<button type="button" class="fact fact-front">([^]*?)<\/button>/)[1]), `${italianCopy.deckEnlarge} : ${certificates[0].title} ${certificates[0].issuer} · ${certificates[0].year}`, 'The certificate in front');
+  const items = [...path.figure.matchAll(/<li style="--i:(\d+)"( data-front)?><button type="button" class="deck-card"/g)].map(([, place, front]) => [Number(place), Boolean(front)]);
+  assert.deepEqual(items, certificates.map((_, index) => [index, !index]), 'One card per certificate');
   const deck = tags(about).filter(node => node.name === 'button' && node.attrs.class === 'deck-card');
   assert.equal(deck.length, certificates.length, 'One card per certificate');
   for (const [index, card] of deck.entries()) {
@@ -319,16 +313,14 @@ function checkAbout(source) {
     assert.equal(card.attrs['aria-label'], `${certificate.title}, ${certificate.issuer}, ${certificate.year}`);
     assert.equal(card.attrs['data-full'], certificate.full.src);
     assert.equal(card.attrs['data-viewer'], 'home-certificate');
-    // Cards render 150 CSS px wide: 300w for most screens, 480w for dense ones.
+    // Cards render up to 200 CSS px wide: 300w for most screens, 480w for dense ones.
     const image = tags(about).filter(node => node.name === 'img' && node.attrs.src === certificate.thumbnail.src);
     assert.equal(image.length, 1, certificate.id + ' thumbnail');
     assert.equal(image[0].attrs.srcset, certificate.thumbnail.variants.map(variant => variant.src + ' ' + variant.width + 'w').join(', '));
     assert.deepEqual(certificate.thumbnail.variants.map(variant => variant.width), [300, 480], certificate.id + ' widths');
-    assert.equal(image[0].attrs.sizes, '150px');
+    assert.equal(image[0].attrs.sizes, '200px');
   }
-  assert.ok(text(about.match(/<div class="deck-default">[^]*?<\/div>/)[0]).endsWith(`${certificates.length} certificazioni`));
   assert.equal(tags(source).filter(node => node.name === 'dialog' && node.attrs.id === 'home-certificate').length, 1);
-  assert.match(about, /<section class="credentials" id="certificazioni"/);
 }
 
 function checkLinks(source) {

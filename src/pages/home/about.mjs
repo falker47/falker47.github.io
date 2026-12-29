@@ -5,110 +5,107 @@ import tutoring from '../../../data/tutoring.json' with { type: 'json' };
 import { html, raw } from '../../lib/html.mjs';
 import { img } from '../../lib/media.mjs';
 import { aggregateRating, formatScore } from '../../lib/rating.mjs';
-import { methodDrawing } from '../../partials/about-method.mjs';
-import { studiesDrawing } from '../../partials/about-studies.mjs';
-import { certificateDeck, label, localized } from '../../partials/components.mjs';
-import { brand, brandInk, icon } from '../../partials/icons.mjs';
-import { sceneId } from '../../partials/islet.mjs';
-import { sceneKeys } from '../../partials/scenes.mjs';
+import { certificateDeck, certificateViewer, label, localized } from '../../partials/components.mjs';
+import { brand, icon } from '../../partials/icons.mjs';
 import { results } from '../research.mjs';
-import { categories, emblem } from './work.mjs';
 
-// The figures beside the paragraphs, all counted from the data at build time. The Nexus total
+// The figures under the paragraphs, all counted from the data at build time. The Nexus total
 // is the live counter of the Modding tab (same key, same snapshot); the rating is the weighted
 // mean of the tutoring portals.
 const integer = value => new Intl.NumberFormat('it-IT').format(value);
 const rating = aggregateRating(tutoring.ratings);
 const reviews = (copy, lang) => copy[lang][rating.count === 1 ? 'ratingReviewsOne' : 'ratingReviewsOther'].replace('{count}', rating.count);
-const category = id => categories.find(item => item.id === id);
-// Each figure wears the mark or emblem of the section it opens, on a badge of its colour (V5), like the
-// Nexus emblem (the category emblems and the star white on a solid square, the GitHub mark on
-// GitHub's dark, the Nexus emblem, the official arXiv logomark). The public repositories are the
-// count GitHub shows on the profile (data/profile.json); the categories are those of "I miei progetti".
+// Each figure wears the mark of the place it opens, on a badge of its colour. The public
+// repositories are the count GitHub shows on the profile (data/profile.json).
 const figures = {
   repos: { key: 'factRepos', href: profile.links.github, tone: 'github', glyph: () => brand('github'), value: profile.githubRepositories.count },
   downloads: { key: 'factDownloads', href: '#panel-modding', tone: 'modding', glyph: () => brand('nexusmods'), live: 'moddingNumber' },
-  ...Object.fromEntries(['app', 'tool', 'game'].map(id => [id, { key: category(id).key, href: '#progetti', tone: id, glyph: () => emblem(id), value: category(id).items.length }])),
+  papers: { key: 'factPapers', href: '#ricerca', tone: 'research', glyph: () => brand('arxivmark'), value: research.papers.length },
+  sequence: { key: 'factSequence', href: '/research/#' + results.find(item => item.id === research.sequences[0].id).anchor, tone: 'oeis', glyph: () => icon('oeis'), value: research.sequences.length },
   rating: rating && { href: '#panel-teaching', tone: 'tutoring', glyph: () => icon('star'),
     score: { it: formatScore(rating.score, 'it'), en: formatScore(rating.score, 'en') }, name: copy => ({ it: reviews(copy, 'it'), en: reviews(copy, 'en') }) },
-  papers: { key: 'factPapers', href: '#ricerca', tone: 'research', glyph: () => brand('arxivmark'), value: research.papers.length },
 };
+const facts = (ctx, ...names) => html`<ul class="facts-list">${raw(names.map(name => figures[name]).filter(Boolean).map(item => fact(ctx, item)).join(''))}</ul>`;
 
-// Each paragraph and, after it, its figure: who I am in short (the identity card), the studies (the
-// pendulum and its simulation), the path (the certificate fan), the work and the method (a problem
-// reduced to its general form), the way I work outside it, the research (its scenes) and the lessons. V5: the work paragraph is split in two, so the slides
-// have similar lengths. Each paragraph opens under the name of its chapter, the same name the
-// chapter's segment wears in the carousel controls.
+// "Su di me" as a journey (29/12/2026): six islets in the night, one for each chapter, and the little man of
+// the home who walks from one to the next. `size` is the picture, `wide` and `tall` its width on a wide and on
+// a narrow screen in units of the script, `feet` where he stands on it, in fractions of the picture, and how much
+// taller he is there.
 export const aboutRows = [
-  { text: 'intro', chapter: 'chapterIntro', figure: 'identity', art: ctx => identityCard(ctx) },
-  { text: 'aboutStudies', chapter: 'chapterStudies', figure: 'studies', art: ctx => studiesDrawing(ctx) },
-  { text: 'aboutWork', chapter: 'chapterPath', figure: 'work', art: ctx => certificates(ctx) },
-  { text: 'aboutMethod', chapter: 'chapterWork', figure: 'method', art: ctx => methodDrawing(ctx) },
-  { text: 'aboutApproach', chapter: 'chapterProjects', figure: 'approach', facts: ['repos', 'downloads', 'app', 'tool', 'game'] },
-  { text: 'aboutResearch', chapter: 'research', figure: 'research', facts: ['papers'], more: resultScenes },
-  { text: 'aboutTeaching', chapter: 'teachingTitle', figure: 'teaching', facts: ['rating'], more: ({ copy }) => reviewStrip(copy) },
+  { text: 'aboutStudies', chapter: 'chapterStudies', islet: 'studi', size: [965, 1056], wide: .94, tall: .85, feet: [.681, .709] },
+  { text: 'aboutWork', chapter: 'chapterPath', islet: 'percorso', size: [1179, 801], wide: 1.09, tall: 1.08, feet: [.764, .664], on: ctx => certificates(ctx), more: ctx => certificateFacts(ctx) },
+  { text: 'aboutMethod', chapter: 'chapterWork', islet: 'lavoro', size: [1206, 977], wide: 1.05, tall: 1.06, feet: [.686, .682] },
+  { text: 'aboutApproach', chapter: 'chapterProjects', islet: 'progetti', size: [1184, 1049], wide: 1.02, tall: 1.02, feet: [.568, .725], more: ctx => facts(ctx, 'repos', 'downloads') },
+  { text: 'aboutResearch', chapter: 'research', islet: 'ricerca', size: [1190, 1028], wide: 1.03, tall: 1.04, feet: [.624, .712], more: ctx => facts(ctx, 'papers', 'sequence') },
+  { text: 'aboutTeaching', chapter: 'teachingTitle', islet: 'lezioni', size: [1197, 1041], wide: 1.01, tall: 1.03, feet: [.66, .745, 1.22], more: ctx => reviewStrip(ctx) },
 ];
 
-// The photo, the name, the role and the three ways to reach me, each with its platform mark in its colours
-// (the address is on Gmail). On the home #contatti is here: a link to it brings this slide in.
-function identityCard({ copy }) {
-  const contact = (mark, href, name, attrs = '') => html`<a class="contact" href="${href}"${raw(attrs)} style="--brand:${brandInk(mark)}" data-brand="${mark}">${brand(mark)}<span>${name}</span></a>`;
-  return html`<div class="person">${raw(img(profile.photo, { className: 'portrait', sizes: '120px' }))}<div><p class="person-name">${profile.name}</p><p class="person-handle">@${profile.handle}</p><p class="person-role">${profile.role}</p></div></div>
-<nav class="contacts" id="contatti" aria-label="${copy.it.contacts}" data-label="contacts">${raw(contact('github', profile.links.github, 'GitHub'))}${raw(contact('linkedin', profile.links.linkedin, 'LinkedIn'))}${raw(contact('gmail', 'mailto:' + profile.email, 'Email', html` aria-label="${copy.it.email}" data-label="email" title="Email"`))}</nav>`;
+// Who I am, always above the journey: the photo, the name, the role, what I do in short and the three ways
+// to reach me, each with its platform mark in its colours (the address is on Gmail). #contatti is here.
+function identityCard({ t, copy }) {
+  const contact = (mark, href, name, attrs = '') => html`<a class="contact" href="${href}"${raw(attrs)} data-brand="${mark}">${brand(mark)}<span>${name}</span></a>`;
+  return html`<div class="about-me">${raw(img(profile.photo, { className: 'portrait', sizes: '64px' }))}<div class="person-who"><p class="person-name">${profile.name}</p><p class="person-role">${profile.role}</p></div><p class="person-intro" data-i18n="aboutIntro">${t('aboutIntro')}</p>
+<nav class="contacts" id="contatti" aria-label="${copy.it.contacts}" data-label="contacts">${raw(contact('github', profile.links.github, 'GitHub'))}${raw(contact('linkedin', profile.links.linkedin, 'LinkedIn'))}${raw(contact('gmail', 'mailto:' + profile.email, 'Email', html` aria-label="${copy.it.email}" data-label="email" title="Email"`))}</nav></div>`;
 }
 
-function fact({ t, copy }, item) {
+function factBody({ t, copy }, item) {
   const value = item.live ? html`<strong class="fact-value" data-i18n="${item.live}">${t(item.live)}</strong>`
     : item.score ? html`<strong class="fact-value">${localized(item.score)}<span class="sr-only"> ${label(t, 'ratingOutOf')}</span></strong>`
     : html`<strong class="fact-value" data-i18n-number="${item.value}">${integer(item.value)}</strong>`;
   const name = item.key ? label(t, item.key) : localized(item.name(copy));
-  return html`<li><a class="fact fact-${item.tone}" href="${item.href}"><span class="fact-glyph" aria-hidden="true">${item.glyph()}</span>${raw(value)}<span class="fact-label">${name}</span></a></li>`;
+  return html`<a class="fact fact-${item.tone}" href="${item.href}"><span class="fact-glyph" aria-hidden="true">${item.glyph()}</span>${raw(value)}<span class="fact-label">${name}</span></a>`;
 }
+const fact = (ctx, item) => html`<li>${raw(factBody(ctx, item))}</li>`;
 
-// The certificate fan; its heading is for screen readers, the fan's caption shows the count.
+// The certificates turn on the round stage of their islet; beside the words, their count and the name of the
+// one in front, a button that enlarges it.
 function certificates(ctx) {
-  return html`<section class="credentials" id="certificazioni" aria-labelledby="credentials-title"><h3 class="sr-only" id="credentials-title">${label(ctx.t, 'guideCertificates')} · ${credentials.length}</h3>
-${raw(certificateDeck(ctx, credentials, 'home-certificate'))}</section>`;
+  return html`<section class="credentials" id="certificazioni" aria-labelledby="credentials-title"><h3 class="sr-only" id="credentials-title">${label(ctx.t, 'guideCertificates')} · ${credentials.length}</h3>${raw(certificateDeck(ctx, credentials, 'home-certificate'))}</section>`;
+}
+function certificateFacts({ t }) {
+  const [front] = credentials;
+  return html`<div class="facts-list facts-path"><p class="fact fact-path"><span class="fact-glyph" aria-hidden="true">${icon('medal')}</span><strong class="fact-value">${credentials.length}</strong><span class="fact-label">${label(t, 'deckCount')}</span></p><button type="button" class="fact fact-front"><span class="fact-glyph" aria-hidden="true">${icon('zoom')}</span><span class="sr-only">${label(t, 'deckEnlarge')}: </span><strong class="front-title">${front.title}</strong><span class="fact-label front-meta">${front.issuer} · ${front.year}</span></button></div>`;
 }
 
-// V5: under the tutoring figures, a card of the students' reviews: the portal with its five stars,
-// then one short excerpt at a time, quoted in Italian as written on Letuelezioni and signed with the
-// student's name, month and year (in the reader's language), and a bar that marks the open one. The
-// script advances them, a reader can swipe.
+// The students' reviews: the mean rating with its five stars, then one short excerpt at a time, quoted in
+// Italian as written on Letuelezioni and signed with the student's name, month and year (in the reader's
+// language), the portal and the dots that mark the open one. The script advances them, a reader can swipe.
 const month = (date, lang) => new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date + '-15'));
-function reviewStrip(copy) {
+function reviewStrip(ctx) {
+  const { copy } = ctx;
   const portal = tutoring.reviews[0].source;
   const items = tutoring.reviews.map(review => html`<li class="review"><blockquote lang="it"><p>${review.text}</p></blockquote><p class="review-by"><strong>${review.name}</strong> · ${localized({ it: month(review.date, 'it'), en: month(review.date, 'en') })}</p></li>`);
   const bar = tutoring.reviews.map((review, index) => index ? '<i></i>' : '<i class="on"></i>').join('');
   const stars = html`${icon('star')}`.repeat(5);
-  return html`<div class="reviews" role="group" aria-label="${copy.it.reviewsLabel}" data-label="reviewsLabel"><p class="reviews-head"><img src="/assets/images/letuelezioni.png" width="20" height="20" alt="" loading="lazy">${portal}<span class="reviews-stars" aria-hidden="true">${raw(stars)}</span></p><ul class="reviews-track" tabindex="0">${raw(items.join(''))}</ul><span class="reviews-bar" aria-hidden="true">${raw(bar)}</span></div>`;
+  const score = rating ? factBody(ctx, figures.rating) : '';
+  return html`<div class="reviews" role="group" aria-label="${copy.it.reviewsLabel}" data-label="reviewsLabel"><div class="reviews-head">${raw(score)}<span class="reviews-stars" aria-hidden="true">${raw(stars)}</span></div><ul class="reviews-track" tabindex="0">${raw(items.join(''))}</ul><p class="reviews-foot"><span class="reviews-bar" aria-hidden="true">${raw(bar)}</span><img src="/assets/images/letuelezioni.png" width="20" height="20" alt="" loading="lazy"><span>${portal}</span></p></div>`;
 }
 
-// The scene of each result, drawn once in the Research tab, as the way to its panel on /research/.
-function resultScenes({ t }) {
-  const items = results.map(item => html`<li><a href="/research/#${item.anchor}"><svg class="scene" viewBox="0 0 320 180" aria-hidden="true"><use href="#${sceneId(sceneKeys[item.id])}"/></svg><span class="sr-only">${label(t, item.home + 'Title')}</span></a></li>`);
-  return html`<ul class="about-scenes">${raw(items.join(''))}</ul>`;
+// `loading` comes first: a copy of the tag made by the script would start the download at `src`.
+const still = (name, width, height, attrs = '') => html`<img loading="lazy" src="/assets/about/${name}.webp"${raw(attrs)} width="${width}" height="${height}" alt="">`;
+const sign = (t, before, name) => html`<span class="islet-sign" aria-hidden="true"><small>${label(t, before)}</small>${label(t, name)}</span>`;
+
+function aboutRow(ctx, row, index) {
+  const [width, height] = row.size;
+  const picture = still(row.islet + '-640', width, height, html` srcset="/assets/about/${row.islet}-640.webp 640w, /assets/about/${row.islet}.webp ${width}w" sizes="(min-width: 1100px) 46vw, 72vw"`);
+  return html`<article class="about-row"><figure class="islet islet-${row.islet}" style="--wide:${row.wide};--tall:${row.tall};--z:${9 - index}" data-feet="${row.feet.join(' ')}"><span class="islet-float">${raw(picture)}</span>${raw(row.on ? html`<div class="islet-float islet-on">${raw(row.on(ctx))}</div>` : '')}${raw(sign(ctx.t, 'aboutNextStop', row.chapter))}</figure><div class="about-text"><h3 data-i18n="${row.text}Lead">${ctx.t(row.text + 'Lead')}</h3><p data-i18n="${row.text}">${ctx.t(row.text)}</p>${raw(row.more ? row.more(ctx) : '')}</div></article>`;
 }
 
-function aboutRow(ctx, row) {
-  const figure = row.facts
-    ? html`<figure class="about-figure figure-${row.figure}"><ul class="facts-list">${raw(row.facts.map(name => figures[name]).filter(Boolean).map(item => fact(ctx, item)).join(''))}</ul>${raw(row.more ? row.more(ctx) : '')}</figure>`
-    : html`<figure class="about-figure figure-${row.figure}"${raw(['identity', 'work'].includes(row.figure) ? '' : ' aria-hidden="true"')}>${raw(row.art(ctx))}</figure>`;
-  return html`<div class="about-row"><div class="about-text"><h3 class="about-chapter-title">${label(ctx.t, row.chapter)}</h3><p data-i18n="${row.text}">${ctx.t(row.text)}</p></div>${raw(figure)}</div>`;
+// What only the script moves: the two stones it repeats between the islets, the little man and, after the last stop, the
+// island of the home, the way to "I miei progetti".
+function sky(t) {
+  const stones = still('sasso1', 80, 74, ' class="stone"') + still('sasso2', 55, 61, ' class="stone"');
+  return html`<div class="trip-world" aria-hidden="true" hidden>${raw(stones)}<div class="trip-walker"><span><span><i></i>${raw(still('omino', 220, 450))}</span></span></div></div><a class="islet islet-home" href="#progetti" style="--wide:1.2;--tall:1.2;--z:3" tabindex="-1" aria-hidden="true" hidden><span class="islet-float">${raw(still('casa', 640, 451))}</span>${raw(sign(t, 'aboutThen', 'myProjects'))}</a>`;
 }
 
-// V5: the rows are the slides of a carousel, one paragraph at a time, in reading order, all as tall
-// as the tallest so the controls never move. The controls in reading order: "Indietro", the chapters
-// (one segment per paragraph, each named and a button to its paragraph), the counter that tells screen
-// readers the paragraph changed, "Avanti". On a phone the chapters take a row of their own above the
-// two steps; from 900 px the row runs under the whole slide, the steps at its two ends. On the last
-// paragraph "Avanti" becomes "I miei progetti" and opens that section. They wait for the script;
-// without it the rows stay in a column.
-function carouselNav(t, copy) {
-  const chapters = aboutRows.map((row, index) => html`<button type="button" class="about-chapter${index ? '' : ' on'}"${raw(index ? '' : ' aria-current="step"')}>${label(t, row.chapter)}</button>`).join('');
-  const back = html`<button type="button" class="about-step" data-step="-1">${icon('chevron-left')}${label(t, 'aboutPrevious')}</button>`;
-  const next = html`<button type="button" class="about-step" data-step="1"><span class="about-step-next">${label(t, 'aboutNext')}</span><span class="about-step-end" hidden>${label(t, 'myProjects')}</span>${icon('chevron-right')}</button>`;
-  return html`<div class="about-nav" hidden>${raw(back)}<div class="about-progress" role="group" aria-label="${copy.it.aboutChapters}" data-label="aboutChapters">${raw(chapters)}</div><p class="about-count" aria-live="polite"><span class="about-index">1</span> / ${aboutRows.length}</p>${raw(next)}</div>`;
+// The way: a sandy path with the six stops, each a button to its islet, walked up to the open one, and the
+// counter that tells screen readers the stop changed. It waits for the script; without it the stops stay in
+// a column, each islet beside its words.
+const wave = 'M100 34C150 34 150 14 200 14S250 34 300 34 350 14 400 14 450 34 500 34 550 14 600 14';
+function way(t, copy) {
+  const line = kind => html`<svg class="${kind}" viewBox="50 0 600 48" preserveAspectRatio="none" aria-hidden="true"><path d="${wave}"/></svg>`;
+  const stops = aboutRows.map((row, index) => html`<button type="button" class="about-chapter"${raw(index ? '' : ' aria-current="step"')}><i></i>${label(t, row.chapter)}</button>`).join('');
+  return html`<div class="about-nav" role="group" aria-label="${copy.it.aboutChapters}" data-label="aboutChapters" hidden>${raw(line('way') + line('way walked') + stops)}<p class="about-count sr-only" aria-live="polite"><span class="about-index">1</span> / ${aboutRows.length}</p></div>`;
 }
 
 // Under the closed title, what the section holds: the path in three words and the certificates.
@@ -117,7 +114,7 @@ const aboutTeaser = { it: `Fisica, dati e AI · ${certificateCount.it} certifica
 
 export function aboutSection(ctx) {
   const { t, copy } = ctx;
-  const rows = aboutRows.map(row => aboutRow(ctx, row)).join('');
+  const rows = aboutRows.map((row, index) => aboutRow(ctx, row, index)).join('');
   // The profile links live in the footer of every page.
-  return html`<details class="about" id="chi-sono"><summary><h2>${label(t, 'about')}</h2><span class="section-teaser">${localized(aboutTeaser)}</span></summary><div class="about-content"><div class="about-carousel"><div class="about-rows">${raw(rows)}</div>${raw(carouselNav(t, copy))}</div></div></details>`;
+  return html`<details class="about" id="chi-sono"><summary><h2>${label(t, 'about')}</h2><span class="section-teaser">${localized(aboutTeaser)}</span></summary><div class="about-content">${raw(identityCard(ctx))}<div class="about-carousel"><div class="about-rows">${raw(sky(t))}${raw(rows)}</div>${raw(way(t, copy))}</div>${raw(certificateViewer(ctx, credentials, 'home-certificate'))}</div></details>`;
 }

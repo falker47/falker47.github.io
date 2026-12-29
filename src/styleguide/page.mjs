@@ -3,7 +3,7 @@ import projects from '../../data/projects.json' with { type: 'json' };
 import mods from '../../data/mods.json' with { type: 'json' };
 import credentials from '../../data/certifications.json' with { type: 'json' };
 import { picture } from '../lib/media.mjs';
-import { certificateDeck, label, localized, primaryCta, statusPanel } from '../partials/components.mjs';
+import { certificateDeck, certificateViewer, label, localized, primaryCta, statusPanel } from '../partials/components.mjs';
 import { projectFacts } from '../partials/detail-page.mjs';
 import { icon, iconNames } from '../partials/icons.mjs';
 
@@ -29,7 +29,7 @@ function dataSection(ctx) {
   <h2 id="data-title">${label(t, 'guideData')}</h2>
   <h3>${label(t, 'workTitle')}</h3>${raw(gallery(t, projects))}
   <h3>${label(t, 'featuredMods')}</h3>${raw(gallery(t, mods.items))}
-  <h3>${label(t, 'guideCertificates')}</h3>${raw(certificateDeck(ctx, credentials, 'certificate-preview'))}
+  <h3>${label(t, 'guideCertificates')}</h3>${raw(certificateDeck(ctx, credentials, 'certificate-preview') + certificateViewer(ctx, credentials, 'certificate-preview'))}
   </section>`;
 }
 

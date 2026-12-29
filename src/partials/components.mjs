@@ -1,6 +1,6 @@
 import { html, raw } from '../lib/html.mjs';
 import { img } from '../lib/media.mjs';
-import { brand, brandFor, brandInk, icon } from './icons.mjs';
+import { brand, brandFor, icon } from './icons.mjs';
 
 export const label = (t, key) => raw(html`<span data-i18n="${key}">${t(key)}</span>`);
 // The kind of an OEIS contribution, with the encyclopedia's name written out after its acronym.
@@ -19,7 +19,7 @@ const group = items => raw(items.join('\n'));
 export function actionLink(href, text, { title, className } = {}) {
   const mark = brandFor(href);
   const internal = /^[/#.]/.test(href);
-  const attrs = (className ? html` class="${className}"` : '') + (mark ? html` style="--brand:${brandInk(mark)}" data-brand="${mark}"` : '');
+  const attrs = (className ? html` class="${className}"` : '') + (mark ? html` data-brand="${mark}"` : '');
   return html`<a href="${href}"${raw(attrs)}>${mark ? brand(mark) : ''}${text}${title ? raw(html`<span class="sr-only"> · ${title}</span>`) : ''}${mark ? '' : icon(internal ? 'arrow-right' : 'arrow-ne')}</a>`;
 }
 
@@ -28,27 +28,18 @@ export function primaryCta(t, key, href) {
 }
 
 /**
- * The certificates as a fan of overlapping cards, turned from −9° to +9°. Each
- * card is a button that opens the viewer; the caption beside the fan names the
- * card under the pointer or the focus.
+ * The certificates on a turntable: one in front, whole, the others edge-on at its two sides. Each card is a
+ * button that opens the viewer; the script turns them (--s is the side, --n the distance from the front).
  */
-export function certificateDeck({ t, copy }, entries, id) {
-  const last = Math.max(1, entries.length - 1);
+export function certificateDeck({ copy }, entries, id) {
   const cards = entries.map(({ thumbnail, full, alt, title, issuer, year }, index) => {
-    const turn = index / last - .5;
-    return html`<button type="button" class="deck-card" style="--r:${(turn * 18).toFixed(1)}deg;--y:${(Math.abs(turn) * 16).toFixed(1)}px" data-viewer="${id}" data-full="${full.src}" data-width="${full.width}" data-height="${full.height}" data-meta="${issuer} · ${year}" data-title="${title}" aria-label="${title}, ${issuer}, ${year}" aria-haspopup="dialog" aria-controls="${id}">${raw(img({ ...thumbnail, alt }, { sizes: '150px' }))}</button>`;
+    return html`<li style="--i:${index}"${raw(index ? '' : ' data-front')}><button type="button" class="deck-card" data-viewer="${id}" data-full="${full.src}" data-width="${full.width}" data-height="${full.height}" data-title="${title}" aria-label="${title}, ${issuer}, ${year}">${raw(img({ ...thumbnail, alt }, { sizes: '200px' }))}</button></li>`;
   });
-  return html`<div class="deck" style="--n:${entries.length}">
-  <div class="deck-fan" role="group" data-label="guideCertificates" aria-label="${copy.it.guideCertificates}">
-  ${group(cards)}
-  </div>
-  <div class="deck-caption">
-    <div class="deck-default"><p class="deck-meta">${label(t, 'deckIssuers')}</p><p class="deck-title"><strong class="deck-count">${entries.length}</strong> ${label(t, 'deckCount')}</p></div>
-    <div class="deck-current" aria-hidden="true" hidden><p class="deck-meta"></p><p class="deck-title"></p></div>
-    <p class="deck-hint"><span class="hint-hover">${label(t, 'deckHintHover')}</span><span class="hint-touch">${label(t, 'deckHintTouch')}</span></p>
-  </div>
-</div>
-<dialog class="certificate-viewer" id="${id}" aria-labelledby="${id}-title">
+  return html`<div class="deck"><ul class="deck-ring" style="--all:${entries.length}" data-label="guideCertificates" aria-label="${copy.it.guideCertificates}">${raw(cards.join(''))}</ul></div>`;
+}
+
+export function certificateViewer({ copy }, entries, id) {
+  return html`<dialog class="certificate-viewer" id="${id}" aria-labelledby="${id}-title">
   <div class="viewer-bar"><h3 id="${id}-title"></h3><form method="dialog"><button class="viewer-step viewer-close" data-label="closeViewer" aria-label="${copy.it.closeViewer}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form></div>
   <div class="viewer-stage"></div>
   <div class="viewer-foot"><button type="button" class="viewer-step" data-step="-1" data-label="viewerPrevious" aria-label="${copy.it.viewerPrevious}"><span aria-hidden="true">←</span></button><p class="viewer-count" aria-live="polite"><span class="viewer-index">1</span> / ${entries.length}</p><button type="button" class="viewer-step" data-step="1" data-label="viewerNext" aria-label="${copy.it.viewerNext}"><span aria-hidden="true">→</span></button></div>

@@ -118,7 +118,7 @@ test('featured mods, certificates, research, tutoring and profile have their req
   }
   assert.equal(research.id, 'ringmin');
   string(research.title);
-  assert.deepEqual(research.papers.map(p => p.arxiv), ['2607.28654', '2609.13630', '2612.40716']);
+  assert.deepEqual(research.papers.map(p => p.arxiv), ['2612.40716', '2607.28654', '2609.13630']);
   for (const paper of research.papers) {
     // Every paper states its field; those of the Ringmin series are numbered too.
     if (paper.number) assert.equal(paper.id, paper.number);
@@ -131,7 +131,7 @@ test('featured mods, certificates, research, tutoring and profile have their req
     pair(paper.line);
     assert.equal(paper.url, 'https://arxiv.org/abs/' + paper.arxiv);
   }
-  assert.deepEqual(research.papers.map(p => [p.id, p.number]), [['I', 'I'], ['II', 'II'], ['I3322', undefined]]);
+  assert.deepEqual(research.papers.map(p => [p.id, p.number]), [['I3322', undefined], ['I', 'I'], ['II', 'II']]);
   // Only approved OEIS contributions, with the day of the approval.
   for (const sequence of research.sequences) {
     assert.match(sequence.id, /^A\d{6}$/);

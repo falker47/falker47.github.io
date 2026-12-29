@@ -52,7 +52,7 @@ test('the research articles and sequences preserve their identifiers, summaries 
   assert.equal(code.identifier, research.zenodo.url);
   assert.equal(code.author['@id'], origin + '/#person');
   assert.deepEqual(articles.map(item => item.identifier), research.papers.map(paper => 'arXiv:' + paper.arxiv));
-  assert.equal(articles[0].headline, 'Exact global bounds for minimum central circles with prescribed integer radii');
+  assert.equal(articles[1].headline, 'Exact global bounds for minimum central circles with prescribed integer radii');
   for (const [index, article] of articles.entries()) {
     const paper = research.papers[index];
     assert.equal(article.url, paper.url);
@@ -96,14 +96,14 @@ test('the research page gives every result the same tile and a panel of its own'
   assert.ok(!elements.some(el => el.name === 'img' && /ringmin/.test(el.attrs.src)), 'no result gives the page its cover');
   // The panels: named by their heading, with the way back to the tiles, the source and the code.
   const panels = [...source.matchAll(/<section class="result-panel" id="([\w-]+)" aria-labelledby="\1-title">([^]*?)<\/section>/g)];
-  assert.deepEqual(panels.map(match => match[1]), ['paper-i', 'paper-ii', 'paper-i3322', 'oeis-a290667']);
+  assert.deepEqual(panels.map(match => match[1]), ['paper-i3322', 'paper-i', 'paper-ii', 'oeis-a290667']);
   for (const [index, [, id, markup]] of panels.entries()) {
     const item = items[index], links = [...markup.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]);
     assert.deepEqual(links, ['#risultati', item.url, item.repository, ...(item.number ? [research.zenodo.url] : [])], id + ' links');
     assert.match(markup, /<figure class="panel-figure"><div class="panel-drawing"><(?:svg|div) [^>]*role="img"[^>]* aria-label="[^"]+"/, id + ' figure');
   }
   // Addresses of the earlier page still open a panel.
-  for (const id of ['ringmin', 'riproducibilita']) assert.ok(panels[0][2].includes(' id="' + id + '"'), '#' + id);
+  for (const id of ['ringmin', 'riproducibilita']) assert.ok(panels.find(match => match[1] === 'paper-i')[2].includes(' id="' + id + '"'), '#' + id);
   const css = readFileSync(new URL('../src/styles/research.css', import.meta.url), 'utf8');
   assert.match(css, /\.result-panel \{ display: none;/);
   assert.match(css, /\.result-panel:is\(:target, :has\(:target\)\) \{ display: block; \}/);

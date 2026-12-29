@@ -5,7 +5,7 @@
   /* The room that the header, the closed section rows and the footer take on the screen, and the motto
      with its air: the island gets the rest. */
   --chrome: 266px;
-  --lead: 118px;
+  --lead: 104px;
 }
 /* The sky of the first screen: a moon beside the motto and the ringed planet under "Ricerca", in the two
    empty corners at the left of the island, and the planet of every page at its right. */
@@ -19,11 +19,12 @@ button,a {-webkit-tap-highlight-color:transparent}
 html:lang(it) .hero-lead h1 [lang=en],html:lang(en) .hero-lead h1 [lang=it] {display:none!important}
 .hero-lead h1 {font:400 clamp(28px,7.7vw,34px)/1.1 var(--serif);letter-spacing:-.035em;text-align:center}
 .hero-lead h1 :is(span,em) {display:block}
-.hero-lead h1 em {color:var(--blue)}
+/* What I build takes the colours of the sky and of the island: its lights, its rock, its lanterns. */
+.hero-lead h1 em {width:fit-content;margin-inline:auto;padding-right:.06em;color:#0000;text-shadow:none;background:linear-gradient(100deg,#9bd8ff,#c9b8ff 55%,#f0b47a);-webkit-background-clip:text;background-clip:text}
 
 /* The island, edge to edge on a phone. The mask fades the outer 2% of the picture into the ground,
    whatever a decoder rounds. On a short window it stops shrinking at 320 px. */
-.island {position:relative;flex:none;width:calc(100% + 32px);max-width:max(320px,(100svh - var(--chrome) - var(--lead))*1.395);margin-top:30px}
+.island {position:relative;flex:none;width:calc(100% + 32px);max-width:max(320px,(100svh - var(--chrome) - var(--lead))*1.395);margin-top:16px}
 .island picture {display:block}
 .island-picture {display:block;width:100%;height:auto;-webkit-mask:linear-gradient(90deg,#0000,#000 2% 98%,#0000),linear-gradient(#0000,#000 2% 98%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 2% 98%,#0000) intersect,linear-gradient(#0000,#000 2% 98%,#0000)}
 .island-leads {display:none}
@@ -32,22 +33,22 @@ html:lang(it) .hero-lead h1 [lang=en],html:lang(en) .hero-lead h1 [lang=it] {dis
    its box, --nx and --ny the point its name hangs from. On phones and tablets the name is a sign,
    above the two places at the back and on the rock under the two in front. */
 .place {position:absolute;left:calc(var(--l)*1%);top:calc(var(--t)*1%);width:calc(var(--w)*1%);height:calc(var(--h)*1%);border-radius:24px;outline:0}
-.place-software {--l:14.5;--t:5;--w:27;--h:35;--nx:26;--ny:-1.5;--tone:#60a5fa}
-.place-modding {--l:53.5;--t:3;--w:34;--h:41;--nx:72.5;--ny:-1.5;--tone:#fb923c}
-.place-research {--l:5.5;--t:41;--w:42;--h:52;--nx:24.5;--ny:87;--tone:#c4b5fd}
-.place-teaching {--l:55;--t:45;--w:40;--h:48;--nx:77;--ny:87;--tone:#4ade80}
+.place-software {--l:14.5;--t:5;--w:27;--h:35;--nx:19;--ny:4.5;--tone:#60a5fa}
+.place-modding {--l:53.5;--t:3;--w:34;--h:41;--nx:87;--ny:4.5;--tone:#fb923c}
+.place-research {--l:5.5;--t:41;--w:42;--h:52;--nx:24.5;--ny:81.5;--tone:#c4b5fd}
+.place-teaching {--l:55;--t:45;--w:40;--h:48;--nx:77;--ny:81.5;--tone:#4ade80}
 /* The light of the place, on when the pointer, the finger or the focus is on it. */
 .place::before {content:'';position:absolute;inset:-4%;border-radius:50%;background:radial-gradient(closest-side,#ffe7b0,#ffe7b000);mix-blend-mode:soft-light;opacity:0;transition:opacity .25s var(--motion);pointer-events:none}
 .place:is(:hover,:active,:focus-visible)::before {opacity:.9}
-.place-name {position:absolute;left:calc((var(--nx) - var(--l))/var(--w)*100%);top:calc((var(--ny) - var(--t))/var(--h)*100%);transform:translate(-50%,-50%);display:flex;align-items:center;padding:6px 11px;border:1.5px solid var(--tone);border-radius:var(--radius-small);background:var(--bg);font:600 14px/1 var(--sans);white-space:nowrap;transition:background-color .16s,color .16s}
+.place-name {position:absolute;left:calc((var(--nx) - var(--l))/var(--w)*100%);top:calc((var(--ny) - var(--t))/var(--h)*100%);transform:translate(-50%,-50%);display:flex;align-items:center;padding:6px 11px;border:1.5px solid var(--tone);border-radius:var(--radius-small);background:var(--bg);font:600 14px/1 var(--sans);text-shadow:none;white-space:nowrap;transition:background-color .16s,color .16s}
 .place-name .icon {display:none}
 .place:is(:hover,:active,:focus-visible) .place-name {background:var(--tone);color:var(--bg)}
 .place:focus-visible .place-name {outline:2px solid var(--paper);outline-offset:3px}
 
 @media(min-width:600px) {
-:root {--lead:164px}
+:root {--lead:142px}
 .hero-lead h1 {font-size:46px}
-.island {width:100%;margin-top:44px}
+.island {width:100%;margin-top:22px}
 .place-name {padding:9px 15px;font-size:18px}
 }
 /* On a wide screen the names leave the picture: they stand at its two sides, in the serif of the
@@ -60,10 +61,10 @@ html:lang(it) .hero-lead h1 [lang=en],html:lang(en) .hero-lead h1 [lang=it] {dis
 .island {margin-top:6px;max-width:min(100% - 300px,(100svh - var(--chrome) - var(--lead))*1.395)}
 .island-leads {display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:#7f9dbd;stroke-width:2}
 .island-leads circle {fill:var(--paper);stroke:none}
-.place-software {--nx:1.4;--ny:19.1}
-.place-modding {--nx:96.4;--ny:19.1}
-.place-research {--nx:-6.4;--ny:56.6}
-.place-teaching {--nx:105.3;--ny:56.6}
+.place-software {--nx:6.3;--ny:24.5}
+.place-modding {--nx:92.6;--ny:24.5}
+.place-research {--nx:-2.6;--ny:48.9}
+.place-teaching {--nx:102.6;--ny:48.9}
 .place-name {gap:10px;min-height:44px;padding:0 4px;border:0;border-radius:6px;background:none;font:400 clamp(24px,2.1vw,30px)/1 var(--serif);letter-spacing:-.015em;transform:translateY(-50%)}
 :is(.place-software,.place-research) .place-name {transform:translate(-100%,-50%)}
 .place-name .icon {display:block;width:22px;height:22px;color:var(--tone);transition:transform .25s var(--motion)}
@@ -75,6 +76,7 @@ html:lang(it) .hero-lead h1 [lang=en],html:lang(en) .hero-lead h1 [lang=it] {dis
 .hero-lead h1 {font-size:34px}
 }
 @media(forced-colors:active) {
+.hero-lead h1 em {color:CanvasText;background:none}
 .place::before {display:none}
 .island-leads {stroke:CanvasText}
 }

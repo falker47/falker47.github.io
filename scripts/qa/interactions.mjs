@@ -218,26 +218,39 @@ async function checkPickers(page) {
 async function checkCertificates(page) {
   const cards = page.locator('#certificazioni .deck-card');
   assert.equal(await cards.count(), certificates.length);
-  const caption = page.locator('.deck-caption');
-  assert.ok(await caption.locator('.deck-default').isVisible());
-  // V4: with a mouse the card follows the pointer's slot in the fan, as smoothly to the right as to the left.
-  if (page.viewportSize().width >= 600) {
-    await page.locator('#certificazioni .deck-fan').scrollIntoViewIfNeeded();
-    const box = await page.locator('#certificazioni .deck-fan').boundingBox();
-    const [x0, step] = await cards.evaluateAll(nodes => [nodes[0].offsetLeft, nodes[1].offsetLeft - nodes[0].offsetLeft]);
-    const activeIndex = () => cards.evaluateAll(nodes => nodes.findIndex(node => node.hasAttribute('data-active')));
-    for (const index of [0, 1, 2, 3, 4, 3, 2, 1]) {
-      await page.mouse.move(box.x + x0 + step * index + step / 2, box.y + box.height - 24);
-      assert.equal(await activeIndex(), index, 'The fan follows the pointer to card ' + index);
-      assert.equal(await caption.locator('.deck-current .deck-title').innerText(), certificates[index].title);
+  const front = page.locator('.fact-front');
+  const named = async () => [await front.locator('.front-title').innerText(), await front.locator('.front-meta').innerText()];
+  const meta = card => card.issuer + ' · ' + card.year;
+  const place = () => page.locator('.deck-ring [data-front]').evaluate(item => Number(item.style.getPropertyValue('--i')));
+  assert.equal(await page.locator('.deck-ring [data-front]').count(), 1, 'One card in front');
+  // A mouse at a side keeps the ring turning, so every card passes in front; in the middle it stops there.
+  if (page.viewportSize().width >= 700) {
+    const box = await page.locator('.deck-ring').boundingBox();
+    const at = share => page.mouse.move(box.x + box.width * share, box.y + box.height * .6, { steps: 3 });
+    for (const side of [.97, .03]) {
+      const seen = new Set();
+      await at(side);
+      for (let tries = 0; tries < 200 && seen.size < certificates.length; tries++) { seen.add(await place()); await page.waitForTimeout(30); }
+      assert.equal(seen.size, certificates.length, 'A still pointer at a side leafs through every certificate');
     }
+    await at(.5);
+    await page.waitForTimeout(500);
+    const stopped = await place();
+    await page.waitForTimeout(700);
+    assert.equal(await place(), stopped, 'The ring rests with the pointer in the middle');
+    assert.deepEqual(await named(), [certificates[stopped].title, meta(certificates[stopped])], 'The words name the card in front');
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * .7);
+    await page.getByRole('dialog').waitFor();
+    assert.equal(await page.getByRole('dialog').locator('h3').innerText(), certificates[stopped].title + ' - ' + certificates[stopped].issuer + ', ' + certificates[stopped].year, 'A click enlarges the card in front');
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
     await page.mouse.move(1, 1);
-    assert.equal(await activeIndex(), -1, 'Leaving the fan lowers the card');
   }
   const trigger = cards.last();
+  // The keyboard brings its card to the front.
+  await page.keyboard.press('Tab');
   await trigger.focus();
-  assert.equal(await caption.locator('.deck-current .deck-title').innerText(), await trigger.getAttribute('data-title'));
-  assert.equal(await caption.locator('.deck-current .deck-meta').innerText(), await trigger.getAttribute('data-meta'));
+  assert.deepEqual(await named(), [certificates.at(-1).title, meta(certificates.at(-1))], 'The focused card comes to the front');
   await trigger.press('Enter');
   const dialog = page.getByRole('dialog');
   await dialog.waitFor();
@@ -285,13 +298,18 @@ async function checkFragments(page, origin, lang) {
       return Math.abs(y - offset) <= 2 || (end && y >= offset - 2 && y < innerHeight);
     }, { query: selector, offset }, { timeout: 5000 }).catch(async () => { throw Error(label + ' stops at ' + await top(selector)); });
   };
+  // "Su di me" fills the screen: a link to it, or to a part of it, shows the whole section under the 64 px header.
+  const framed = label => page.waitForFunction(() => {
+    const { top, bottom } = document.querySelector('.about-content').getBoundingClientRect();
+    return top >= 63 && bottom <= innerHeight + 1;
+  }, null, { timeout: 5000 }).catch(async () => { throw Error(label + ' stops with the section at ' + await top('.about-content')); });
   for (const id of ['chi-sono', 'contatti', 'certificazioni']) {
     await page.goto('about:blank');
     await visit(page, origin, '/#' + id, lang);
     assert.ok(await page.locator('#chi-sono').evaluate(el => el.open), '#' + id + ' opens Chi sono');
-    await arrived('#' + id, '/#' + id);
-    // The certificates are on the third slide of the carousel, which the link brings in; the contacts on the first.
-    assert.equal(await page.locator('.about-index').innerText(), id === 'certificazioni' ? '3' : '1', '/#' + id + ' slide');
+    await framed('/#' + id);
+    // The certificates are on the second islet, where the link leads; the contacts are above the journey.
+    assert.equal(await page.locator('.about-index').textContent(), id === 'certificazioni' ? '2' : '1', '/#' + id + ' stop');
   }
   await checkCertificates(page);
   for (const [id, tab] of [['progetti', 'software'], ['ricerca', 'research']]) {
@@ -326,7 +344,7 @@ async function checkFragments(page, origin, lang) {
   if (phone) await page.locator('.menu-button').click();
   await page.locator('.site-nav a[href="#chi-sono"]').click();
   await settled(page, '#chi-sono');
-  await arrived('#chi-sono', 'header #chi-sono');
+  await framed('header #chi-sono');
 }
 
 async function checkMenu(page) {
@@ -377,8 +395,8 @@ async function checkLiveNexus(page, origin, lang) {
 }
 
 // V5: the carousel's height transition runs only with motion, and the main pass reduces motion.
-// Tab into the certificates of slide 2: the focused card stays in view and the track keeps its
-// scroll at 0. Open "Su di me" after switching language while it was closed: the opening ends at
+// The keyboard goes from the contacts to the path and, at the second stop, back into the certificates: the
+// focused card stays in view and the stage keeps its scroll at 0. Open "Su di me" after switching language while it was closed: the opening ends at
 // the height the section settles at, with no snap.
 async function checkCarouselMotion(browser, origin, viewport) {
   const context = await browser.newContext({ viewport, locale: 'it', reducedMotion: 'no-preference', serviceWorkers: 'block' });
@@ -398,15 +416,20 @@ async function checkCarouselMotion(browser, origin, viewport) {
     assert.ok(state.open && (state.end === null || Math.abs(state.end - state.final) <= 1), `Opening ends at ${state.end} px and settles at ${state.final} px`);
     await page.locator('#chi-sono > summary').focus();
     await page.keyboard.press('Tab');
-    assert.ok(await page.evaluate(() => document.activeElement.matches('#contatti a') && document.querySelector('.about-index').textContent === '1'), 'Tab from the summary reaches the contacts on slide 1');
+    assert.ok(await page.evaluate(() => document.activeElement.matches('#contatti a') && document.querySelector('.about-index').textContent === '1'), 'Tab from the summary reaches the contacts at the first stop');
+    // The islets in the distance keep their controls out of the tab order: after the contacts comes the path.
     for (let step = 0; step < 3; step++) await page.keyboard.press('Tab');
-    await page.waitForTimeout(600);
+    assert.ok(await page.evaluate(() => document.activeElement === document.querySelector('.about-chapter')), 'Tab after the contacts reaches the path');
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(2000);
+    // Back from the path: the button of the certificate in front, then the ring.
+    for (let step = 0; step < 3; step++) await page.keyboard.press('Shift+Tab');
     const focus = await page.evaluate(() => {
       const box = document.activeElement.getBoundingClientRect();
       return { card: document.activeElement.matches('.deck-card'), slide: document.querySelector('.about-index').textContent,
-        top: box.top, bottom: box.bottom, view: innerHeight, scroll: document.querySelector('.about-rows').scrollTop };
+        top: box.top, bottom: box.bottom, view: innerHeight, scroll: document.querySelector('.about-rows').scrollTop + document.querySelector('.about-rows').scrollLeft };
     });
-    assert.ok(focus.card && focus.slide === '3', 'Tab after the contacts reaches the certificates on slide 3');
+    assert.ok(focus.card && focus.slide === '2', 'The certificates come before the path at the second stop');
     assert.ok(focus.top >= 0 && focus.bottom <= focus.view, `The focused card is in view (${Math.round(focus.top)}–${Math.round(focus.bottom)} of ${focus.view} px)`);
     assert.equal(focus.scroll, 0, 'The track keeps its scroll at 0');
     state = await toggle();
@@ -418,8 +441,7 @@ async function checkCarouselMotion(browser, origin, viewport) {
 }
 
 // A section opened from its title row comes into view once its opening animation has ended: "Su di
-// me" with its whole slide and controls under the 64 px header (on a 390 × 664 phone the title gives
-// way to them), "I miei progetti" with its title 76 px below the top, unless the page ends first.
+// me" with its whole journey and the path under the 64 px header (the title gives way to them), "I miei progetti" with its title 76 px below the top, unless the page ends first.
 async function checkOpening(browser, origin, viewport) {
   const context = await browser.newContext({ viewport, locale: 'it', reducedMotion: 'no-preference', serviceWorkers: 'block' });
   try {
@@ -442,8 +464,7 @@ async function checkOpening(browser, origin, viewport) {
       const title = document.querySelector('#chi-sono').getBoundingClientRect();
       return { top: box.top, bottom: box.bottom, title: title.top, fits: title.height <= innerHeight - 76, end: scrollY >= document.documentElement.scrollHeight - innerHeight - 1, view: innerHeight };
     });
-    assert.ok(about.top >= 63 && about.bottom <= about.view + 1, `${size}: "Su di me" shows its slide and controls (${Math.round(about.top)}–${Math.round(about.bottom)} px)`);
-    if (about.fits && !about.end) assert.ok(Math.abs(about.title - offset) <= 2, `${size}: "Su di me" stops at ${Math.round(about.title)} px`);
+    assert.ok(about.top >= 63 && about.bottom <= about.view + 1, `${size}: "Su di me" shows its stop and the path (${Math.round(about.top)}–${Math.round(about.bottom)} px)`);
     await page.locator('#chi-sono > summary').click();
     await page.waitForFunction(() => !document.querySelector('#chi-sono').open);
     await page.evaluate(() => scrollTo(0, 0));
@@ -470,8 +491,8 @@ async function checkNoScript(browser, origin, viewport) {
     assert.equal(await page.locator('.card:visible').count(), await page.locator('.card').count());
     await page.locator('#chi-sono > summary').click();
     assert.equal(await page.locator('.deck-card:visible').count(), certificates.length);
-    // V5: without scripts the paragraphs stay in a column and the carousel controls stay hidden.
-    assert.equal(await page.locator('.about-row:visible').count(), 7, 'Every paragraph is readable without scripts');
+    // Without scripts the stops stay in a column, each islet beside its words, and the path stays hidden.
+    assert.equal(await page.locator('.about-row:visible').count(), 6, 'Every paragraph is readable without scripts');
     assert.equal(await page.locator('.about-nav:visible').count(), 0);
     const tops = await page.locator('.about-row').evaluateAll(rows => rows.map(row => row.getBoundingClientRect().top));
     assert.ok(tops.every((top, i) => !i || top > tops[i - 1]), 'The paragraphs follow one another down the page');
@@ -499,98 +520,50 @@ async function home(page, origin, lang) {
   // The profile links live in the footer of every page.
   assert.equal(await page.locator('#chi-sono a[href="/research/"]').count(), 0);
   assert.equal(await page.locator('.site-footer a[href="/research/"]').count(), 1);
-  // V5: the rows of "Su di me" are the slides of a carousel, each paragraph with its figure. From
-  // 900 px the figure sits right of its paragraph on every slide; below, it follows the paragraph.
-  // "Indietro" and "Avanti" move one slide, the counter and the progress bar follow. Every slide is
-  // as tall as the tallest, so the controls stay where they are: the reader never moves the pointer.
-  const track = page.locator('.about-rows');
+  // "Su di me" is a journey (29/12/2026): six stops on one path. A stop shows its words beside its islet (over
+  // them on a phone) and the whole section fits the screen under the header, so nothing moves but the islets.
   const nav = page.locator('.about-nav');
-  assert.ok(await nav.isVisible(), 'The carousel controls show with the script');
-  assert.equal(await track.evaluate(node => getComputedStyle(node).scrollSnapType), 'x mandatory');
-  const slide = () => page.locator('.about-index').innerText();
-  const fitted = index => page.waitForFunction(i => {
-    const rows = document.querySelector('.about-rows');
-    const row = rows.children[i];
-    return Math.abs(rows.scrollLeft - (row.offsetLeft - rows.children[0].offsetLeft)) <= 2;
-  }, index, { timeout: 5000 });
-  const heights = await track.evaluate(node => [node.clientHeight, ...[...node.children].map(row => row.offsetHeight)]);
-  assert.ok(heights.every(height => Math.abs(height - heights[0]) <= 1), 'Every slide is as tall as the track: ' + heights.join(', '));
-  const back = nav.locator('.about-step[data-step="-1"]'), next = nav.locator('.about-step[data-step="1"]');
-  assert.equal(await slide(), '1', 'The carousel opens on the first paragraph');
-  assert.equal(await back.getAttribute('aria-disabled'), 'true', 'No step back from the first paragraph');
-  const rows = [], places = [];
-  for (let index = 0; index < 7; index++) {
-    if (index) await next.click();
-    await fitted(index);
-    assert.equal(await slide(), String(index + 1), 'The counter follows the steps');
-    assert.equal(await nav.locator('.about-chapter.on').count(), index + 1, 'The chapters fill up to the open paragraph');
+  assert.ok(await nav.isVisible(), 'The path shows with the script');
+  const stop = () => page.locator('.about-index').textContent();
+  const reached = index => page.waitForFunction(i => document.querySelectorAll('.about-row')[i].classList.contains('on') && document.querySelectorAll('.about-row.on').length === 1, index, { timeout: 5000 });
+  assert.equal(await stop(), '1', 'The journey starts from the first islet');
+  const { width, height } = page.viewportSize();
+  const places = new Set();
+  for (let index = 0; index < 6; index++) {
+    if (index) await nav.locator('.about-chapter').nth(index).click();
+    await reached(index);
+    await page.waitForTimeout(400);
+    assert.equal(await stop(), String(index + 1), 'The counter follows the stops');
+    assert.equal(await nav.locator('.about-chapter[aria-current="step"]').count(), 1);
     assert.equal(await nav.locator('.about-chapter').nth(index).getAttribute('aria-current'), 'step', 'The open chapter is the current one');
-    // Measured on the page, not the window: the click may scroll the window to the button. Its right
-    // edge stays put: on the last paragraph its label grows to "I miei progetti".
-    places.push(await next.evaluate(button => { const box = button.getBoundingClientRect(); return [Math.round(box.top + scrollY), Math.round(box.right)].join(' '); }));
-    rows.push(await page.locator('.about-row').nth(index).evaluate(row => {
-      const text = row.querySelector('p').getBoundingClientRect(), figure = row.querySelector('.about-figure').getBoundingClientRect();
-      const art = row.querySelector('.studies-drawing')?.getBoundingClientRect();
-      return { text: { left: text.left, right: text.right, bottom: text.bottom, width: text.width }, figure: { left: figure.left, right: figure.right, top: figure.top, width: figure.width, height: figure.height },
-        drawing: art && { left: art.left, right: art.right, width: art.width, height: art.height } };
-    }));
+    const box = await page.evaluate(i => {
+      const rect = node => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom }; };
+      const row = document.querySelectorAll('.about-row')[i];
+      return { all: rect(document.querySelector('.about-carousel')), nav: rect(document.querySelector('.about-nav')), text: rect(row.querySelector('.about-text')), islet: rect(row.querySelector('.islet')),
+        man: rect(document.querySelector('.trip-walker')), wide: document.documentElement.scrollWidth, others: [...document.querySelectorAll('.about-row:not(.on) .about-text')].filter(node => getComputedStyle(node).visibility !== 'hidden' && Number(getComputedStyle(node).opacity) > 0).length };
+    }, index);
+    places.add(Math.round(box.nav.top - box.all.top));
+    assert.equal(box.others, 0, 'One stop at a time');
+    assert.ok(box.wide <= width, 'Nothing reaches past the page');
+    assert.ok(box.text.bottom <= box.nav.top + 2 && box.text.left >= 0 && box.text.right <= width, `Stop ${index + 1}: its words stay over the path`);
+    assert.ok(box.islet.left >= -2 && box.islet.left < width / (width >= 1100 ? 1 : 3) && box.islet.right <= width + 2, `Stop ${index + 1}: its islet is whole`);
+    if (width >= 1100) assert.ok(box.islet.left >= box.text.left + 300, `Stop ${index + 1}: the islet is beside the words`);
+    else assert.ok(box.islet.top < box.text.top, `Stop ${index + 1}: the islet is over the words`);
+    assert.ok(box.man.left > box.islet.left && box.man.right < box.islet.right && box.man.bottom < box.islet.bottom, `Stop ${index + 1}: the little man stands on the islet`);
+    if (height >= 640) assert.ok(box.all.bottom - box.all.top <= height - 64 + 1, `Stop ${index + 1}: the section takes ${Math.round(box.all.bottom - box.all.top)} px of ${height - 64}`);
   }
-  assert.equal(new Set(places).size, 1, '"Avanti" stays in the same place on every paragraph');
-  assert.equal(await next.getAttribute('aria-disabled'), null, 'The last step is never disabled');
-  assert.equal(await next.innerText(), (lang === 'en' ? englishCopy : italianCopy).myProjects, 'On the last paragraph "Avanti" becomes "I miei progetti"');
-  const desktop = page.viewportSize().width >= 900;
-  // On a phone each slide and its controls fit one screen under the 64 px header (390 × 664, Safari's bars).
-  if (page.viewportSize().width < 600) {
-    const span = await nav.evaluate(node => node.getBoundingClientRect().bottom - node.parentNode.querySelector('.about-row').getBoundingClientRect().top);
-    assert.ok(span <= 600, `A slide and its controls take ${Math.round(span)} px, more than one 390 × 664 screen`);
-  }
-  for (const [index, { text, figure }] of rows.entries()) {
-    if (!desktop) assert.ok(figure.top >= text.bottom - 1, `Row ${index + 1}: the figure follows its paragraph`);
-    else {
-      // Two equal columns: the paragraph fills the first, the figure the second, one gap between them.
-      assert.ok(figure.left >= text.right - 1, `Row ${index + 1}: the figure sits right of its paragraph`);
-      assert.ok(figure.left - text.right <= 57, `Row ${index + 1}: ${Math.round(figure.left - text.right)} px between the paragraph and its figure`);
-      assert.ok(Math.abs(figure.width - text.width) <= 1, `Row ${index + 1}: the paragraph (${Math.round(text.width)} px) and its figure (${Math.round(figure.width)} px) share the row`);
-    }
-  }
-  if (desktop) {
-    assert.equal(new Set(rows.map(row => Math.round(row.text.left) + ' ' + Math.round(row.figure.right))).size, 1, 'Every slide starts and ends at the same edges');
-    // The controls run under the whole slide in one row: "Indietro" under the paragraph's left edge,
-    // "Avanti" under the figure's right edge, the chapters between them.
-    const boxes = await nav.evaluate(node => ['[data-step="-1"]', '.about-progress', '[data-step="1"]'].map(selector => {
-      const box = node.querySelector(selector).getBoundingClientRect();
-      return { left: box.left, right: box.right, middle: box.top + box.height / 2 };
-    }));
-    assert.ok(Math.abs(boxes[0].left - rows.at(-1).text.left) <= 1 && Math.abs(boxes[2].right - rows.at(-1).figure.right) <= 1, 'The controls span the slide');
-    assert.ok(boxes[0].right < boxes[1].left && boxes[1].right < boxes[2].left, 'Indietro, the chapters, Avanti');
-    assert.ok(boxes.every(box => Math.abs(box.middle - boxes[0].middle) <= 3), 'The controls share one row');
-  }
-  // A chapter opens its paragraph; the arrow keys step while the focus is on the controls.
+  assert.equal(places.size, 1, 'The path stays in the same place at every stop');
+  // The arrow keys step while the focus is on the path; the next islet, in the distance, is a way on too.
   await nav.locator('.about-chapter').nth(2).click();
-  await fitted(2);
-  assert.equal(await slide(), '3', 'A chapter opens its paragraph');
+  await reached(2);
   await page.keyboard.press('ArrowLeft');
-  await fitted(1);
-  assert.equal(await slide(), '2', 'The left arrow steps back');
+  await reached(1);
   assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-current')), 'step', 'The focus follows the open chapter');
-  await page.keyboard.press('ArrowRight');
-  await fitted(2);
-  assert.equal(await slide(), '3', 'The right arrow steps on');
-  // A swipe (a native scroll of the track) also moves the counter; "Indietro" goes back.
-  await track.evaluate(node => node.scrollTo({ left: node.children[1].offsetLeft - node.children[0].offsetLeft }));
-  await fitted(1);
-  await page.waitForFunction(() => document.querySelector('.about-index').textContent === '2', null, { timeout: 5000 }).catch(() => {});
-  assert.equal(await slide(), '2', 'A swipe moves the counter');
-  await back.click();
-  await fitted(0);
-  // The pendulum and the problem-to-model drawing grow with their panel up to 520 px, centred in it.
-  if (desktop) {
-    for (const { figure, drawing } of [rows[1], rows[3]]) {
-      assert.ok(drawing.width <= 521, `The drawing is ${Math.round(drawing.width)} px wide`);
-      assert.ok(Math.abs((drawing.left - figure.left) - (figure.right - drawing.right)) <= 2, 'The drawing is centred in its panel');
-    }
-  }
-  assert.equal(await page.locator('.journey, .about-journey').count(), 0, 'No "Percorso" drawing');
+  await page.keyboard.press('ArrowLeft');
+  await reached(0);
+  await page.waitForTimeout(400);
+  await page.locator('.islet.next .islet-sign').click();
+  await reached(1);
   // Once the page has loaded and gone idle, the certificate thumbnails have started loading.
   assert.ok(await page.locator('.deck-card img').evaluateAll(images => images.every(image => image.loading === 'eager')), 'Thumbnails warmed after load');
   await checkCertificates(page);

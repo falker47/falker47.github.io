@@ -14,195 +14,41 @@
 :is(.about,.work)>summary h2 {order:1}
 .section-teaser {order:2;margin-left:auto;font:12px/1.4 var(--mono);color:var(--muted)}
 
-/* Chi sono */
-.about-content {padding:0 0 24px}
-.about-rows {margin:4px 0 22px}
-/* Each paragraph, then its figure (on its right from 900 px). The column never grows past the row,
-   so a wide figure (the reviews) cannot push the slide out of the carousel. */
-.about-row {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:18px 0;border-top:1px solid var(--rule-soft)}
-.about-row:first-child {border-top:0}
-.about-row p {font-size:16px;line-height:1.65;color:var(--secondary);margin:0}
-/* Each paragraph under the name of its chapter, in the serif of the hero: the voice of the section. */
-.about-text {display:grid;align-content:start;gap:8px;min-width:0}
-.about-chapter-title {margin:0;font:14px/20px var(--sans);color:var(--blue)}
-.about-text>p {font:400 18px/1.55 var(--serif);color:var(--paper);text-wrap:pretty}
-/* V5: with the script the rows are the slides of a carousel, one paragraph at a time, all in one
-   grid row: every slide is as tall as the tallest, so the controls under them never move. On a
-   phone the content starts at the top of the slide. Without the script the rows stay in a column. */
-.about-enhanced .about-rows {position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:100%;column-gap:24px;margin:4px 0 10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
-.about-enhanced .about-rows::-webkit-scrollbar {display:none}
-.about-enhanced .about-row {scroll-snap-align:start;scroll-snap-stop:always;border-top:0;align-content:start}
-/* The chapters, one segment per paragraph, filled up to the open one and named under it (the names
-   only for screen readers below 700 px); under them "Indietro" and "Avanti" at the two ends and the
-   counter between them. "Avanti" wears the accent: it is the way on, and on the last paragraph it
-   opens "I miei progetti". The chapters come second in the source, after "Indietro", for the
-   one-row layout from 900 px; here they take the first row. */
-.about-nav {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 8px;margin:0 0 22px}
-.about-nav[hidden] {display:none}
-.about-progress {grid-row:1;grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
-/* The segment is the top 4 px of the button's own background: the target is the whole 44 px button. */
-.about-chapter {--segment:var(--track);position:relative;display:block;min-width:0;min-height:44px;margin:0;padding:12px 0 0;border:0;background:linear-gradient(var(--segment),var(--segment)) 0 0/100% 4px no-repeat;color:var(--muted);font:13px/1.2 var(--sans);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:color .16s}
-.about-chapter.on {--segment:var(--blue)}
-.about-chapter:not(.on):hover {--segment:var(--muted)}
-.about-chapter:hover,.about-chapter[aria-current] {color:var(--blue)}
-.about-step {display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border:1px solid var(--control-line);border-radius:var(--radius-small);background:var(--surface);color:var(--paper);font:600 13px/1 var(--sans);cursor:pointer;transition:border-color .16s,background-color .16s,opacity .16s}
-.about-step .icon {width:18px;height:18px;color:var(--blue);stroke-width:2}
-.about-step:hover {border-color:var(--blue);background:var(--surface-raised)}
-.about-step[data-step="1"] {border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--surface))}
-.about-step[data-step="1"]:hover {background:color-mix(in srgb,var(--blue) 20%,var(--surface))}
-.about-step [hidden] {display:none}
-.about-step[aria-disabled=true] {opacity:.4;cursor:default;border-color:var(--rule);background:var(--surface)}
-.about-count {justify-self:center;margin:0;font:14px/1 var(--mono);color:var(--secondary)}
-.about-figure {margin:0;padding:14px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface)}
-/* Who I am in short: the photo beside the name and the role, then the three contacts under a rule. */
-.figure-identity {padding:18px}
-.person {display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
-.portrait {display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:var(--radius)}
-.figure-identity .person-name {font:600 21px/1.15 var(--sans);letter-spacing:-.01em;color:var(--paper)}
-.figure-identity .person-handle {margin-top:4px;font:13px/1.35 var(--mono);color:var(--muted)}
-.figure-identity .person-role {margin-top:4px;font:15px/1.4 var(--sans);color:var(--secondary)}
-.contacts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;padding-top:8px;border-top:1px solid var(--rule)}
-.contact {display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;font-size:14px;color:var(--muted);transition:color .16s}
-.contact:hover {color:var(--paper);text-decoration:underline;text-underline-offset:5px}
-/* GitHub, LinkedIn and Gmail wear their marks in their colours: LinkedIn keeps its blue, because white
-   fills its letters; Gmail's four-colour logo sits on a white tile, as its app icon does. */
-.contact .brand {color:var(--brand)}
-.contact[data-brand=linkedin] .brand {--brand:#0a66c2;background:linear-gradient(#fff,#fff) 50%/76% 76% no-repeat}
-.contact[data-brand=gmail] .brand {padding:1.5px;border-radius:3px;background:#fff}
-/* The pendulum and its simulation, and the problem reduced to its model (V5), in one line language. */
-:is(.figure-studies,.figure-method) {padding:10px 8px}
-/* Three pictures (left panel, arrow, right panel) make one 360 × 170 drawing; a phone draws them
-   closer (below). */
-.studies-drawing {position:relative;width:100%;aspect-ratio:360/170;fill:none;stroke-linejoin:round;stroke-linecap:round}
-.studies-drawing svg {position:absolute;top:0;left:.5556%;width:44.44%}
-.studies-drawing svg:last-child {left:54.17%}
-.studies-drawing .st-flow {top:41.76%;left:42.22%;width:12.78%}
-.st-ln {stroke:var(--stroke);stroke-width:1.25}
-.st-ln.trace {opacity:.55}
-.st-br {stroke:var(--blue);stroke-width:1.55}
-.st-qt {stroke:#6792ae;stroke-width:1}
-.st-gh {stroke:#577f9e;stroke-width:1.1;stroke-dasharray:4 4}
-.st-dt,.studies-axis {stroke:#446c89;stroke-width:.75;stroke-dasharray:2 5}
-.st-pn {stroke:var(--stroke);stroke-width:1.35}
-.st-pn.bob {stroke:var(--blue);stroke-width:1.7}
-.st-bk {fill:#83d3ff12;stroke:var(--stroke);stroke-width:1}
-.st-ch {stroke:#547d9a;stroke-width:1.15}
-.st-ar {fill:var(--stroke)}
-.st-pt,.studies-samples {fill:var(--blue)}
-.st-pt:not(.quiet),.studies-samples :first-child {stroke:var(--paper);stroke-width:.6}
-.studies-eq {font:italic 14px var(--serif);fill:var(--paper)}
-.st-vr {font:italic 13px var(--serif);fill:var(--blue)}
-.st-vr.small {font-size:10px}
-.st-fl {font:8px var(--mono);fill:#6792ae}
-.st-gt {font:8.5px var(--mono);fill:#577f9e}
-.studies-code {font:8.6px var(--mono);fill:var(--secondary)}
-.st-kw {fill:var(--blue)}
-.studies-label {font:12px var(--sans);fill:var(--muted)}
-/* The certificate fan in the work row: the caption under the cards, as close as the column needs. */
-.figure-work .credentials {margin:0}
-.figure-work .deck {grid-template-columns:minmax(0,1fr)}
-/* The figures: counted from the data at build time, each a tile with the mark or icon of the section
-   it opens; its colour is on the badge, and on the outline under the pointer or the focus. */
-.facts-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
-.fact-app {--tone:var(--cat-app)}
-.fact-tool {--tone:var(--cat-tool)}
-.fact-game {--tone:var(--cat-game)}
-.fact-modding {--tone:var(--nexus);--badge:none}
-.fact-research {--tone:#a78bfa}
-.fact-tutoring {--tone:var(--star);--badge:#d97706}
-.fact-github {--tone:var(--muted);--badge:#24292f}
-.fact {display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;height:100%;min-height:44px;padding:12px;border:1px solid transparent;border-radius:var(--radius-small);background:var(--surface-raised);color:var(--paper);transition:border-color .16s}
-/* V5: each glyph is a badge like the Nexus emblem: the category emblems and the star white on a flat
-   square of their colour, the Nexus emblem filling its square, the arXiv logomark in its colours on
-   a light one. */
-.fact-glyph {grid-row:1/3;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--radius-small);background:var(--badge);color:#fff}
 /* The category badges: here and on the software toggles of "I miei progetti". */
 :is(.fact-app,.cat-app) {--badge:#2e64e1}
 :is(.fact-tool,.cat-tool) {--badge:#1c906d}
 :is(.fact-game,.cat-game) {--badge:#c35e22}
 :is(.fact-research,.brand-arxivmark) {--badge:#f6f3ee}
 .emblem {display:block;fill:#fff}
-/* The way of working: GitHub and Nexus Mods share the first row, the three categories the second. */
-:is(.figure-research,.figure-teaching) .facts-list {grid-template-columns:minmax(0,1fr)}
-/* The scenes of the results, four in a row on a phone and two by two from 600 px. */
-.about-scenes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 0;padding:0;list-style:none}
-.about-scenes a {display:block;overflow:hidden;border:1px solid var(--rule);border-radius:var(--radius-small);background:var(--well);transition:border-color .16s}
-.about-scenes a:is(:hover,:focus-visible) {border-color:var(--cat-research,#a78bfa)}
-.about-scenes .scene {display:block;width:100%;height:auto;aspect-ratio:16/9}
-@media(min-width:600px) {.about-scenes {grid-template-columns:1fr 1fr;gap:8px}}
-.figure-approach .facts-list {grid-template-columns:repeat(6,minmax(0,1fr))}
-.figure-approach .facts-list li {grid-column:span 2}
-.figure-approach .facts-list li:nth-child(-n+2) {grid-column:span 3}
-.fact-glyph .icon {width:20px;height:20px;stroke-width:1.9}
-.fact-glyph .emblem {width:22px;height:22px}
-.fact-github .fact-glyph .brand {width:20px;height:20px}
-.fact-tutoring .fact-glyph .icon {fill:currentColor;stroke-width:1.2}
-.fact-modding .fact-glyph .brand {width:100%;height:100%}
-.fact-research .fact-glyph .brand {width:24px;height:24px}
-.fact-value {font:400 26px/1 var(--serif);letter-spacing:-.02em;color:var(--paper);white-space:nowrap}
-.fact-label {font:12px/1.35 var(--sans);color:var(--muted)}
-.fact:is(:hover,:focus-visible) {border-color:color-mix(in srgb,var(--tone) 70%,transparent)}
-.fact:is(:hover,:focus-visible) .fact-label {color:var(--paper)}
-/* V5: under the tutoring figures, a card of the students' reviews, its stars in the tutoring amber: the portal
-   and its stars, one excerpt at a time under a large quote mark (the script advances them), the
-   student's name, month and year, and a bar that marks the open one. */
-.reviews {margin-top:8px;padding:15px 17px 13px;border-radius:var(--radius-small);background:var(--surface-raised)}
-.reviews .reviews-head {display:flex;align-items:center;gap:8px;margin:0 0 20px;font:600 13px/1 var(--sans);color:var(--paper)}
-.reviews-head img {border-radius:5px}
-.reviews-stars {display:flex;gap:2px;margin-left:auto;color:var(--star)}
-.reviews-stars .icon {width:13px;height:13px;fill:currentColor;stroke:none}
-.reviews-track {display:grid;grid-auto-flow:column;grid-auto-columns:100%;margin:0;padding:0;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
-.reviews-track::-webkit-scrollbar {display:none}
-.reviews-track:focus-visible {outline-offset:4px}
-.review {scroll-snap-align:start;min-width:0}
-.review blockquote {position:relative;margin:0;padding-left:32px}
-.review blockquote::before {content:'“';position:absolute;left:0;top:-8px;font:700 54px/1 Georgia,serif;color:var(--star);opacity:.55}
-.review blockquote p {margin:0;font:italic 15.5px/1.5 var(--serif);color:var(--paper)}
-.review .review-by {margin:10px 0 0 32px;font:13px/1.4 var(--sans);color:var(--muted)}
-.review-by strong {font-weight:600;color:var(--paper)}
-/* Dots, not segments: the segmented bar belongs to the chapters of the carousel. */
-.reviews-bar {display:flex;justify-content:center;gap:7px;margin-top:12px}
-.reviews-bar i {flex:none;width:6px;height:6px;border-radius:50%;background:var(--track);transition:background-color .25s}
-.reviews-bar i.on {background:var(--star)}
-/* Two tiles share a phone's row: the mark beside the number, the label under both. The drawings keep
-   both panels side by side, without their outer margins and with a half-size arrow, so they fill the
-   row (code about 9 px at 390 px); the file names and line numbers match the code. With the tighter
-   text and spacing each slide and its controls fit one 390 × 664 screen under the header. */
-@media(max-width:599px) {
-.studies-drawing {display:flex;align-items:flex-start;aspect-ratio:auto}
-.studies-drawing svg {position:static;flex:none;width:49%}
-.studies-drawing svg:first-child {margin-left:-2.45%}
-.studies-drawing svg:last-child {margin-right:-1.38%}
-.studies-drawing .st-flow {width:7.04%;margin:22.51% -.61% 0}
-.st-fl,.st-gt {font-size:8.6px}
-.about-chapter-title {font-size:13px;line-height:14px}
-.about-text>p {font-size:17px;line-height:1.5}
-.about-row {padding:12px 0 6px;gap:12px}
-.about-figure {padding:10px}
-:is(.figure-studies,.figure-method) {padding:6px 4px}
-.fact {grid-template-columns:30px minmax(0,1fr);row-gap:8px;column-gap:10px;padding:10px}
-.fact-glyph {grid-row:auto;width:30px;height:30px}
-.fact-glyph .icon {width:17px;height:17px}
-.fact-glyph .emblem {width:19px;height:19px}
-.fact-research .fact-glyph .brand {width:20px;height:20px}
-.fact-value {font-size:22px}
-.fact-label {grid-column:1/-1}
-}
-.credentials {margin-top:22px}
 
 /* I miei progetti */
 .work-content {padding:8px 0 20px}
-.work-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-bottom:1px solid var(--rule);margin-bottom:12px}
-.work-tabs button {font:400 15px/1.3 var(--serif);text-align:left;background:none;border:0;border-bottom:2px solid transparent;padding:10px 0;min-height:48px;color:var(--muted)}
-.work-tabs button[aria-selected=true] {color:var(--blue);border-bottom-color:var(--blue)}
+/* Four islets on the sandy path of "Su di me": the open one is lit and larger, with the little man on it. */
+.work-tabs {--isle:min(23vw,100px);--iw:calc(var(--isle)*1.8);--name:28px;position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}
+.work-tabs button {position:relative;display:grid;justify-items:center;align-content:end;padding:0;border:0;background:none;font:400 15px/1 var(--serif);line-height:var(--name);color:var(--secondary)}
+.work-tabs button>img {width:var(--isle);height:calc(var(--isle)*.88);object-fit:contain;object-position:50% 100%;scale:.74;transform-origin:50% 88%;opacity:.6;transition:scale .6s var(--motion),opacity .4s}
 .work-tabs button:hover {color:var(--paper)}
+.work-tabs button:hover>img {scale:.8;opacity:.85}
+.work-tabs button[aria-selected=true] {color:var(--blue)}
+.work-tabs button[aria-selected=true]>img {scale:1;opacity:1}
+.tabs-way {position:absolute;left:0;bottom:calc(var(--name) + var(--isle)*.2);width:100%;height:calc(var(--isle)*.24);overflow:visible;fill:none;stroke:#8a6a4c;stroke-width:3;stroke-dasharray:2 8;stroke-linecap:round}
+.tabs-way path {vector-effect:non-scaling-stroke}
+/* The islets float like those of "Su di me", and the little man with the one under his feet. */
+@property --lean {syntax:'<number>';inherits:true;initial-value:0}
+.work-tabs :is(button>img,.tabs-walker,.tabs-walker img) {animation:islet 7s ease-in-out infinite alternate}
+.work-tabs :is(button:nth-of-type(even)>img,.tabs-walker img) {animation-delay:-3.5s}
+.tabs-walker {--float:calc(1 - var(--lean));position:absolute;z-index:1;left:calc((var(--at,0) + .5)*25% + var(--isle)*.13);bottom:calc(var(--name) + var(--isle)*.225);width:calc(var(--isle)*.16);margin-left:calc(var(--isle)*-.08);pointer-events:none;transition:left .78s cubic-bezier(.45,.1,.4,1),--lean .78s}
+.tabs-walker img {--float:var(--lean);display:block;width:100%;height:auto}
+.tabs-walker.back img {scale:-1 1}
+.work-enhanced .work-panel {animation:arrive .5s var(--motion)}
+@keyframes arrive {from {opacity:0;translate:var(--from,0) 0}}
 /* The focus ring goes round the label, not the cell: the label starts at the cell's edge. */
 .work-tabs button:focus-visible {outline:0}
 .work-tabs button:focus-visible>span {outline:2px solid var(--blue);outline-offset:4px;border-radius:2px}
 .work-panel:focus-visible {outline:1px solid var(--blue);outline-offset:6px}
 .work-panel h3 {font:24px var(--serif);color:var(--blue);margin:16px 0 8px}
 .work-enhanced .panel-heading,.picker-enhanced .picker-heading {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%)}
-.category-intro {font:400 14px/1.5 var(--serif);color:var(--paper);max-width:780px;margin:0 0 12px;letter-spacing:-.01em;text-wrap:pretty}
+.category-intro {font:400 15px/1.5 var(--sans);color:var(--secondary);max-width:780px;margin:0 0 12px;text-wrap:pretty}
 
 /* The counts are the category toggles. */
 .results-row {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
@@ -303,7 +149,7 @@ a.result:hover .result-label {color:var(--paper)}
 /* Lezioni: the text and its action, then the two portals under a one-line lead. */
 .lessons {display:grid;gap:24px}
 .lessons-title {font:400 24px/1.25 var(--serif);color:var(--paper);margin:4px 0 10px}
-.lessons-body {font-size:15px;line-height:1.6;color:var(--secondary);margin:0 0 18px;max-width:60ch}
+.lessons-body {text-wrap:pretty;font-size:15px;line-height:1.6;color:var(--secondary);margin:0 0 18px;max-width:60ch}
 .lessons-action {margin:0}
 .lessons-lead {font:400 18px/1.4 var(--serif);color:var(--paper);margin:0 0 12px}
 .lesson-cards {display:grid;gap:12px}
@@ -315,11 +161,10 @@ a.result:hover .result-label {color:var(--paper)}
 .feedback-result .result-value {font:400 38px/1 var(--serif);letter-spacing:-.03em}
 .rating-scale {font:20px/1 var(--serif);letter-spacing:0;color:var(--muted)}
 .rating-stars {display:flex;gap:3px}
-.rating-stars svg {width:14px;height:14px;fill:var(--blue)}
+.rating-stars svg {width:14px;height:14px;fill:var(--blue);stroke:none}
 :where(.about,.work) :is(a, button) {min-height:var(--target)}
 
 @media(min-width:600px) {
-.figure-work .deck-fan {--step:min(46px,(100% - var(--w) - 24px) / (var(--n) - 1));width:100%}
 .rail-track {grid-auto-columns:calc((100% - 24px)/2.25);gap:12px}
 .rail-mods .rail-track {grid-auto-columns:min(calc((100% - 24px)/2.25),386px)}
 .rail-steps {display:flex}
@@ -334,38 +179,13 @@ a.result:hover .result-label {color:var(--paper)}
 .result-label {font-size:12px}
 }
 @media(min-width:700px) {
-.work-tabs {margin-bottom:24px}
-.work-tabs button {font-size:20px;padding:12px 0 14px;min-height:52px}
+.work-tabs {--isle:clamp(130px,19svh,190px);--name:36px;margin-bottom:20px}
+.work-tabs button {font-size:20px}
 .category-intro {font-size:16px;margin-bottom:16px}
 .results-row {margin-bottom:16px}
 }
 @media(min-width:900px) {
-/* Paragraph and figure side by side in two equal columns, the figure on the right of every slide: one
-   gap between them on every slide, the figure filling its column up to the right edge. In the
-   carousel the panel of the figure is as tall as the slide on every slide, its content centred in it,
-   and the paragraph sits in the middle of that height, never stuck at the top over an empty band.
-   The lessons text beside the two portals. */
-.about-row {grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px;align-items:center}
-.about-enhanced .about-row {align-content:stretch}
-.about-enhanced .about-figure {align-self:stretch;display:grid;align-content:center}
-.figure-identity {padding:28px 36px}
-.person {gap:24px}
-.figure-identity .person-name {font-size:28px}
-.figure-identity .person-handle {font-size:15px}
-.contacts {margin-top:28px;padding-top:12px}
-.about-text>p {font-size:19px}
-/* The pendulum and the problem-to-model drawing grow with their column up to 520 px, centred in their
-   panel, so their labels stay legible and the panel meets the paragraph. */
-:is(.figure-studies,.figure-method) .studies-drawing {max-width:520px;margin-inline:auto}
-/* The controls run under the whole slide in one row: "Indietro" and "Avanti" at the two ends, as wide
-   as each other and as the longest label, so nothing moves when "Avanti" becomes "I miei progetti";
-   the chapters between them, the segment over the name, both centred on the buttons. The names and
-   the filled segments say where the reader is: the counter speaks to screen readers only. */
-.about-nav {grid-template-columns:minmax(max-content,10.5rem) minmax(0,1fr) minmax(max-content,10.5rem);column-gap:24px;margin-top:14px}
-.about-progress {grid-row:auto;grid-column:auto}
-.about-step {justify-content:center}
-.about-chapter {padding-top:22px;background-position:0 10px;white-space:normal}
-.about-count {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The lessons text beside the two portals. */
 .lessons {grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:start}
 /* V5: the two portals side by side, so the column is as tall as the text beside it. */
 .lesson-cards {grid-template-columns:1fr 1fr}
@@ -374,16 +194,15 @@ a.result:hover .result-label {color:var(--paper)}
 .about,.work {margin:0;padding:0}
 /* 18 px from the rule above to the capitals and from the baseline to the rule below. */
 :is(.about,.work)>summary {min-height:53px}
+/* What the place is, and its counts at the end of the same row. */
+.work-panel {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;align-items:center}
+.work-panel>*,.picker-group {grid-column:1/-1;min-width:0}
+.work-panel>.category-intro {grid-column:1;max-width:none;text-wrap:balance}
+.work-panel>.picker {display:contents}
+.work-panel :is(.results-row,#panel-modding .picker-head) {grid-column:2}
 /* The cards start on the line of the section's title: four fill the row, and a fifth shows its edge. */
 .rail-track {grid-auto-columns:calc((100% - 48px)/4);gap:16px}
 .rail-track:has(>:nth-child(5)) {grid-auto-columns:calc((100% - 48px)/4.2)}
-}
-@media(min-width:1200px) {
-/* A wider gap and the steps' gap to the chapters; the paragraph a step larger, about 65 characters
-   to the line. */
-.about-row {column-gap:56px}
-.about-text>p {font-size:20px}
-.about-nav {column-gap:32px}
 }
 @media(min-width:1000px) and (max-height:740px) {
 :is(.about,.work)>summary {min-height:46px}
@@ -402,14 +221,9 @@ a.result:hover .result-label {color:var(--paper)}
 :is(.about,.work)>summary h2 {padding-top:0;font-size:22px}
 :is(.about,.work)>summary::after {order:2;margin-left:auto}
 .section-teaser {order:3;flex-basis:100%;margin-left:0}
-/* Seven chapters keep 44 px each down to a 320 px screen, where they reach into the gutters. */
-.about-progress {gap:2px}
-.about-chapter {background-position:0 20px}
-.about-chapter>span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
-@media(max-width:359px) {.about-progress {gap:0;margin-inline:-12px}}
 @media(forced-colors:active) {
-.work-tabs button[aria-selected=true] {border-color:Highlight}
+.work-tabs button[aria-selected=true] {outline:2px solid Highlight}
 .picker-toggle[aria-pressed=true] {border-color:Highlight;background:Highlight;color:HighlightText}
 .card-links a {box-shadow:none;border-left:1px solid CanvasText}
 .platform-logo {filter:none}

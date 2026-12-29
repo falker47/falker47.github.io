@@ -32,10 +32,11 @@ async function verify(page, path, lang, width) {
     return {
       overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
       largestHeadingOutsideHero: Math.max(0, ...headlines.map(node => parseFloat(getComputedStyle(node).fontSize))),
-      // Heading scale: page titles up to 40 px, every other heading up to 32 px.
+      // Heading scale: page titles up to 40 px, every other heading up to 32 px but the title of the open stop of
+      // "Su di me", alone on its screen, up to 42 px (approved on 29/12/2026).
       headingLimits: headlines.map(node => {
         const size = parseFloat(getComputedStyle(node).fontSize);
-        const limit = node.matches('h1') ? 40 : 32;
+        const limit = node.matches('h1') ? 40 : node.matches('.about-enhanced .about-text h3') ? 42 : 32;
         return { text: node.textContent.trim().slice(0, 40), size, limit };
       }).filter(heading => heading.size > heading.limit),
       // Every visible card: its text stays inside it and its links are 44 px targets.
@@ -45,10 +46,8 @@ async function verify(page, path, lang, width) {
         return { title: card.querySelector('h4')?.textContent.trim().slice(0, 30) ?? card.className, width: Math.round(bounds.width),
           spill: card.scrollWidth > card.clientWidth + 1, smallestLink: links.length ? Math.min(...links) : null };
       }),
-      // SVG text as rendered: the Ringmin charts at least 11 px; the "Su di me" drawings (code included)
-      // 11 px from 600 px, 9 px on a phone, where both panels share the row.
+      // SVG text as rendered: the Ringmin charts at least 11 px.
       smallestChartText: smallest('.rm-chart text'),
-      smallestDrawingText: smallest('.studies-drawing text'),
       primaryActions: [...document.querySelectorAll('.primary-cta')].filter(visible).length,
       obsoleteWording: /Nexus Portfolio|Data Engineer(?:\s|$)|AI & Automation Engineer/i.test(text),
       images: [...document.images].filter(node => node.currentSrc && visible(node)).map(node => {
@@ -75,7 +74,6 @@ async function verify(page, path, lang, width) {
     assert.ok(card.smallestLink === null || card.smallestLink >= 44, path + ' ' + card.title + ' link height');
   }
   assert.ok(row.smallestChartText >= 11, path + ' drawing labels render at ' + row.smallestChartText + 'px');
-  assert.ok(row.smallestDrawingText >= (width < 600 ? 9 : 11), path + ' "Su di me" drawing text renders at ' + row.smallestDrawingText + 'px');
   assert.ok(row.primaryActions <= 1, path + ' primary buttons');
   assert.equal(row.obsoleteWording, false, path + ' outdated copy');
   for (const image of row.images) assert.ok(image.scale <= 1.001, path + ' enlarged ' + JSON.stringify(image));

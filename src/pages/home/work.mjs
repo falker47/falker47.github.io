@@ -8,7 +8,7 @@ import { html, raw } from '../../lib/html.mjs';
 import { img } from '../../lib/media.mjs';
 import { aggregateRating, formatScore } from '../../lib/rating.mjs';
 import { actionLink, label, localized, newTab, oeisKind, primaryCta } from '../../partials/components.mjs';
-import { brand } from '../../partials/icons.mjs';
+import { brand, icon } from '../../partials/icons.mjs';
 import { scenes } from '../../partials/scenes.mjs';
 
 // "I miei progetti": every project lives here. All groups are rendered at build
@@ -28,7 +28,7 @@ const emblems = {
   tool: '<g transform="rotate(-45 12 12)" opacity=".62"><path d="M11.3 3.4 12 2l.7 1.4V12h-1.4Zm-1 8.6h3.4v1.5h-3.4Zm1.3 1.9h.8a1.9 1.9 0 0 1 1.9 1.9v4.3a1.9 1.9 0 0 1-1.9 1.9h-.8a1.9 1.9 0 0 1-1.9-1.9v-4.3a1.9 1.9 0 0 1 1.9-1.9Z"/></g><path transform="rotate(45 12 12)" d="M10.6 1.22v4.58h2.8V1.22A4.5 4.5 0 1 1 10.6 1.22ZM10.75 9h2.5v11.25a1.25 1.25 0 0 1-2.5 0Z"/>',
   game: '<path fill-rule="evenodd" d="M7.2 6h9.6c2.6 0 4.6 1.8 5 4.4l.9 6c.3 2.2-2.4 3.6-4 2l-2.6-2.6H7.9l-2.6 2.6c-1.6 1.6-4.3.2-4-2l.9-6C2.6 7.8 4.6 6 7.2 6ZM6.2 8.7v1.5H4.7v1.6h1.5v1.5h1.6v-1.5h1.5v-1.6H7.8V8.7ZM17.35 10a1.05 1.05 0 1 0-2.1 0 1.05 1.05 0 1 0 2.1 0Zm1.9 2.3a1.05 1.05 0 1 0-2.1 0 1.05 1.05 0 1 0 2.1 0Z"/>',
 };
-export const emblem = (id, kind = '') => raw(`<svg class="${kind}emblem emblem-${id}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${emblems[id]}</svg>`);
+export const emblem = (id, kind = '') => raw(`<svg class="${kind}emblem emblem-${id}" viewBox="0 0 24 24" aria-hidden="true">${emblems[id]}</svg>`);
 export const categories = [
   { id: 'app', key: 'appsCount' },
   { id: 'game', key: 'gamesCount' },
@@ -136,14 +136,13 @@ ${raw(actionLink(item.repository, 'GitHub', { title: source }))}</p></div></li>`
 const paperCard = (ctx, paper) => resultCard(ctx, paper, { key: 'paper', platform: 'arXiv', kind: localized(paper.field), source: 'arXiv ' + paper.arxiv });
 const sequenceCard = (ctx, sequence) => resultCard(ctx, sequence, { key: 'sequence', platform: 'OEIS', kind: oeisKind(ctx.t), source: sequence.id });
 
-const star = '<svg viewBox="0 0 24 24"><path d="m12 2.5 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>';
 function ratingCard(copy, rating, logo) {
   const detail = localized(Object.fromEntries(Object.entries(copy).map(([lang, dictionary]) => {
     const total = dictionary[rating.ratings === 1 ? 'ratingOne' : 'ratingOther'].replace('{count}', rating.ratings);
     return [lang, rating.recommendations ? total + ' · ' + rating.recommendations + ' ' + dictionary.recommendations : total];
   })));
   const score = localized(Object.fromEntries(Object.keys(copy).map(lang => [lang, formatScore(rating.score, lang)])));
-  return html`<a class="card feedback-result" href="${rating.url}"><span class="feedback-source"><img class="platform-logo" src="/assets/images/${logo}.png" alt="" width="24" height="24" loading="lazy">${rating.source} <span aria-hidden="true">↗</span></span><span class="rating-line"><strong class="result-value">${score}<span class="rating-scale">/${rating.scale}</span></strong><span class="rating-stars" aria-hidden="true">${raw(star.repeat(rating.scale))}</span></span><span class="result-label">${detail}</span></a>`;
+  return html`<a class="card feedback-result" href="${rating.url}"><span class="feedback-source"><img class="platform-logo" src="/assets/images/${logo}.png" alt="" width="24" height="24" loading="lazy">${rating.source} <span aria-hidden="true">↗</span></span><span class="rating-line"><strong class="result-value">${score}<span class="rating-scale">/${rating.scale}</span></strong><span class="rating-stars" aria-hidden="true">${raw(html`${icon('star')}`.repeat(rating.scale))}</span></span><span class="result-label">${detail}</span></a>`;
 }
 
 // Under the closed title, what the section holds, counted from the data: the software, every
@@ -160,19 +159,22 @@ function workTeaser() {
   return { it: text('it', { mods: 'mod', papers: 'paper', lessons: 'lezioni' }), en: text('en', { mods: 'mods', papers: 'papers', lessons: 'lessons' }) };
 }
 
-// The four tabs, which are also the four places of the island (src/pages/home.mjs).
-export const tabs = [['software', 'softwareTitle'], ['modding', 'moddingTitle'], ['research', 'researchTitle'], ['teaching', 'teachingTitle']];
+// The four tabs, which are also the four places of the island (src/pages/home.mjs). Each is an islet of
+// "Su di me" on the same sandy path, and the little man walks to the open one.
+export const tabs = [['software', 'softwareTitle', 'progetti'], ['modding', 'moddingTitle', 'modding'], ['research', 'researchTitle', 'ricerca'], ['teaching', 'teachingTitle', 'lezioni']];
+const isle = (name, width, height) => html`<img loading="lazy" src="/assets/about/${name}.webp" width="${width}" height="${height}" alt="">`;
+const path = html`<svg class="tabs-way" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M50 28C100 28 100 12 150 12S200 28 250 28 300 12 350 12"/></svg><span class="tabs-walker" aria-hidden="true">${raw(isle('omino', 220, 450))}</span>`;
 
 export function workSection(ctx) {
   const { t, copy } = ctx;
-  const tab = ([id, key], index) => html`<button id="tab-${id}" role="tab" type="button" aria-selected="${index === 0}" aria-controls="panel-${id}" tabindex="${index === 0 ? 0 : -1}" data-panel="${id}">${label(t, key)}</button>`;
+  const tab = ([id, key, islet], index) => html`<button id="tab-${id}" role="tab" type="button" aria-selected="${index === 0}" aria-controls="panel-${id}" tabindex="${index === 0 ? 0 : -1}" data-panel="${id}">${raw(isle(islet + '-640', 640, 560))}${label(t, key)}</button>`;
   const panel = (id, key, intro, body) => html`<section class="work-panel" id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" tabindex="0">
 <h3 class="panel-heading"${raw(id === 'research' ? ' id="ricerca"' : '')}>${label(t, key)}</h3>${intro ? raw(html`<p class="category-intro">${label(t, intro)}</p>`) : ''}
 ${raw(body)}
 </section>`;
   const power = research.repositories.find(item => item.project === 'power-ringmin').url;
   return html`<details class="work" id="progetti"><summary><h2 id="work-title">${label(t, 'myProjects')}</h2><span class="section-teaser">${localized(workTeaser())}</span></summary>
-<div class="work-content"><div class="work-tabs" role="tablist" aria-label="${copy.it.workAreas}" data-label="workAreas" hidden>${join(tabs.map(tab))}</div>
+<div class="work-content"><div class="work-tabs" role="tablist" aria-label="${copy.it.workAreas}" data-label="workAreas" hidden>${raw(path)}${join(tabs.map(tab))}</div>
 <div class="work-panels">
 ${raw(panel('software', 'softwareTitle', 'softwareIntro', picker(ctx, 'software', categories, 'softwareCategories', projectCard)))}
 ${raw(panel('modding', 'moddingTitle', 'moddingIntro', picker(ctx, 'modding', modGroups, 'moddingCategories', modCard, ' rail-mods', nexusTotal(t))))}
