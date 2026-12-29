@@ -9,26 +9,15 @@ import { img } from '../../lib/media.mjs';
 import { aggregateRating, formatScore } from '../../lib/rating.mjs';
 import { actionLink, label, localized, newTab, oeisKind, primaryCta } from '../../partials/components.mjs';
 import { brand, icon } from '../../partials/icons.mjs';
-import { scenes } from '../../partials/scenes.mjs';
+import { sceneFile, sceneKeys } from '../../partials/scenes.mjs';
 
 // "I miei progetti": every project lives here. All groups are rendered at build
 // time; the client only shows one tab and one category at a time.
 const visible = projects.filter(item => !item.hidden).sort((a, b) => a.order - b.order);
-// The Modding toggles keep a line drawing; the software categories have emblems, the paper count the arXiv logomark.
-const glyphs = {
-  mod: '<path d="M4 4h6v2.5a2 2 0 1 0 4 0V4h6v6h-2.5a2 2 0 1 0 0 4H20v6h-6v-2.5a2 2 0 1 0-4 0V20H4v-6h2.5a2 2 0 1 0 0-4H4Z"/>',
-  translation: '<path d="M3 5h9M7.5 3v2m3 0c-.8 4-3.4 7-7.5 9m2.5-6c1.2 2.3 3 4 5.5 5"/><path d="m12.5 21 4-10 4 10m-6.6-3.2h5.2"/>',
-};
-const glyph = name => raw(html`<svg class="result-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">${raw(glyphs[name])}</svg>`);
-// V5: the software categories as emblems, solid like the GitHub and Nexus marks: a phone with its
-// apps, a wrench over a screwdriver, a gamepad. White on the category's colour, in
-// the category toggles and in the "Su di me" figures; the second plane is translucent.
-const emblems = {
-  app: '<path fill-rule="evenodd" d="M8.5 1.5h7A3.5 3.5 0 0 1 19 5v14a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 19V5a3.5 3.5 0 0 1 3.5-3.5ZM7 4.5V18h10V4.5Zm3.4 15.4h3.2a.7.7 0 0 1 0 1.4h-3.2a.7.7 0 0 1 0-1.4Z"/><path d="M9 5.6h1.6a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V6.6a1 1 0 0 1 1-1Zm4.4 0H15a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1V6.6a1 1 0 0 1 1-1ZM9 10h1.6a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Z"/><path opacity=".55" d="M13.4 10H15a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1Z"/>',
-  tool: '<g transform="rotate(-45 12 12)" opacity=".62"><path d="M11.3 3.4 12 2l.7 1.4V12h-1.4Zm-1 8.6h3.4v1.5h-3.4Zm1.3 1.9h.8a1.9 1.9 0 0 1 1.9 1.9v4.3a1.9 1.9 0 0 1-1.9 1.9h-.8a1.9 1.9 0 0 1-1.9-1.9v-4.3a1.9 1.9 0 0 1 1.9-1.9Z"/></g><path transform="rotate(45 12 12)" d="M10.6 1.22v4.58h2.8V1.22A4.5 4.5 0 1 1 10.6 1.22ZM10.75 9h2.5v11.25a1.25 1.25 0 0 1-2.5 0Z"/>',
-  game: '<path fill-rule="evenodd" d="M7.2 6h9.6c2.6 0 4.6 1.8 5 4.4l.9 6c.3 2.2-2.4 3.6-4 2l-2.6-2.6H7.9l-2.6 2.6c-1.6 1.6-4.3.2-4-2l.9-6C2.6 7.8 4.6 6 7.2 6ZM6.2 8.7v1.5H4.7v1.6h1.5v1.5h1.6v-1.5h1.5v-1.6H7.8V8.7ZM17.35 10a1.05 1.05 0 1 0-2.1 0 1.05 1.05 0 1 0 2.1 0Zm1.9 2.3a1.05 1.05 0 1 0-2.1 0 1.05 1.05 0 1 0 2.1 0Z"/>',
-};
-export const emblem = (id, kind = '') => raw(`<svg class="${kind}emblem emblem-${id}" viewBox="0 0 24 24" aria-hidden="true">${emblems[id]}</svg>`);
+// A category is a button with an object of the islets on it (29/12/2026): the phone, the chest of tools and the scroll of
+// the stall, the controller and the puzzle of the forge.
+const things = { app: ['telefono', 150], game: ['controller', 335], tool: ['cassetta', 208], mod: ['puzzle', 348], translation: ['pergamena', 268] };
+const thing = id => raw(html`<img class="result-thing" loading="lazy" src="/assets/about/${things[id][0]}.webp" width="${things[id][1]}" height="200" alt="">`);
 export const categories = [
   { id: 'app', key: 'appsCount' },
   { id: 'game', key: 'gamesCount' },
@@ -49,10 +38,10 @@ const cardSizes = '(min-width: 1000px) 400px, (min-width: 600px) 55vw, 80vw';
 
 // A card link reads "Apri", "Play Store", "Prova l'app" or "GitHub"; a repository with its own name keeps it.
 // External platforms show their mark (actionLink); the other links keep an arrow.
-function projectLink(t, project, entry) {
+function projectLink(t, project, entry, index) {
   const text = entry.type === 'repo' ? (entry.label.it === 'Repo GitHub' ? 'GitHub' : localized(entry.label))
     : entry.type === 'store' ? 'Play Store' : label(t, entry.type === 'test' ? 'tryApp' : 'openLink');
-  return actionLink(entry.url, text, { title: project.title });
+  return actionLink(entry.url, text, { title: project.title, compact: index > 0 });
 }
 
 // A published app needs no tester link on its card: its project page keeps the tester programme.
@@ -68,7 +57,7 @@ function projectCard(t, project) {
 <div class="card-body"><h4>${raw(title)}</h4>
 <p class="card-meta"><span class="card-kind">${localized(project.kind)}</span><span class="card-stack">${project.stack.join(' · ')}</span></p>
 <p class="card-summary">${localized(project.summary)}</p>
-<p class="card-links">${join(cardLinks(project).map(entry => projectLink(t, project, entry)))}</p></div></li>`;
+<p class="card-links">${join(cardLinks(project).map((entry, index) => projectLink(t, project, entry, index)))}</p></div></li>`;
 }
 
 function rail(copy, cards, modifier = '') {
@@ -83,7 +72,7 @@ ${join(cards)}
 // The counts are the category toggles, tiles like the research count; one is pressed at a time.
 // A lead tile (the Nexus total) may precede them. Without scripts every group is listed under its own label.
 function picker({ t, copy }, name, groups, labelKey, card, modifier = '', lead = '') {
-  const toggles = groups.map((group, index) => html`<button type="button" class="picker-toggle result cat-${group.id}" data-group="${group.id}" aria-pressed="${index === 0}">${group.id in emblems ? emblem(group.id, 'result-icon ') : glyph(group.id)}<span class="result-body"><strong class="result-value">${group.items.length}</strong><span class="result-label">${label(t, group.key)}</span></span></button>`);
+  const toggles = groups.map((group, index) => html`<button type="button" class="picker-toggle result cat-${group.id}" data-group="${group.id}" aria-pressed="${index === 0}">${thing(group.id)}<span class="result-body"><strong class="result-value">${group.items.length}</strong><span class="result-label">${label(t, group.key)}</span></span></button>`);
   const sections = groups.map(group => html`<section class="picker-group" data-group="${group.id}" aria-labelledby="${name}-${group.id}">
 <p class="picker-heading" id="${name}-${group.id}">${group.items.length} ${label(t, group.key)}</p>
 ${raw(rail(copy, group.items.map(item => card(t, item)), modifier))}
@@ -98,7 +87,7 @@ const shortGame = game => game.replace(' Special Edition', ' SE');
 function modCard(t, mod) {
   const cover = covers.get(mod.modId);
   const links = [actionLink(mod.url, 'Nexus', { title: mod.name })];
-  if (cover?.repo) links.push(actionLink(cover.repo, 'GitHub', { title: mod.name }));
+  if (cover?.repo) links.push(actionLink(cover.repo, 'GitHub', { title: mod.name, compact: true }));
   const translation = mod.kind === 'translation';
   // Every card shows a picture: the cover from data/mods.json, else the Nexus picture (translations
   // too, with an "IT" badge). A mod that Nexus shows without one gets a typographic cover.
@@ -124,13 +113,15 @@ function nexusTotal(t) {
 // line, the result as the summary, arXiv and GitHub at the foot. A published OEIS contribution is the
 // same card with its sequence number.
 function resultCard(ctx, item, { key, kind, source, platform }) {
-  const { t } = ctx;
-  return html`<li class="card paper-card"><div class="card-cover paper-figure">${raw(scenes[item.id](ctx))}</div>
+  const { t, copy } = ctx, alt = sceneKeys[item.id];
+  // The code has its button when it is on GitHub; the programs of a paper that keeps them on arXiv are on its page.
+  const links = [actionLink(item.url, platform, { title: source })];
+  if (item.repository.startsWith('https://github.com/')) links.push(actionLink(item.repository, 'GitHub', { title: source, compact: true }));
+  return html`<li class="card paper-card"><div class="card-cover"><img loading="lazy" src="${sceneFile(item.id)}" width="320" height="180" alt="${copy.it[alt]}" data-alt-it="${copy.it[alt]}" data-alt-en="${copy.en[alt]}" decoding="async"></div>
 <div class="card-body"><h4>${label(t, key + item.id + 'Title')}</h4>
 <p class="card-meta"><span class="card-kind">${kind}</span><span class="card-stack">${source}</span></p>
 <p class="card-summary">${label(t, key + item.id + 'Highlight')}</p>
-<p class="card-links">${raw(actionLink(item.url, platform, { title: source }))}
-${raw(actionLink(item.repository, 'GitHub', { title: source }))}</p></div></li>`;
+<p class="card-links">${join(links)}</p></div></li>`;
 }
 
 const paperCard = (ctx, paper) => resultCard(ctx, paper, { key: 'paper', platform: 'arXiv', kind: localized(paper.field), source: 'arXiv ' + paper.arxiv });
@@ -179,7 +170,7 @@ ${raw(body)}
 ${raw(panel('software', 'softwareTitle', 'softwareIntro', picker(ctx, 'software', categories, 'softwareCategories', projectCard)))}
 ${raw(panel('modding', 'moddingTitle', 'moddingIntro', picker(ctx, 'modding', modGroups, 'moddingCategories', modCard, ' rail-mods', nexusTotal(t))))}
 ${raw(panel('research', 'researchTitle', 'researchIntro', html`<div class="results-row"><a class="result" href="/research/">${brand('arxivmark')}<span class="result-body"><strong class="result-value">${research.papers.length}</strong><span class="result-label">${label(t, 'papersLabel')}</span></span><span class="result-arrow" aria-hidden="true">→</span></a></div>
-<div class="rail rail-papers"><ul class="rail-track">${join([...research.papers.map(paper => paperCard(ctx, paper)), ...research.sequences.map(sequence => sequenceCard(ctx, sequence))])}</ul></div>
+${raw(rail(copy, [...research.papers.map(paper => paperCard(ctx, paper)), ...research.sequences.map(sequence => sequenceCard(ctx, sequence))], ' rail-papers'))}
 <p class="research-foot">${label(t, 'researchAlso')} ${raw(actionLink(power, 'Power-Ringmin'))} <span aria-hidden="true">·</span> ${raw(actionLink(research.zenodo.url, 'Zenodo'))}</p>`))}
 ${raw(panel('teaching', 'teachingTitle', null, html`<div class="lessons">
 <div class="lessons-text"><h4 class="lessons-title">${label(t, 'lessonsTitle')}</h4><p class="lessons-body">${label(t, 'lessonsText')}</p>

@@ -54,71 +54,72 @@ async function checkTabs(page) {
   await tabs.first().click();
 }
 
-// V4: every count in the three panels is the same tile: one height, radius, outline width, glyph
-// and number size; a tile that opens a page ends with its arrow. The first panel sets the measure.
+// Every count in the three panels is the same key: one height, radius and number size. On it stands the object of its
+// category, or the mark of its platform; a key that opens a page ends with its arrow. The first panel sets the measure.
 let tileMeasure;
 async function checkTiles(scope, name) {
+  await scope.locator('.results-row .result-thing').evaluateAll(images => Promise.all(images.map(image => image.decode())));
   const tiles = await scope.locator('.results-row .result:visible').evaluateAll(nodes => nodes.map(node => {
-    const style = getComputedStyle(node);
-    const glyph = node.firstElementChild;
-    // V5: on a phone the two Modding toggles share half a row and show no drawing; every other
-    // tile keeps the same drawing width.
-    const width = glyph.getBoundingClientRect().width;
+    const style = getComputedStyle(node), key = node.getBoundingClientRect(), glyph = node.firstElementChild, box = glyph.getBoundingClientRect();
+    const words = node.querySelector('.result-body').getBoundingClientRect();
     return {
-      measure: [node.getBoundingClientRect().height, style.borderTopLeftRadius, style.borderTopWidth, width || 'none',
-        getComputedStyle(node.querySelector('.result-value')).fontSize].join(' '),
-      bare: !width && node.matches('#panel-modding .picker-toggle') && innerWidth < 700,
-      glyph: glyph.matches('svg.result-icon, svg.brand'), link: node.matches('a'), arrow: node.lastElementChild.matches('.result-arrow'),
+      measure: [key.height, style.borderTopLeftRadius, getComputedStyle(node.querySelector('.result-value')).fontSize].join(' '),
+      glyph: glyph.matches('img.result-thing, svg.brand') && box.width >= 20 && box.height >= 20,
+      stands: box.left >= key.left - 1 && box.right <= key.right + 1 && box.bottom <= key.bottom + 1,
+      whole: words.left >= key.left && words.right <= key.right && words.bottom <= key.bottom && node.scrollWidth <= node.clientWidth + 1,
+      link: node.matches('a'), arrow: node.lastElementChild.matches('.result-arrow'),
     };
   }));
   assert.ok(tiles.length, name + ' has count tiles');
-  tileMeasure ??= tiles.find(tile => !tile.bare).measure;
+  tileMeasure ??= tiles[0].measure;
   for (const tile of tiles) {
-    assert.equal(tile.bare ? tile.measure.replace(' none ', ' ' + tileMeasure.split(' ')[3] + ' ') : tile.measure, tileMeasure, name + ' tiles share one size');
-    assert.ok(tile.glyph, name + ' tiles open with their drawing or mark');
+    assert.equal(tile.measure, tileMeasure, name + ' tiles share one size');
+    assert.ok(tile.glyph, name + ' tiles open with their object or mark');
+    assert.ok(tile.stands, name + ': the object stands on its key');
+    assert.ok(tile.whole, name + ': the words are whole on their key');
     assert.equal(tile.arrow, tile.link, name + ' only linked tiles end with an arrow');
   }
   assert.ok(Number.parseFloat(tileMeasure) >= 44, 'Tiles are 44 px targets');
 }
 
-// V4: the buttons are the foot of each card: one to three per row, rows filling the card's width,
-// each a 44 px target showing its whole label, the platform mark first or the arrow last.
+// The keys at the foot of a card, one to three in one row across its words: the first takes the room there is and shows
+// its whole name, each other one is a small square with the mark of its platform, named for screen readers.
 async function checkCardButtons(scope, name) {
   const cards = await scope.locator('.card-links').evaluateAll(nodes => nodes.map(row => {
-    const card = row.closest('.card').getBoundingClientRect();
-    const strip = row.getBoundingClientRect();
+    const strip = row.getBoundingClientRect(), body = row.parentElement, inner = body.getBoundingClientRect(), pad = getComputedStyle(body);
     const links = [...row.children].map(link => {
       const box = link.getBoundingClientRect();
-      return { top: Math.round(box.top), left: box.left, right: box.right, height: box.height, whole: link.scrollWidth <= link.clientWidth + 1,
+      return { top: Math.round(box.top), left: box.left, right: box.right, width: box.width, height: box.height, whole: link.scrollWidth <= link.clientWidth + 1,
+        named: link.textContent.trim().length > 2, shown: [...link.childNodes].some(node => !node.matches?.('.sr-only, svg') && node.textContent.trim() !== ''),
         brand: link.hasAttribute('data-brand'), first: link.firstElementChild?.matches('svg.brand') ?? false, last: link.lastElementChild?.matches('svg.icon') ?? false };
     });
-    return { title: row.closest('.card').querySelector('h4').textContent.trim(), inset: [strip.left - card.left, card.right - strip.right],
-      edges: [strip.left + row.clientLeft, strip.left + row.clientLeft + row.clientWidth], links };
+    return { title: row.closest('.card').querySelector('h4').textContent.trim(), edges: [strip.left, strip.right],
+      gaps: [strip.left - inner.left - parseFloat(pad.paddingLeft), inner.right - parseFloat(pad.paddingRight) - strip.right], links };
   }));
   assert.ok(cards.length, name + ' has cards');
-  for (const { title, inset, edges, links } of cards) {
+  for (const { title, edges, gaps, links } of cards) {
     const label = name + ' · ' + title;
     assert.ok(links.length >= 1 && links.length <= 3, label + ': one to three buttons');
-    assert.ok(inset.every(gap => gap >= 0 && gap <= 1.5), label + ': the buttons span the card');
-    const rows = Map.groupBy(links, link => link.top);
-    for (const row of rows.values()) {
-      assert.ok(row.length <= 3, label + ': at most three in a row');
-      assert.ok(Math.abs(row[0].left - edges[0]) < 1 && Math.abs(row.at(-1).right - edges[1]) < 1, label + ': each row fills the card');
-    }
-    for (const link of links) {
+    assert.ok(gaps.every(gap => Math.abs(gap) < 1), label + ': the keys are as wide as the words');
+    assert.ok(links.every(link => link.top === links[0].top), label + ': one row');
+    assert.ok(Math.abs(links[0].left - edges[0]) < 1 && Math.abs(links.at(-1).right - edges[1]) < 1, label + ': the row is full');
+    for (const [index, link] of links.entries()) {
       assert.ok(link.height >= 44, label + ': 44 px target');
-      assert.ok(link.whole, label + ': whole label');
-      assert.ok(link.brand ? link.first && !link.last : link.last && !link.first, label + ': the mark leads, the arrow ends');
+      assert.ok(link.whole && link.named, label + ': whole label');
+      assert.equal(link.shown, index === 0, label + ': the first key shows its name, the others their mark');
+      if (index) assert.ok(link.width >= 43.5 && link.width <= 48.5 && link.first, label + ': small square keys');
+      else assert.ok(link.brand ? link.first && !link.last : link.last && !link.first, label + ': the mark leads, the arrow ends');
     }
   }
 }
 
-// The arrows show only while the rail has cards out of view (phones scroll by touch, without arrows).
+// Each arrow shows only while there are cards out of view on its side (phones scroll by touch, without arrows).
 async function railFollows(page, picker, name, scrolling) {
   await page.waitForFunction(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))));
-  const scrolls = await picker.locator('.picker-group:visible .rail-track').evaluate(node => node.scrollWidth > node.clientWidth + 2);
-  if (scrolling !== undefined) assert.equal(scrolls, scrolling, name + ' rail scrolls');
-  if (page.viewportSize().width >= 600) assert.equal(await picker.locator('.picker-group:visible .rail-step:visible').count(), scrolls ? 2 : 0, name + ' arrows');
+  const [before, after] = await picker.locator('.rail-track:visible').evaluate(node => [node.scrollLeft > 2, node.scrollLeft < node.scrollWidth - node.clientWidth - 2]);
+  if (scrolling !== undefined) assert.equal(before || after, scrolling, name + ' rail scrolls');
+  if (page.viewportSize().width < 600) return;
+  assert.deepEqual(await picker.locator('.rail-step').evaluateAll(nodes => nodes.filter(node => node.offsetParent).map(node => getComputedStyle(node).visibility === 'visible')), before || after ? [before, after] : [], name + ' arrows');
 }
 
 // The counts are the toggles: one group of cards shows at a time.
@@ -131,17 +132,17 @@ async function checkPickers(page) {
     const toggles = picker.locator('.picker-toggle');
     assert.deepEqual(await toggles.evaluateAll(nodes => nodes.map(node => node.dataset.group)), groups);
     assert.deepEqual(await toggles.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-pressed'))), groups.map((_, i) => String(i === 0)));
-    // The pressed tile is outlined in the accent of its place, the others in the neutral rule.
-    const [pressed, ...others] = await toggles.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).borderTopColor));
-    const [accent, rule] = await picker.evaluate(node => ['--blue', '--rule'].map(name => {
+    // The pressed key has a lit face, on a side in the accent of its place; the others share the plain one.
+    const [pressed, ...others] = await toggles.evaluateAll(nodes => nodes.map(node => { const { backgroundColor, boxShadow } = getComputedStyle(node); return { face: backgroundColor, side: boxShadow }; }));
+    const accent = await picker.evaluate(node => {
       const probe = node.appendChild(document.createElement('i'));
-      probe.style.color = 'var(' + name + ')';
+      probe.style.color = 'var(--blue)';
       const { color } = getComputedStyle(probe);
       probe.remove();
       return color;
-    }));
-    assert.equal(pressed, accent, panel + ' pressed tile uses the accent of its place');
-    assert.ok(others.every(colour => colour === rule), panel + ' other tiles are outlined in the rule');
+    });
+    assert.ok(pressed.side.startsWith(accent), panel + ' pressed key stands on the accent of its place');
+    assert.ok(others.every(key => key.face === others[0].face && key.face !== pressed.face && !key.side.startsWith(accent)), panel + ' other keys are plain');
     await checkTiles(page.locator('#panel-' + panel), panel);
     for (const group of [...groups].reverse()) {
       await picker.locator('.picker-toggle[data-group="' + group + '"]').click();
@@ -176,10 +177,14 @@ async function checkPickers(page) {
         const size = page.viewportSize();
         await page.setViewportSize({ width: 800, height: size.height });
         await railFollows(page, picker, 'app at 800 px', true);
+        // The narrowest cards: four in the row just past 1000 px.
+        await page.setViewportSize({ width: 1000, height: size.height });
+        await checkCardButtons(picker.locator('.picker-group:visible'), 'app at 1000 px');
         await page.setViewportSize(size);
         await railFollows(page, picker, 'app');
       }
-      // V5: a project with its own page shows "Scheda" on its cover, and the cover opens that page.
+      // A project with its own page shows "Scheda" on its cover, which opens that page; any other cover does what the
+      // first key does.
       await picker.locator('.picker-toggle[data-group="app"]').click();
       const covers = await picker.locator('.picker-group:visible .card').evaluateAll(cards => cards.map(card => {
         const cover = card.querySelector('.card-cover').getBoundingClientRect();
@@ -187,11 +192,11 @@ async function checkPickers(page) {
         const box = card.querySelector('.card-cover').getBoundingClientRect();
         const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('a');
         const chip = card.querySelector('.cover-chip')?.getBoundingClientRect();
-        return { page: card.querySelector('h4 a')?.getAttribute('href') ?? null, hit: hit ? hit.getAttribute('href') : null,
+        return { page: card.querySelector('h4 a')?.getAttribute('href') ?? null, first: card.querySelector('.card-links a').getAttribute('href'), hit: hit ? hit.getAttribute('href') : null,
           chip: chip ? chip.top >= box.top && chip.right <= box.right + 1 && chip.bottom <= box.bottom && cover.width > 0 : null };
       }));
       for (const cover of covers) {
-        assert.equal(cover.hit, cover.page, 'The cover opens ' + (cover.page ?? 'nothing'));
+        assert.equal(cover.hit, cover.page ?? cover.first, 'The cover opens ' + (cover.page ?? cover.first));
         assert.equal(cover.chip, cover.page ? true : null, 'The "Scheda" label sits on the cover of ' + cover.page);
       }
     }
@@ -199,6 +204,8 @@ async function checkPickers(page) {
   // Research (V5): the paper count is the same tile; the papers and the OEIS contributions are project cards in a rail,
   // side by side on a phone like the other tabs, ending with the same buttons.
   await page.locator('#tab-research').click();
+  // On a phone the keys of the other two panels share a row, three abreast; this one is alone, with its own size.
+  if (page.viewportSize().width < 700) tileMeasure = undefined;
   await checkTiles(page.locator('#panel-research'), 'research');
   await checkCardButtons(page.locator('#panel-research .rail-papers'), 'research');
   const papers = await page.locator('#panel-research .rail-papers .card').evaluateAll(cards => cards.map(card => card.getBoundingClientRect()).map(box => ({ top: box.top, width: box.width })));
@@ -206,12 +213,13 @@ async function checkPickers(page) {
   assert.ok(papers.every(card => Math.abs(card.top - papers[0].top) < 1), 'The papers sit side by side');
   const row = await page.locator('#panel-research .rail-track').evaluate(node => node.clientWidth);
   if (page.viewportSize().width < 600) assert.ok(papers[0].width / row <= .8 && papers[0].width / row > .7, 'phone paper card ' + papers[0].width / row);
-  else if (page.viewportSize().width >= 1000) assert.ok(Math.abs(papers[0].width - (row - 48) / 4) < 2, 'paper card width ' + papers[0].width);
-  // Lessons (V5): from 900 px the two portals sit side by side.
+  else if (page.viewportSize().width >= 1000) assert.ok(Math.abs(papers[0].width - (row - 48) / (papers.length > 4 ? 4.2 : 4)) < 2, 'paper card width ' + papers[0].width);
+  await railFollows(page, page.locator('#panel-research'), 'research');
+  // Lessons: the two portals sit side by side, on a phone too.
   await page.locator('#tab-teaching').click();
-  const portals = await page.locator('#panel-teaching .feedback-result').evaluateAll(cards => cards.map(card => card.getBoundingClientRect().top));
-  if (page.viewportSize().width >= 900) assert.ok(Math.abs(portals[0] - portals[1]) < 1, 'The two portals sit side by side');
-  else assert.ok(portals[1] > portals[0], 'On a phone the portals stack');
+  const portals = await page.locator('#panel-teaching .feedback-result').evaluateAll(cards => cards.map(card => ({ top: card.getBoundingClientRect().top, whole: card.scrollWidth <= card.clientWidth + 1 })));
+  assert.ok(portals.length === 2 && Math.abs(portals[0].top - portals[1].top) < 1, 'The two portals sit side by side');
+  assert.ok(portals.every(card => card.whole), 'Their words are whole');
   await page.locator('#tab-software').click();
 }
 
@@ -571,7 +579,7 @@ async function home(page, origin, lang) {
   await checkLiveNexus(page, origin, lang);
 }
 
-// Research: four tiles of one size, each opening its own panel under the header; one panel at a time, closed
+// Research: the tiles fill their rows, each opening its own panel under the header; one panel at a time, closed
 // by its link or by the browser's back, with the earlier addresses still working. It is all links and CSS,
 // so it works without scripts too.
 async function researchPage(page, origin, lang) {
@@ -579,9 +587,13 @@ async function researchPage(page, origin, lang) {
   await page.goto('about:blank');
   await visit(page, origin, '/research/', lang);
   const open = () => page.locator('.result-panel:visible').evaluateAll(panels => panels.map(panel => panel.id));
-  const tiles = await page.locator('.result-tile').evaluateAll(items => items.map(item => item.getBoundingClientRect()).map(box => [Math.round(box.width), Math.round(box.height)]));
+  const tiles = await page.locator('.result-tile').evaluateAll(items => items.map(item => item.getBoundingClientRect()).map(box => ({ top: Math.round(box.top), left: box.left, right: box.right, height: box.height })));
   assert.equal(tiles.length, research.papers.length + research.sequences.length);
-  for (const [width, height] of tiles) assert.ok(Math.abs(width - tiles[0][0]) <= 1 && height >= 44, 'Every result has the same width');
+  const lines = [...Map.groupBy(tiles, tile => tile.top).values()];
+  for (const line of lines) {
+    assert.ok(Math.abs(line[0].left - lines[0][0].left) <= 1 && Math.abs(line.at(-1).right - lines[0].at(-1).right) <= 1, 'Every row of results is full');
+    for (const tile of line) assert.ok(Math.abs(tile.right - tile.left - line[0].right + line[0].left) <= 1 && tile.height >= 44, 'The results of a row have the same width');
+  }
   assert.deepEqual(await open(), [], 'The page opens on the tiles alone');
   const links = page.locator('.result-tile h2 a');
   const ids = await links.evaluateAll(items => items.map(item => item.hash.slice(1)));

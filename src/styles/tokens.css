@@ -44,6 +44,10 @@
   --rule: #9bcbff24;
   --rule-soft: #9bcbff17;
   --control-line: #708da3;
+  /* The buttons of "I miei progetti", keys with a face and a side. */
+  --key: #17324f;
+  --key-hover: #1f4064;
+  --key-side: #050f1c;
   /* The track of the "Su di me" chapters: a visible shape, quieter than a control line. */
   --track: #56708a;
   --header-bg: #071525ed;

@@ -122,7 +122,7 @@
     const stage = trip.querySelector('.about-rows'), world = trip.querySelector('.trip-world'), nav = trip.querySelector('.about-nav');
     const rows = Array.from(stage.querySelectorAll('.about-row')), stops = Array.from(nav.querySelectorAll('.about-chapter')), last = rows.length - 1;
     const walker = world.querySelector('.trip-walker'), body = walker.querySelector('img'), shade = walker.querySelector('i'), home = stage.querySelector('.islet-home');
-    const isles = rows.map(row => row.querySelector('.islet')).concat(home).map((el, i) => ({ el, i, img: el.querySelector('img'), feet: (el.dataset.feet || '').split(' ').map(Number) }));
+    const isles = rows.map(row => row.querySelector('.islet')).concat(home).map((el, i) => ({ el, i, img: el.querySelector('img'), feet: (el.dataset.feet || '').split(' ').map(Number), set: (el.dataset.set || '0 0').split(' ').map(Number) }));
     const stature = i => isles[between(i, 0, last)].feet[2] || 1;
     // Four stones to walk on between an islet and the next, cut from two.
     const rocks = Array.from(world.querySelectorAll('.stone')), stones = [];
@@ -148,7 +148,7 @@
       return { x: place(way.x, u) * width, y: place(way.y, u) * height, s: zoom * Math.exp(Math.log(way.s[i]) * (1 - t) + Math.log(way.s[i + 1]) * t) };
     }
     const show = (el, shown) => { el.style.visibility = shown ? 'visible' : 'hidden'; return shown; };
-    const footing = i => { const isle = isles[between(i, 0, last)]; return [(isle.feet[0] - .5) * isle.w, (isle.feet[1] - 1) * isle.h]; };
+    const footing = i => { const isle = isles[between(i, 0, last)]; return [(isle.feet[0] - .5 + isle.set[0]) * isle.w, (isle.feet[1] - 1) * isle.h + isle.set[1] * isle.w]; };
     const px = (x, y) => 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) ';
     function draw() {
       const stop = Math.floor(camera), next = Math.min(stop + 1, last);
@@ -157,7 +157,7 @@
       for (const isle of isles) {
         const u = isle.i - camera, p = spot(u);
         if (!show(isle.el, u > -.75 && u < 3.6)) continue;
-        isle.el.style.transform = px(left + p.x - isle.w / 2, p.y - isle.h) + 'scale(' + p.s + ')';
+        isle.el.style.transform = px(left + p.x + isle.w * (isle.set[0] * p.s - .5), p.y + isle.w * isle.set[1] * p.s - isle.h) + 'scale(' + p.s + ')';
         isle.el.style.opacity = u < 0 ? between(1 + u * 1.7, 0, 1) : between(1.12 - Math.max(0, u - 1) * .22, 0, 1) * between((3.6 - u) * 2, 0, 1);
         isle.el.style.setProperty('--far', between(u, 0, 1));
       }

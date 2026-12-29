@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scenes } from '../../src/partials/scenes.mjs';
+import { sceneFile, sceneSource, scenes } from '../../src/partials/scenes.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const sources = join(homedir(), 'sources');
@@ -164,6 +164,13 @@ data.profile.photo = await responsive(portrait, 'profile', 'maurizio-falconi', d
   for (const [name, width] of [['casa', 640], ['omino', 220], ['sasso1', 80], ['sasso2', 80]]) await cut(name, width, '', 84);
 }
 
+// The categories of "I miei progetti": objects of the same islets, cut out one by one (29/12/2026) by
+// <HOME>/sources/about/oggetti/taglia.py. A button shows them up to 72 px tall.
+for (const name of ['telefono', 'controller', 'cassetta', 'puzzle', 'pergamena']) {
+  await store(sharp(join(sources, 'about', 'oggetti', name + '.png')).resize({ height: 200, withoutEnlargement: true })
+    .webp({ quality: 84, alphaQuality: 90, effort: 6 }), '/assets/about/' + name + '.webp');
+}
+
 // The "Cosa uso" picks: each product cut from the page's own cover illustration, 240 px wide for its
 // thumbnail and, in a wider 8:5 crop, 336 and up to 640 px for the picture above its text on tall desktops.
 for (const item of data.uses.items) {
@@ -173,13 +180,16 @@ for (const item of data.uses.items) {
   item.wide = [await cut(item.wideCrop, 336, '-wide-336'), await cut(item.wideCrop, 640, '-wide')];
 }
 
-// The picture that a shared link to /research/ shows: the scenes of the results (src/partials/scenes.mjs),
-// two by two under one sky. Run this script again after changing a scene or adding a result.
+// The scenes of the results (src/partials/scenes.mjs): one file each for the cards of the home, and together,
+// three over two under one sky, the picture that a shared link to /research/ shows. Run this script again
+// after changing a scene or adding a result.
 {
   const tokens = await readFile(join(root, 'src/styles/tokens.css'), 'utf8');
   const well = tokens.match(/--well:\s*(#[\da-f]{6});/i)[1];
+  for (const id of Object.keys(scenes)) assets.set(sceneFile(id), Buffer.from(sceneSource(id, well)));
+  if (Object.keys(scenes).length !== 5) throw Error('Lay out the shared picture again: it holds five scenes');
   const cells = Object.values(scenes).map((draw, i) => draw({ copy: { it: {} } })
-    .replace('<svg ', `<svg x="${i % 2 * 580 + 40}" y="${Math.floor(i / 2) * 310 + 14}" width="540" height="304" `).replaceAll('var(--well)', well));
+    .replace('<svg ', `<svg x="${(i < 3 ? 12 : 208) + i % 3 * 392}" y="${i < 3 ? 90 : 322}" width="392" height="220" `).replaceAll('var(--well)', well));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="${well}"/>${cells.join('')}</svg>`;
   await store(sharp(Buffer.from(svg)).png({ palette: true, colours: 128, effort: 10 }), '/assets/research/results-1200.png');
 }

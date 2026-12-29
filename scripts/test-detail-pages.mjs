@@ -7,6 +7,7 @@ import { origin, routes } from '../src/routes.mjs';
 import { results } from '../src/pages/research.mjs';
 import { footerLinks } from '../src/partials/footer.mjs';
 import { tallDesktop } from '../src/partials/detail-page.mjs';
+import { sceneFile, sceneSource } from '../src/partials/scenes.mjs';
 import { tags } from './qa/site.mjs';
 
 function pageAt(path) {
@@ -52,7 +53,7 @@ test('the research articles and sequences preserve their identifiers, summaries 
   assert.equal(code.identifier, research.zenodo.url);
   assert.equal(code.author['@id'], origin + '/#person');
   assert.deepEqual(articles.map(item => item.identifier), research.papers.map(paper => 'arXiv:' + paper.arxiv));
-  assert.equal(articles[1].headline, 'Exact global bounds for minimum central circles with prescribed integer radii');
+  assert.equal(articles[2].headline, 'Exact global bounds for minimum central circles with prescribed integer radii');
   for (const [index, article] of articles.entries()) {
     const paper = research.papers[index];
     assert.equal(article.url, paper.url);
@@ -93,10 +94,13 @@ test('the research page gives every result the same tile and a panel of its own'
     assert.deepEqual([...tile.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]), ['#' + results[index].anchor]);
     assert.equal(shape(tile), shape(tiles[0]), items[index].id + ' has the parts of the others');
   }
+  // The files the home shows are these same scenes (scripts/tools/make-images.mjs writes them).
+  const well = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8').match(/--well:\s*(#[\da-f]{6});/i)[1];
+  for (const { id } of items) assert.equal(readFileSync(new URL('..' + sceneFile(id), import.meta.url), 'utf8'), sceneSource(id, well), id + ': run make-images.mjs again');
   assert.ok(!elements.some(el => el.name === 'img' && /ringmin/.test(el.attrs.src)), 'no result gives the page its cover');
   // The panels: named by their heading, with the way back to the tiles, the source and the code.
   const panels = [...source.matchAll(/<section class="result-panel" id="([\w-]+)" aria-labelledby="\1-title">([^]*?)<\/section>/g)];
-  assert.deepEqual(panels.map(match => match[1]), ['paper-i3322', 'paper-i', 'paper-ii', 'oeis-a290667']);
+  assert.deepEqual(panels.map(match => match[1]), ['paper-i3322', 'paper-nc', 'paper-i', 'paper-ii', 'oeis-a290667']);
   for (const [index, [, id, markup]] of panels.entries()) {
     const item = items[index], links = [...markup.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]);
     assert.deepEqual(links, ['#risultati', item.url, item.repository, ...(item.number ? [research.zenodo.url] : [])], id + ' links');

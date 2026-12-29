@@ -16,7 +16,7 @@ La home di falker47.github.io è il profilo vetrina di Maurizio, la sua immagine
 
 ## Positioning
 
-Un solo sito tiene insieme quattro attività reali e verificabili: app e strumenti pubblicati, mod Nexus con download misurati, ricerca con paper su arXiv (Ringmin e la disuguaglianza di Bell I3322) e un contributo pubblicato nell’OEIS, e lezioni con recensioni degli studenti. I numeri sono calcolati dai dati, mai scritti a mano.
+Un solo sito tiene insieme quattro attività reali e verificabili: app e strumenti pubblicati, mod Nexus con download misurati, ricerca con paper su arXiv (Ringmin, la disuguaglianza di Bell I3322 e il confine tra dati classici e quantistici) e un contributo pubblicato nell’OEIS, e lezioni con recensioni degli studenti. I numeri sono calcolati dai dati, mai scritti a mano.
 
 ## Operating Context
 

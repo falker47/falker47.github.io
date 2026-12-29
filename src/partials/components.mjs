@@ -16,10 +16,12 @@ const group = items => raw(items.join('\n'));
  * ORCID, OEIS) shows its mark left of the label and takes its colour on hover; any other
  * link keeps an arrow: → inside this site, ↗ elsewhere. The title names the card for screen readers.
  */
-export function actionLink(href, text, { title, className } = {}) {
+export function actionLink(href, text, { title, className, compact } = {}) {
   const mark = brandFor(href);
   const internal = /^[/#.]/.test(href);
   const attrs = (className ? html` class="${className}"` : '') + (mark ? html` data-brand="${mark}"` : '');
+  // Beside the main action of a card, the mark of a platform is enough: its name stays for screen readers.
+  if (compact && mark) return html`<a href="${href}"${raw(attrs)}>${brand(mark)}<span class="sr-only">${text} · ${title}</span></a>`;
   return html`<a href="${href}"${raw(attrs)}>${mark ? brand(mark) : ''}${text}${title ? raw(html`<span class="sr-only"> · ${title}</span>`) : ''}${mark ? '' : icon(internal ? 'arrow-right' : 'arrow-ne')}</a>`;
 }
 

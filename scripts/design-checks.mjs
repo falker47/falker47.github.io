@@ -99,11 +99,16 @@ export async function designChecks(siteRoot, inlineCss = [], places = []) {
       const ratio = contrastOf(themed, ink, background);
       assert.ok(ratio >= (ink === '--stroke' ? 3 : 4.5), `${selector} ${ink}/${background}: ${ratio.toFixed(2)}:1`);
     }
-    assert.ok(contrastOf(themed, '--bg', '--blue') >= 4.5, selector + ': page ink on the accent');
+    for (const face of ['--blue', '--stroke']) assert.ok(contrastOf(themed, '--bg', face) >= 4.5, selector + ': page ink on ' + face);
   }
   for (const place of places) assert.ok(accents.has(place), 'No accent inks for the place ' + place);
   // The filled button and a "Scheda" label under the pointer set the page's colour on the accent.
   contrast('--bg', '--blue');
+  // The first key of a card has the stroke colour for its face; the plain keys carry the light inks.
+  if (tokens.has('--key')) {
+    contrast('--bg', '--stroke');
+    for (const face of ['--key', '--key-hover']) for (const ink of ['--paper', '--secondary']) contrast(ink, face);
+  }
   const covered = new Set();
   for (const { selector, values } of all) {
     let family = values.get('font-family');
@@ -116,7 +121,9 @@ export async function designChecks(siteRoot, inlineCss = [], places = []) {
     }
     const foreground = values.get('color')?.match(/^var\((--[\w-]+)\)$/)?.[1];
     if (foreground) {
-      const background = (values.get('background-color') || values.get('background'))?.match(/^var\((--[\w-]+)\)$/)?.[1];
+      // A key names its colours in its own rule: --face is what lies under its ink.
+      const named = (values.get('background-color') || values.get('background'))?.match(/^var\((--[\w-]+)\)$/)?.[1];
+      const background = values.get(named)?.match(/^var\((--[\w-]+)\)$/)?.[1] ?? named;
       if (background) contrast(foreground, background);
       // Light ink may sit on any shared dark surface, inverse ink on a light control.
       for (const surface of foreground === '--bg' ? ['--blue','--paper'] : darkSurfaces) contrast(foreground, surface);

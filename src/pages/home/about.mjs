@@ -30,9 +30,9 @@ const facts = (ctx, ...names) => html`<ul class="facts-list">${raw(names.map(nam
 // "Su di me" as a journey (29/12/2026): six islets in the night, one for each chapter, and the little man of
 // the home who walks from one to the next. `size` is the picture, `wide` and `tall` its width on a wide and on
 // a narrow screen in units of the script, `feet` where he stands on it, in fractions of the picture, and how much
-// taller he is there.
+// taller he is there; `set` moves an islet off the way, across and down, in fractions of its width.
 export const aboutRows = [
-  { text: 'aboutStudies', chapter: 'chapterStudies', islet: 'studi', size: [965, 1056], wide: .94, tall: .85, feet: [.681, .709] },
+  { text: 'aboutStudies', chapter: 'chapterStudies', islet: 'studi', size: [965, 1056], wide: .97, tall: .91, feet: [.681, .709], set: [-.036, -.02] },
   { text: 'aboutWork', chapter: 'chapterPath', islet: 'percorso', size: [1179, 801], wide: 1.09, tall: 1.08, feet: [.764, .664], on: ctx => certificates(ctx), more: ctx => certificateFacts(ctx) },
   { text: 'aboutMethod', chapter: 'chapterWork', islet: 'lavoro', size: [1206, 977], wide: 1.05, tall: 1.06, feet: [.686, .682] },
   { text: 'aboutApproach', chapter: 'chapterProjects', islet: 'progetti', size: [1184, 1049], wide: 1.02, tall: 1.02, feet: [.568, .725], more: ctx => facts(ctx, 'repos', 'downloads') },
@@ -88,7 +88,7 @@ const sign = (t, before, name) => html`<span class="islet-sign" aria-hidden="tru
 function aboutRow(ctx, row, index) {
   const [width, height] = row.size;
   const picture = still(row.islet + '-640', width, height, html` srcset="/assets/about/${row.islet}-640.webp 640w, /assets/about/${row.islet}.webp ${width}w" sizes="(min-width: 1100px) 46vw, 72vw"`);
-  return html`<article class="about-row"><figure class="islet islet-${row.islet}" style="--wide:${row.wide};--tall:${row.tall};--z:${9 - index}" data-feet="${row.feet.join(' ')}"><span class="islet-float">${raw(picture)}</span>${raw(row.on ? html`<div class="islet-float islet-on">${raw(row.on(ctx))}</div>` : '')}${raw(sign(ctx.t, 'aboutNextStop', row.chapter))}</figure><div class="about-text"><h3 data-i18n="${row.text}Lead">${ctx.t(row.text + 'Lead')}</h3><p data-i18n="${row.text}">${ctx.t(row.text)}</p>${raw(row.more ? row.more(ctx) : '')}</div></article>`;
+  return html`<article class="about-row"><figure class="islet islet-${row.islet}" style="--wide:${row.wide};--tall:${row.tall};--z:${9 - index}" data-feet="${row.feet.join(' ')}"${raw(row.set ? html` data-set="${row.set.join(' ')}"` : '')}><span class="islet-float">${raw(picture)}</span>${raw(row.on ? html`<div class="islet-float islet-on">${raw(row.on(ctx))}</div>` : '')}${raw(sign(ctx.t, 'aboutNextStop', row.chapter))}</figure><div class="about-text"><h3 data-i18n="${row.text}Lead">${ctx.t(row.text + 'Lead')}</h3><p data-i18n="${row.text}">${ctx.t(row.text)}</p>${raw(row.more ? row.more(ctx) : '')}</div></article>`;
 }
 
 // What only the script moves: the two stones it repeats between the islets, the little man and, after the last stop, the

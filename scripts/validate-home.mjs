@@ -12,6 +12,7 @@ import { decode, tags } from './qa/site.mjs';
 import { routes } from '../src/routes.mjs';
 import { aggregateRating, formatScore } from '../src/lib/rating.mjs';
 import { newTab } from '../src/partials/components.mjs';
+import { sceneFile, sceneKeys } from '../src/partials/scenes.mjs';
 
 // The V3 home: header bar, hero, "Chi sono" and "I miei progetti". Every project,
 // published mod and paper is rendered inside the page and read back from the data here.
@@ -34,13 +35,20 @@ const toggles = markup => [...markup.matchAll(/<button type="button" class="pick
 const buttons = markup => [...markup.matchAll(/<a href="([^"]+)"([^>]*)>([^]*?)<\/a>/g)]
   .map(([, href, attrs, body]) => ({ href, brand: /data-brand="([\w-]+)"/.exec(attrs)?.[1] ?? null,
     mark: /href="#brand-([\w-]+)"/.exec(body)?.[1] ?? null, arrow: /href="#icon-(arrow-[\w-]+)"/.exec(body)?.[1] ?? null,
-    leads: body.startsWith('<svg class="brand '), ends: /<svg class="icon[^"]*"[^>]*><use href="#icon-arrow-[\w-]+"\/><\/svg>$/.test(body) }));
+    leads: body.startsWith('<svg class="brand '), small: /^<svg class="brand [^]*?<\/svg><span class="sr-only">[^<]+ · [^<]+<\/span>$/.test(body), ends: /<svg class="icon[^"]*"[^>]*><use href="#icon-arrow-[\w-]+"\/><\/svg>$/.test(body) }));
 const expectedBrand = href => {
   const host = /^https:\/\/([^/]+)/.exec(href)?.[1] ?? '';
   return [['github.com', 'github'], ['play.google.com', 'googleplay'], ['nexusmods.com', 'nexusmods'], ['arxiv.org', 'arxiv'],
     ['zenodo.org', 'zenodo'], ['orcid.org', 'orcid'], ['oeis.org', 'oeis'], ['linkedin.com', 'linkedin']].find(([name]) => host === name || host.endsWith('.' + name))?.[1] ?? null;
 };
-// V4: one to three buttons; the platform mark leads the label, the arrow of any other link ends it.
+// One to three buttons: the platform mark leads the label, the arrow of any other link ends it. In a card the first
+// button has its name on it and each other one is the mark of its platform, named for screen readers.
+const things = { app: 'telefono', game: 'controller', tool: 'cassetta', mod: 'puzzle', translation: 'pergamena' };
+const thingsIn = markup => [...markup.match(/<div class="picker-bar"[^]*?<\/div>/)[0].matchAll(/<img class="result-thing" loading="lazy" src="\/assets\/about\/([\w-]+)\.webp"[^>]* alt="">/g)].map(match => match[1]);
+export function checkCard(markup, label) {
+  checkButtons(markup, label);
+  assert.deepEqual(buttons(markup).map(button => button.small), buttons(markup).map((_, index) => index > 0), label + ': the first button has its name, the others their mark');
+}
 export function checkButtons(markup, label) {
   const list = buttons(markup);
   assert.ok(list.length >= 1 && list.length <= 3, label + ': one to three buttons');
@@ -59,7 +67,7 @@ function checkTiles(markup, label, expected) {
   const tiles = [...markup.matchAll(/<(a|button) [^>]*class="(?:picker-toggle )?result\b[^"]*"[^>]*>([^]*?)<\/\1>/g)];
   assert.equal(tiles.length, expected, label + ' tiles');
   for (const [, tag, body] of tiles) {
-    assert.match(body, /^<svg class="(?:result-icon(?: emblem emblem-[\w-]+)?|brand [\w-]+)"[^]*?<\/svg><span class="result-body"><strong class="result-value"[^>]*>[^]*?<\/strong><span class="result-label">/, label + ' tile parts');
+    assert.match(body, /^(?:<img class="result-thing"[^>]*>|<svg class="brand [\w-]+"[^]*?<\/svg>)<span class="result-body"><strong class="result-value"[^>]*>[^]*?<\/strong><span class="result-label">/, label + ' tile parts');
     assert.equal(body.endsWith('<span class="result-arrow" aria-hidden="true">→</span>') || body.endsWith('<span class="result-arrow" aria-hidden="true">↗</span>'), tag === 'a', label + ' tile arrow');
   }
 }
@@ -118,9 +126,8 @@ function checkSoftware(source) {
   const expected = [['app', 'app'], ['game', 'giochi'], ['tool', 'strumenti']].map(([id, word]) => ({ id, word, items: visible.filter(item => item.category === id) }));
   assert.deepEqual(toggles(markup), expected.map((group, index) => ({ colour: group.id, id: group.id, pressed: String(index === 0), label: `${group.items.length} ${group.word}` })),
     'Software tiles: counts from data, App selected, no "All"');
-  // V5: each software toggle wears its category emblem, as the "Su di me" figures do.
-  assert.deepEqual([...markup.match(/<div class="picker-bar"[^]*?<\/div>/)[0].matchAll(/<svg class="result-icon emblem emblem-([\w-]+)"/g)].map(match => match[1]),
-    expected.map(group => group.id), 'Each tile has its emblem');
+  // On each category stands its object, cut out of the islets.
+  assert.deepEqual(thingsIn(markup), expected.map(group => things[group.id]), 'Each category has its object');
   const listed = groups(markup);
   assert.deepEqual(listed.map(group => group.id), expected.map(group => group.id));
   for (const [index, group] of listed.entries()) {
@@ -144,10 +151,10 @@ function checkSoftware(source) {
       const shown = project.links.filter(link => link.type !== 'test' || !project.links.some(other => other.type === 'store'));
       const links = [...(project.page ? [project.page] : []), ...shown.map(link => link.url)];
       assert.deepEqual(hrefs(card), links, project.id + ' links');
-      const names = [...card.match(/<p class="card-links">([^]*?)<\/p>/)[1].matchAll(/<a [^>]*>([^]*?)<span class="sr-only">/g)].map(match => text(match[1]));
+      const names = [...card.match(/<p class="card-links">([^]*?)<\/p>/)[1].matchAll(/<a [^>]*>([^]*?)<span class="sr-only">([^<]*)/g)].map(match => text(match[1]) || text(match[2]).split(' · ')[0]);
       assert.deepEqual(names, shown.map(link => link.type === 'repo' ? (link.label.it === 'Repo GitHub' ? 'GitHub' : link.label.it)
         : link.type === 'store' ? 'Play Store' : link.type === 'test' ? 'Prova l’app' : 'Apri'), project.id + ' link names');
-      checkButtons(card.match(/<p class="card-links">([^]*?)<\/p>/)[1], project.id);
+      checkCard(card.match(/<p class="card-links">([^]*?)<\/p>/)[1], project.id);
     }
   }
   assert.ok(markup.includes('<span class="card-stack">Python · PySide6 · Qt Quick</span>'), 'Panacea is a PySide6 application');
@@ -157,9 +164,10 @@ function checkSoftware(source) {
 function checkModding(source) {
   const markup = panel(source, 'modding');
   checkTiles(markup, 'Modding', 3);
-  const expected = [['mod', 'mod'], ['translation', 'traduzioni italiane']].map(([id, word]) => ({ id, word, items: nexus.mods.filter(mod => mod.kind === id) }));
+  const expected = [['mod', 'mod'], ['translation', 'traduzioni']].map(([id, word]) => ({ id, word, items: nexus.mods.filter(mod => mod.kind === id) }));
   assert.deepEqual(toggles(markup), expected.map((group, index) => ({ colour: group.id, id: group.id, pressed: String(index === 0), label: `${group.items.length} ${group.word}` })),
-    'Modding tiles: "10 mod · 17 traduzioni italiane" from data');
+    'Modding tiles: "10 mod · 17 traduzioni" from data');
+  assert.deepEqual(thingsIn(markup), expected.map(group => things[group.id]), 'Each category has its object');
   // The unique downloads lead the row as a tile of their own, with the Nexus mark, linked to the profile.
   assert.match(markup, new RegExp('<div class="results-row picker-head"><a class="result nexus-total" href="' + featured.profile + '"><svg class="brand brand-nexusmods"[^>]*><use href="#brand-nexusmods"/></svg><span class="result-body"><strong class="result-value" data-i18n="moddingNumber">'), 'The Nexus total leads the row');
   // Read the rendered markup only; the bundled Nexus client mentions the same attributes.
@@ -188,7 +196,7 @@ function checkModding(source) {
       assert.equal(card.includes('<b class="cover-badge">IT</b>'), mod.kind === 'translation' && Boolean(expectedSrc), mod.name + ' IT badge');
       const repo = covers.get(mod.url)?.repo;
       assert.deepEqual(hrefs(card).slice(1), repo ? [repo] : [], mod.name + ' repository');
-      checkButtons(card.match(/<p class="card-links">([^]*?)<\/p>/)[1], mod.name);
+      checkCard(card.match(/<p class="card-links">([^]*?)<\/p>/)[1], mod.name);
     }
   }
 }
@@ -198,7 +206,7 @@ function checkResearch(source) {
   checkTiles(markup, 'Research', 1);
   // V5: the papers are project cards in a rail, like Software and Modding: the scene as the cover,
   // the title, the field and the arXiv number in the card's meta line, the result as the summary. The published OEIS contributions follow as the same cards.
-  assert.match(markup, /<div class="rail rail-papers"><ul class="rail-track"><li class="card paper-card">/, 'The papers sit in a rail');
+  assert.match(markup, /<div class="rail rail-papers">\s*<ul class="rail-track">\s*<li class="card paper-card">/, 'The papers sit in a rail');
   assert.ok(!/paper-cards|paper-highlight|card-label|<article/.test(markup), 'No separate paper layout');
   const papers = [...markup.matchAll(/<li class="card paper-card">([^]*?)<\/li>/g)].map(match => match[1]);
   const items = [...research.papers, ...research.sequences];
@@ -206,14 +214,16 @@ function checkResearch(source) {
   for (const [index, card] of papers.entries()) {
     const paper = items[index];
     const [kind, source] = paper.arxiv ? [paper.field.it, `arXiv ${paper.arxiv}`] : [italianCopy.oeisKind + ' (On-Line Encyclopedia of Integer Sequences)', paper.id];
-    assert.match(card, /^<div class="card-cover paper-figure">/, source + ' drawing as the cover');
+    assert.match(card, /^<div class="card-cover"><img /, source + ' drawing as the cover');
     assert.equal(text(card.match(/<span class="card-kind">([^]*?)<\/span>(?=<span class="card-stack">)/)[1]), kind);
     assert.equal(text(card.match(/<span class="card-stack">([^]*?)<\/span><\/p>/)[1]), source);
     assert.equal(text(card.match(/<h4>([^]*?)<\/h4>/)[1]), paper.heading.it);
     assert.equal(text(card.match(/<p class="card-summary">([^]*?)<\/p>/)[1]), paper.highlight.it);
-    assert.deepEqual(hrefs(card), [paper.url, paper.repository]);
-    checkButtons(card.match(/<p class="card-links">([^]*?)<\/p>/)[1], source);
-    assert.match(card, /<svg class="scene"[^>]* role="img"[^>]* aria-label="[^"]+"/, source + ' describes its scene');
+    // The code of a paper that keeps its programs on arXiv is linked from the research page only.
+    assert.deepEqual(hrefs(card), [paper.url, ...(paper.repository.startsWith('https://github.com/') ? [paper.repository] : [])]);
+    checkCard(card.match(/<p class="card-links">([^]*?)<\/p>/)[1], source);
+    const picture = tags(card).find(node => node.name === 'img').attrs;
+    assert.deepEqual([picture.src, picture.loading, decode(picture.alt)], [sceneFile(paper.id), 'lazy', italianCopy[sceneKeys[paper.id]]], source + ' describes its scene');
   }
   const foot = markup.match(/<p class="research-foot">[^]*?<\/p>/)[0];
   assert.deepEqual(hrefs(foot), [research.repositories.find(item => item.project === 'power-ringmin').url, research.zenodo.url]);
@@ -249,7 +259,7 @@ const stops = [['studi', 'chapterStudies', 'aboutStudies'], ['percorso', 'chapte
   ['progetti', 'chapterProjects', 'aboutApproach'], ['ricerca', 'research', 'aboutResearch'], ['lezioni', 'teachingTitle', 'aboutTeaching']];
 function checkAbout(source) {
   const about = source.match(/<details class="about" id="chi-sono"[^]*?<\/details>/)[0];
-  const rows = [...about.matchAll(/<article class="about-row"><figure class="islet islet-(\w+)"[^>]*data-feet="[\d. ]+">([^]*?)<\/figure><div class="about-text"><h3 data-i18n="(\w+)">([^<]*)<\/h3><p data-i18n="(\w+)">([^<]*)<\/p>([^]*?)<\/div><\/article>/g)]
+  const rows = [...about.matchAll(/<article class="about-row"><figure class="islet islet-(\w+)"[^>]*data-feet="[\d. ]+"(?: data-set="[-\d. ]+")?>([^]*?)<\/figure><div class="about-text"><h3 data-i18n="(\w+)">([^<]*)<\/h3><p data-i18n="(\w+)">([^<]*)<\/p>([^]*?)<\/div><\/article>/g)]
     .map(([, islet, figure, titleKey, title, key, value, more]) => ({ islet, figure, titleKey, title: decode(title), key, value: decode(value), more }));
   assert.deepEqual(rows.map(row => [row.islet, row.titleKey, row.title, row.key, row.value]),
     stops.map(([islet, , key]) => [islet, key + 'Lead', italianCopy[key + 'Lead'], key, italianCopy[key]]), 'About rows in order');

@@ -13,7 +13,7 @@ const repository = research.repositories.find(item => item.project === research.
 export const page = {
   path: project.page, titleKey: 'researchPageTitle', descriptionKey: 'researchPageLead',
   styles: ['/styles/detail.css', '/styles/research.css'],
-  // The four scenes in one picture (scripts/tools/make-images.mjs).
+  // The scenes of the results in one picture (scripts/tools/make-images.mjs).
   image: '/assets/research/results-1200.png', type: 'CollectionPage', accent: 'research', render,
   entities: (_url, author) => [
     ...research.papers.map(paper => ({
@@ -36,6 +36,7 @@ const figures = {
   I: { draw: configurations, caption: 'ringminGridCaption' },
   II: { draw: chart, caption: 'ringminChartCaption' },
   I3322: { draw: ({ copy }) => sceneAgain({ copy, key: 'i3322SceneLabel' }) },
+  NC: { draw: ({ copy }) => sceneAgain({ copy, key: 'crystalSceneLabel' }) },
   A290667: { draw: ({ copy }) => sceneAgain({ copy, key: 'treesLabel' }) },
 };
 export const results = [
@@ -78,7 +79,7 @@ function panel(ctx, item) {
 <p>${label(t, item.key + 'Summary')}</p>
 <div class="detail-links"${raw(first ? ' id="riproducibilita"' : '')}>${raw(ringmin
     ? action(t, repository, 'researchRepoLink') + action(t, research.zenodo.url, 'researchZenodoLink')
-    : action(t, item.repository, 'researchCodeLink'))}</div>
+    : action(t, item.repository, item.repository.startsWith('https://github.com/') ? 'researchCodeLink' : 'researchFilesLink'))}</div>
 </div></section>`;
 }
 
