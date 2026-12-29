@@ -9,7 +9,7 @@ test('the home keeps the master structure and renders every catalogue from data'
   validateHomeCatalogue(home);
   assert.throws(() => validateHomeCatalogue(home.replace('<details class="work" id="progetti">', '<details class="work" id="progetti" open>')), /collapsed/);
   assert.throws(() => validateHomeCatalogue(home.replace('<a class="place place-modding" href="#panel-modding">', '<a class="place place-modding" href="/projects/">')), /four places/);
-  assert.throws(() => validateHomeCatalogue(home.replace('<strong class="result-value">4</strong>', '<strong class="result-value">9</strong>')), /Software tiles/);
+  assert.throws(() => validateHomeCatalogue(home.replace(/<strong class="result-value">\d+<\/strong>/, '<strong class="result-value">9</strong>')), /Software tiles/);
   assert.throws(() => validateHomeCatalogue(home.replace('<a href="/uses/">', '<a href="/uses/" aria-current="page">')), /current/);
   assert.throws(() => validateHomeCatalogue(home.replace('<a class="footer-home" href="/">', '<a class="footer-home" href="#main">')), /signature/);
   assert.throws(() => validateHomeCatalogue(home.replace('<span class="card-stack">Python · PySide6 · Qt Quick</span>', '<span class="card-stack">Python · CustomTkinter</span>')), /panacea stack/);

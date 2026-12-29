@@ -14,7 +14,7 @@ const projectSources = {
   'prof-gecko': 'projects/prof-gecko.jpg',
   'camaleonte': 'projects/camaleonte-3-2-ratio.webp',
   'social-viewer': 'socialviewer/testers-preview.webp',
-  'wizard-quiz': '../../wizard-quiz/copertina.jpg', // the quiz's own link preview (comune/anteprime/raccolta.jpg)
+  'wizard-quiz': '../../wizard-quiz/copertina.png', // drawn with ChatGPT, the title in the quiz's own font (29/12/2026)
   'chi-l-ha-detto': 'projects/chilhadetto.webp',
   'diario-di-bordo': 'projects/diario-di-bordo-preview.webp',
   'easy-contract': 'projects/easycontract.webp',

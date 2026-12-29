@@ -84,7 +84,7 @@ test('projects preserve catalogue order, visibility, summaries, routes and link 
       } else https(link.url);
     }
   }
-  assert.deepEqual(counts, { app: 4, game: 6, tool: 5, research: 1 });
+  assert.deepEqual(counts, { app: 5, game: 5, tool: 5, research: 1 });
   assert.deepEqual(projects.map(p => p.slug), [
     'prof-gecko', 'camaleonte', 'social-viewer', 'wizard-quiz', 'chi-l-ha-detto', 'diario-di-bordo', 'easy-contract',
     'zerofilez', 'pokemon-mystery-dungeon-tools', 'carte-senza-umanita', 'panacea', 'iban-checker',

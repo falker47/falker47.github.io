@@ -230,10 +230,10 @@
     "id": "wizard-quiz",
     "slug": "wizard-quiz",
     "title": "Wizard Quiz",
-    "category": "game",
+    "category": "app",
     "kind": {
-      "it": "Raccolta di quiz",
-      "en": "Quiz collection"
+      "it": "Quiz non ufficiali",
+      "en": "Unofficial fan quizzes"
     },
     "stack": [
       "JavaScript",
@@ -245,21 +245,21 @@
       "en": "Web, on GitHub Pages"
     },
     "summary": {
-      "it": "Tre quiz sul mondo magico in un teatro d’ombre di carta: scopri la tua casa, la bacchetta e il Patronus.",
-      "en": "Three quizzes on the wizarding world in a paper shadow theatre: find your house, your wand and your Patronus."
+      "it": "I quiz di Harry Potter per scoprire casa, bacchetta e Patronus, da rifare quando vuoi e senza account.",
+      "en": "The Harry Potter quizzes for your house, wand and Patronus: no account, and you can retake them anytime."
     },
     "description": {
-      "it": "Tre quiz sul mondo magico, disegnati come un teatro d’ombre di carta: la casa in 28 domande, la bacchetta in 7 e uno di 142 Patronus. Si gioca in italiano e in inglese, senza pubblicità né raccolta di dati.",
-      "en": "Three quizzes on the wizarding world, drawn as a paper shadow theatre: your house in 28 questions, your wand in 7 and one of 142 Patronuses. Play in English or Italian, with no ads and no data collection."
+      "it": "I quiz di Harry Potter per scoprire la tua casa di Hogwarts, la tua bacchetta e il tuo Patronus. Quello ufficiale si fa una volta sola e chiede un account, questi si rifanno quando vuoi. Progetto amatoriale, gratuito e senza legami con chi detiene i diritti della saga.",
+      "en": "The Harry Potter quizzes for your Hogwarts house, your wand and your Patronus. The official one can be taken only once and needs an account, these can be retaken whenever you like. A free fan project, not connected with the owners of the rights to the saga."
     },
     "cover": {
       "src": "/assets/projects/wizard-quiz-480.webp",
       "width": 480,
       "height": 270,
-      "nativeWidth": 1120,
+      "nativeWidth": 1672,
       "alt": {
-        "it": "Una bottega di bacchette, un castello e un lago di notte, tra due sipari rossi.",
-        "en": "A wand shop, a castle and a lake at night, between two red curtains."
+        "it": "Una mano alza una bacchetta: ne esce un cervo di luce che salta su un lago, davanti a un castello e alla luna.",
+        "en": "A raised hand holds a wand: from its tip a stag of light leaps over a lake, in front of a castle and the moon."
       },
       "variants": [
         {
