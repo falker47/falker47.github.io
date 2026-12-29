@@ -128,7 +128,7 @@
 .detail-pick { display: grid; grid-template: auto auto 1fr / 72px minmax(0, 1fr); align-items: center; column-gap: 14px; }
 .pick-media { display: block; grid-row: 1 / span 2; }
 .pick-text { display: contents; }
-.pick-photo { display: block; width: 72px; height: 72px; object-fit: contain; border-radius: var(--radius-small); background: #d8d4cf; }
+.pick-photo { display: block; width: 72px; height: 72px; object-fit: contain; border: 1px solid var(--rule); border-radius: var(--radius-small); background: var(--well); }
 .detail-pick .detail-meta { align-self: end; }
 .detail-pick h3 { align-self: start; margin-block: 2px 0; font-size: 17px; }
 .pick-text > :is(p:not(.detail-meta), a, small) { grid-column: 1 / -1; }

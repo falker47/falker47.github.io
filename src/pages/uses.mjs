@@ -17,9 +17,8 @@ export const page = {
 };
 
 function recommendation(t, item) {
-  // The product beside its text, cut from the cover illustration (decorative: the name follows). A tall
-  // desktop screen shows a wider crop above the text: the largest pictures of its first screen, so none
-  // waits for the scroll.
+  // The product on its islet beside its text (decorative: the name follows). A tall desktop screen shows the
+  // whole drawing above the text: the largest pictures of its first screen, so none waits for the scroll.
   const { image, wide } = item;
   const { width, height } = wide.at(-1);
   return html`<li class="detail-pick"><picture class="pick-media"><source media="${tallDesktop}"${raw(responsiveAttributes({ variants: wide }, 'calc((min(100vw, 1504px) - 168px) / 4)'))} width="${width}" height="${height}"><img class="pick-photo" src="${image.src}" width="${image.width}" height="${image.height}" alt="" loading="eager" decoding="async"></picture>

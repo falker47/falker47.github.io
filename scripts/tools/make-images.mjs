@@ -171,13 +171,26 @@ for (const name of ['telefono', 'controller', 'cassetta', 'puzzle', 'pergamena']
     .webp({ quality: 84, alphaQuality: 90, effort: 6 }), '/assets/about/' + name + '.webp');
 }
 
-// The "Cosa uso" picks: each product cut from the page's own cover illustration, 240 px wide for its
-// thumbnail and, in a wider 8:5 crop, 336 and up to 640 px for the picture above its text on tall desktops.
-for (const item of data.uses.items) {
-  const cut = (crop, width, suffix) => store(sharp(join(root, data.uses.source.slice(1))).extract(crop).resize({ width, withoutEnlargement: true })
-    .webp({ quality: 80, effort: 6 }), '/assets/uses/' + item.id + suffix + '.webp');
-  item.image = await cut(item.crop, 240, '');
-  item.wide = [await cut(item.wideCrop, 336, '-wide-336'), await cut(item.wideCrop, 640, '-wide')];
+// "Cosa uso": each product on an islet of its own, pictures made with ChatGPT (29/12/2026) that
+// <HOME>/sources/uses/taglia.py cuts out of their ground. On the well of the site: the main islet alone, square,
+// for the thumbnail; the whole drawing in 8:5 at 336 and 672 px for tall desktops; the four together for the cover.
+{
+  const tokens = await readFile(join(root, 'src/styles/tokens.css'), 'utf8');
+  const well = tokens.match(/--well:\s*(#[\da-f]{6});/i)[1];
+  // Each piece is [file, left, top, width, height]: the drawing stands in the middle of its box, as large as it fits.
+  const onWell = async (width, height, pieces) => sharp({ create: { width, height, channels: 3, background: well } })
+    .composite(await Promise.all(pieces.map(async ([name, left, top, w, h]) => {
+      const { data: input, info } = await sharp(join(sources, 'uses', name + '.png')).resize({ width: w, height: h, fit: 'inside' }).png().toBuffer({ resolveWithObject: true });
+      return { input, left: left + Math.round((w - info.width) / 2), top: top + Math.round((h - info.height) / 2) };
+    }))).png().toBuffer();
+  const webp = (input, width, src) => store(sharp(input).resize({ width }).webp({ quality: 84, effort: 6 }), src);
+  for (const item of data.uses.items) {
+    item.image = await webp(await onWell(480, 480, [[item.id + '-solo', 18, 18, 444, 444]]), 240, '/assets/uses/' + item.id + '.webp');
+    const wide = await onWell(1344, 840, [[item.id, 48, 40, 1248, 760]]);
+    item.wide = [await webp(wide, 336, '/assets/uses/' + item.id + '-wide-336.webp'), await webp(wide, 672, '/assets/uses/' + item.id + '-wide.webp')];
+  }
+  const cover = await onWell(1440, 810, [['router-solo', 60, 20, 420, 430], ['charger-solo', 740, 20, 460, 420], ['monitor-solo', 330, 370, 500, 420], ['camera-solo', 940, 370, 460, 420]]);
+  for (const width of [480, 960, 1440]) await webp(cover, width, '/assets/images/uses-' + width + '.webp');
 }
 
 // The scenes of the results (src/partials/scenes.mjs): one file each for the cards of the home, and together,
