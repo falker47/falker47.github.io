@@ -17,7 +17,7 @@ const projectSources = {
   'wizard-quiz': '../../wizard-quiz/copertina.png', // drawn with ChatGPT, the title in the quiz's own font (29/12/2026)
   'chi-l-ha-detto': 'projects/chilhadetto.webp',
   'diario-di-bordo': 'projects/diario-di-bordo-preview.webp',
-  'easy-contract': 'projects/easycontract.webp',
+  'easy-contract': '../../easy-contract/copertina.png', // drawn with ChatGPT, the title in the site's own font (29/12/2026)
   'zerofilez': 'projects/zerofilez.webp',
   'pokemon-mystery-dungeon-tools': 'projects/PMD.webp',
   'carte-senza-umanita': 'projects/csu_preview.webp',
