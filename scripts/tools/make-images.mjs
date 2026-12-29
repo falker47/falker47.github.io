@@ -152,7 +152,7 @@ data.profile.photo = await responsive(portrait, 'profile', 'maurizio-falconi', d
 
 // The islets of "Su di me" and of the tabs of "I miei progetti" (approved on 29/12/2026): cut-outs of pictures made with
 // ChatGPT from the home's island, beside their originals and prompts in <HOME>/sources/about. The home, the little man
-// and the stones are cut from the home's island. A tab shows its islet small, so the forge has one size.
+// and the stones are cut from the home's island; there the home stands without him (casa-vuota.py), who walks to it. A tab shows its islet small, so the forge has one size.
 {
   const cut = (name, width, suffix, quality) => store(sharp(join(sources, 'about', name + '.png')).resize({ width, withoutEnlargement: true })
     .webp({ quality, alphaQuality: 90, effort: 6 }), '/assets/about/' + name + suffix + '.webp');
@@ -161,7 +161,7 @@ data.profile.photo = await responsive(portrait, 'profile', 'maurizio-falconi', d
     await cut(name, 1280, '', 82);
   }
   await cut('modding', 640, '-640', 82);
-  for (const [name, width] of [['casa', 640], ['omino', 220], ['sasso1', 80], ['sasso2', 80]]) await cut(name, width, '', 84);
+  for (const [name, width] of [['casa-vuota', 640], ['omino', 220], ['sasso1', 80], ['sasso2', 80]]) await cut(name, width, '', 84);
 }
 
 // The categories of "I miei progetti": objects of the same islets, cut out one by one (29/12/2026) by

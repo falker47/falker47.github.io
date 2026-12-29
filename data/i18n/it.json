@@ -217,6 +217,8 @@
   "paperIIHighlight": "Con sempre più cerchi attorno, il raggio minimo cresce come C* n². Il paper dimostra che la costante C* esiste e dà un metodo per calcolarla con la precisione che si vuole.",
   "paperIILine": "Con i cerchi in ordine di grandezza il coefficiente sarebbe circa 0,159. L’ordine migliore lo porta a circa 0,141, più dell’11% in meno, e il paper dimostra che 0,1405694688 < C* < 0,140958576058. Con programmi lineari più grandi l’intervallo si stringe quanto si vuole.",
   "papersLabel": "articoli su arXiv",
+  "sequencesLabelOne": "contributo all’OEIS",
+  "sequencesLabelOther": "contributi all’OEIS",
   "researchAlso": "Anche",
   "ratingReviewsOne": "su {count} recensione",
   "ratingReviewsOther": "su {count} recensioni",

@@ -201,11 +201,9 @@ async function checkPickers(page) {
       }
     }
   }
-  // Research (V5): the paper count is the same tile; the papers and the OEIS contributions are project cards in a rail,
+  // Research (V5): the counts of papers and OEIS contributions are the same tiles; the papers and the OEIS contributions are project cards in a rail,
   // side by side on a phone like the other tabs, ending with the same buttons.
   await page.locator('#tab-research').click();
-  // On a phone the keys of the other two panels share a row, three abreast; this one is alone, with its own size.
-  if (page.viewportSize().width < 700) tileMeasure = undefined;
   await checkTiles(page.locator('#panel-research'), 'research');
   await checkCardButtons(page.locator('#panel-research .rail-papers'), 'research');
   const papers = await page.locator('#panel-research .rail-papers .card').evaluateAll(cards => cards.map(card => card.getBoundingClientRect()).map(box => ({ top: box.top, width: box.width })));

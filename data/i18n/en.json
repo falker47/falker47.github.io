@@ -217,6 +217,8 @@
   "paperIIHighlight": "With more and more circles around it, the smallest radius grows like C* n². The paper proves that the constant C* exists and gives a method to compute it to any precision.",
   "paperIILine": "With the circles in order of size the coefficient would be about 0.159. The best order brings it to about 0.141, more than 11% lower, and the paper proves that 0.1405694688 < C* < 0.140958576058. Larger linear programs narrow the interval as much as you like.",
   "papersLabel": "papers on arXiv",
+  "sequencesLabelOne": "OEIS contribution",
+  "sequencesLabelOther": "OEIS contributions",
   "researchAlso": "See also",
   "ratingReviewsOne": "from {count} review",
   "ratingReviewsOther": "from {count} reviews",

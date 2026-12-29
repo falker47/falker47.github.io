@@ -127,6 +127,14 @@ function resultCard(ctx, item, { key, kind, source, platform }) {
 const paperCard = (ctx, paper) => resultCard(ctx, paper, { key: 'paper', platform: 'arXiv', kind: localized(paper.field), source: 'arXiv ' + paper.arxiv });
 const sequenceCard = (ctx, sequence) => resultCard(ctx, sequence, { key: 'sequence', platform: 'OEIS', kind: oeisKind(ctx.t), source: sequence.id });
 
+// Before the rail, how many papers and how many OEIS contributions, counted from data/research.json. The first key opens
+// the research page; the second opens there the contribution, while it is the only one.
+export const sequencesHref = '/research/' + (research.sequences.length === 1 ? '#oeis-' + research.sequences[0].id.toLowerCase() : '');
+function researchCounts(t) {
+  const key = (href, mark, value, text) => html`<a class="result" href="${href}">${brand(mark)}<span class="result-body"><strong class="result-value">${value}</strong><span class="result-label">${label(t, text)}</span></span><span class="result-arrow" aria-hidden="true">→</span></a>`;
+  return html`<div class="results-row picker-head research-head">${raw(key('/research/', 'arxivmark', research.papers.length, 'papersLabel'))}${raw(key(sequencesHref, 'oeis', research.sequences.length, research.sequences.length === 1 ? 'sequencesLabelOne' : 'sequencesLabelOther'))}</div>`;
+}
+
 function ratingCard(copy, rating, logo) {
   const detail = localized(Object.fromEntries(Object.entries(copy).map(([lang, dictionary]) => {
     const total = dictionary[rating.ratings === 1 ? 'ratingOne' : 'ratingOther'].replace('{count}', rating.ratings);
@@ -137,17 +145,18 @@ function ratingCard(copy, rating, logo) {
 }
 
 // Under the closed title, what the section holds, counted from the data: the software, every
-// published mod, the papers and the lessons' rating (the weighted mean of the portals).
+// published mod, the papers, the OEIS contributions (not on a phone, where the line is full) and the lessons' rating
+// (the weighted mean of the portals).
 function workTeaser() {
   const rating = aggregateRating(tutoring.ratings);
   const text = (lang, words) => {
     const number = value => new Intl.NumberFormat(lang === 'it' ? 'it-IT' : 'en-US').format(value);
     const software = categories.reduce((sum, category) => sum + category.items.length, 0);
     const parts = [`${number(software)} software`, `${number(nexus.mods.length)} ${words.mods}`, `${number(research.papers.length)} ${words.papers}`];
-    if (rating) parts.push(`${words.lessons} ${formatScore(rating.score, lang)}/5`);
-    return parts.join(' · ');
+    return [parts.join(' · '), rating ? ` · ${words.lessons} ${formatScore(rating.score, lang)}/5` : ''];
   };
-  return { it: text('it', { mods: 'mod', papers: 'paper', lessons: 'lezioni' }), en: text('en', { mods: 'mods', papers: 'papers', lessons: 'lessons' }) };
+  const it = text('it', { mods: 'mod', papers: 'paper', lessons: 'lezioni' }), en = text('en', { mods: 'mods', papers: 'papers', lessons: 'lessons' });
+  return html`${localized({ it: it[0], en: en[0] })}<span class="teaser-oeis"> · ${research.sequences.length} OEIS</span>${localized({ it: it[1], en: en[1] })}`;
 }
 
 // The four tabs, which are also the four places of the island (src/pages/home.mjs). Each is an islet of
@@ -164,12 +173,12 @@ export function workSection(ctx) {
 ${raw(body)}
 </section>`;
   const power = research.repositories.find(item => item.project === 'power-ringmin').url;
-  return html`<details class="work" id="progetti"><summary><h2 id="work-title">${label(t, 'myProjects')}</h2><span class="section-teaser">${localized(workTeaser())}</span></summary>
+  return html`<details class="work" id="progetti"><summary><h2 id="work-title">${label(t, 'myProjects')}</h2><span class="section-teaser">${raw(workTeaser())}</span></summary>
 <div class="work-content"><div class="work-tabs" role="tablist" aria-label="${copy.it.workAreas}" data-label="workAreas" hidden>${raw(path)}${join(tabs.map(tab))}</div>
 <div class="work-panels">
 ${raw(panel('software', 'softwareTitle', 'softwareIntro', picker(ctx, 'software', categories, 'softwareCategories', projectCard)))}
 ${raw(panel('modding', 'moddingTitle', 'moddingIntro', picker(ctx, 'modding', modGroups, 'moddingCategories', modCard, ' rail-mods', nexusTotal(t))))}
-${raw(panel('research', 'researchTitle', 'researchIntro', html`<div class="results-row"><a class="result" href="/research/">${brand('arxivmark')}<span class="result-body"><strong class="result-value">${research.papers.length}</strong><span class="result-label">${label(t, 'papersLabel')}</span></span><span class="result-arrow" aria-hidden="true">→</span></a></div>
+${raw(panel('research', 'researchTitle', 'researchIntro', html`${raw(researchCounts(t))}
 ${raw(rail(copy, [...research.papers.map(paper => paperCard(ctx, paper)), ...research.sequences.map(sequence => sequenceCard(ctx, sequence))], ' rail-papers'))}
 <p class="research-foot">${label(t, 'researchAlso')} ${raw(actionLink(power, 'Power-Ringmin'))} <span aria-hidden="true">·</span> ${raw(actionLink(research.zenodo.url, 'Zenodo'))}</p>`))}
 ${raw(panel('teaching', 'teachingTitle', null, html`<div class="lessons">

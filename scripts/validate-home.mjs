@@ -203,7 +203,7 @@ function checkModding(source) {
 
 function checkResearch(source) {
   const markup = panel(source, 'research');
-  checkTiles(markup, 'Research', 1);
+  checkTiles(markup, 'Research', 2);
   // V5: the papers are project cards in a rail, like Software and Modding: the scene as the cover,
   // the title, the field and the arXiv number in the card's meta line, the result as the summary. The published OEIS contributions follow as the same cards.
   assert.match(markup, /<div class="rail rail-papers">\s*<ul class="rail-track">\s*<li class="card paper-card">/, 'The papers sit in a rail');
@@ -233,6 +233,12 @@ function checkResearch(source) {
   // V5: with the arXiv logomark, as the paper figure of "Su di me".
   assert.match(tile[1], /^<svg class="brand brand-arxivmark"/, 'The paper count shows the arXiv logomark');
   assert.equal(text(tile[1]).replace(/\s*→$/, ''), `${research.papers.length} articoli su arXiv`);
+  // 29/12/2026: beside it the OEIS contributions, with their mark. While there is one, its key opens that result.
+  const [first, ...others] = research.sequences;
+  const contributions = markup.match(new RegExp('<a class="result" href="/research/' + (others.length ? '' : '#oeis-' + first.id.toLowerCase()) + '">(<svg class="brand brand-oeis"[^]*?)</a>'));
+  assert.ok(contributions, 'The OEIS count opens its result');
+  assert.equal(text(contributions[1]).replace(/\s*→$/, ''), `${research.sequences.length} ${others.length ? 'contributi' : 'contributo'} all’OEIS`);
+  assert.ok(source.includes(`<span class="teaser-oeis"> · ${research.sequences.length} OEIS</span>`), 'The line of the closed section counts them too');
 }
 
 function checkLessons(source) {
@@ -272,7 +278,7 @@ function checkAbout(source) {
   // Who I am stays above the journey, and what only the script moves waits for it: the stones, the little man, the island.
   assert.match(about, /<div class="about-content"><div class="about-me"><img class="portrait"[^>]*>[^]*?<p class="person-intro" data-i18n="aboutIntro">[^]*?<nav class="contacts" id="contatti"/, 'The identity strip opens the section');
   assert.match(about, /<div class="trip-world" aria-hidden="true" hidden>/, 'The little man waits for the script');
-  assert.match(about, /<a class="islet islet-home" href="#progetti"[^>]* tabindex="-1" aria-hidden="true" hidden>/, 'The island of the home waits for the script');
+  assert.match(about, /<a class="islet islet-home" href="#progetti"[^>]* tabindex="-1" aria-hidden="true" hidden><span class="islet-float"><img loading="lazy" src="\/assets\/about\/casa-vuota\.webp"/, 'The island of the home waits for the script, without the little man who walks to it');
   // The path: one named button for each stop, the first current, and the stop announced when it changes.
   const nav = about.match(/<div class="about-nav" role="group" aria-label="([^"]+)" data-label="aboutChapters" hidden>([^]*?)<\/div>/);
   assert.ok(nav && decode(nav[1]) === italianCopy.aboutChapters, 'The path is hidden until the script runs');

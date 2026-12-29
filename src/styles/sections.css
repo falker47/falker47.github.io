@@ -77,7 +77,9 @@
 .result .brand {box-sizing:border-box;width:38px;height:38px;flex:none}
 .result .brand.brand-arxivmark {padding:6px;border-radius:var(--radius-small);background:var(--badge)}
 .result-arrow {margin-left:auto;padding-left:6px;font-size:15px;color:var(--stroke)}
-#panel-modding .picker-head {flex-wrap:nowrap}
+:is(#panel-modding .picker-head,.research-head) {flex-wrap:nowrap}
+/* Beside a 4, the old-style 1 of Gelasio looks like a smaller figure. */
+.research-head .result-value {font-variant-numeric:lining-nums}
 .picker-heading {font:14px/1.5 var(--sans);color:var(--blue);margin:18px 0 8px}
 
 .rail-track {display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:12px;margin:0;padding:4px 0 14px;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--track) transparent}
@@ -159,8 +161,10 @@
 .rail-steps {display:flex}
 }
 @media(max-width:699px) {
-/* On a phone three keys share the row, the Nexus total too: what stands on them is on their upper edge, over the words. */
+/* On a phone three keys share the row, the Nexus total too, and the two of Ricerca theirs: what stands on them is on
+   their upper edge, over the words. */
 .picker-head {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:42px 0 16px}
+.research-head {grid-template-columns:repeat(2,minmax(0,1fr))}
 .picker-head .picker-bar {display:contents}
 .picker-head .picker-bar[hidden] {display:none}
 .picker-head .result {position:relative;justify-content:center;height:62px;min-width:0;padding:19px 6px 6px;text-align:center}
@@ -220,6 +224,7 @@
 :is(.about,.work)>summary h2 {padding-top:0;font-size:22px}
 :is(.about,.work)>summary::after {order:2;margin-left:auto}
 .section-teaser {order:3;flex-basis:100%;margin-left:0}
+.teaser-oeis {display:none}
 }
 @media(forced-colors:active) {
 .work-tabs button[aria-selected=true] {outline:2px solid Highlight}
