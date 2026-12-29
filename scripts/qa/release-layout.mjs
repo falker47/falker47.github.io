@@ -76,7 +76,8 @@ async function verify(page, path, lang, width) {
   assert.ok(row.smallestChartText >= 11, path + ' drawing labels render at ' + row.smallestChartText + 'px');
   assert.ok(row.primaryActions <= 1, path + ' primary buttons');
   assert.equal(row.obsoleteWording, false, path + ' outdated copy');
-  for (const image of row.images) assert.ok(image.scale <= 1.001, path + ' enlarged ' + JSON.stringify(image));
+  // Enlarging would blur a picture made of pixels; a vector one stays sharp at any size.
+  for (const image of row.images.filter(image => !image.src.endsWith('.svg'))) assert.ok(image.scale <= 1.001, path + ' enlarged ' + JSON.stringify(image));
   if (path === '/' || path.startsWith('/#')) {
     assert.deepEqual(await page.locator('.site-nav a').evaluateAll(links => links.map(a => a.getAttribute('href'))), ['#progetti', '/research/', '#chi-sono', '/uses/']);
     assert.equal(await page.locator('a[href="/projects/"]').count(), 0, 'The old projects page is not linked');

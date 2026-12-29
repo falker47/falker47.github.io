@@ -67,7 +67,7 @@ function checkTiles(markup, label, expected) {
   const tiles = [...markup.matchAll(/<(a|button) [^>]*class="(?:picker-toggle )?result\b[^"]*"[^>]*>([^]*?)<\/\1>/g)];
   assert.equal(tiles.length, expected, label + ' tiles');
   for (const [, tag, body] of tiles) {
-    assert.match(body, /^(?:<img class="result-thing"[^>]*>|<svg class="brand [\w-]+"[^]*?<\/svg>)<span class="result-body"><strong class="result-value"[^>]*>[^]*?<\/strong><span class="result-label">/, label + ' tile parts');
+    assert.match(body, /^(?:<img class="(?:result-thing|platform-logo)"[^>]*>|<svg class="brand [\w-]+"[^]*?<\/svg>)<span class="result-body"><strong class="result-value"[^>]*>[^]*?<\/strong><span class="result-label">/, label + ' tile parts');
     assert.equal(body.endsWith('<span class="result-arrow" aria-hidden="true">→</span>') || body.endsWith('<span class="result-arrow" aria-hidden="true">↗</span>'), tag === 'a', label + ' tile arrow');
   }
 }
@@ -242,21 +242,30 @@ function checkResearch(source) {
 }
 
 function checkLessons(source) {
-  const ratings = [...panel(source, 'teaching').matchAll(/<a class="card feedback-result" href="([^"]+)">([^]*?)<\/a>/g)];
-  assert.deepEqual(ratings.map(match => match[1]), tutoring.ratings.map(rating => rating.url));
-  for (const [index, [, , markup]] of ratings.entries()) {
-    const rating = tutoring.ratings[index];
-    assert.ok(decode(markup.replace(/<[^>]+>/g, '')).includes(`${formatScore(rating.score, 'it')}/${rating.scale}`), rating.source + ' score');
-    assert.ok(text(markup).includes(`${rating.ratings} valutazion`), rating.source + ' ratings');
-  }
   const markup = panel(source, 'teaching');
-  assert.ok(!markup.includes('card lesson-card') && !markup.includes('class="category-intro"'), 'The text replaces the separate lessons box');
-  assert.equal(text(markup.match(/<h4 class="lessons-title">([^]*?)<\/h4>/)[1]), 'Lezioni di matematica e fisica');
-  assert.match(text(markup.match(/<p class="lessons-body">([^]*?)<\/p>/)[1]), /^La passione per la scienza mi ha portato a volerla anche insegnare, e dal 2023 seguo studenti/);
+  // 29/12/2026: like the other places. The title and the text, the ratings of the portals as the counts, the way to the
+  // lessons, then the students' reviews, each in its bubble.
+  checkTiles(markup, 'Lessons', 2);
+  const ratings = [...markup.matchAll(/<a class="result" href="([^"]+)">([^]*?)<\/a>/g)];
+  assert.deepEqual(ratings.map(match => decode(match[1])), tutoring.ratings.map(rating => rating.url));
+  for (const [index, [, , key]] of ratings.entries()) {
+    const rating = tutoring.ratings[index];
+    assert.match(key, new RegExp('^<img class="platform-logo" src="/assets/images/' + rating.source.toLowerCase() + '\\.png" alt=""'), rating.source + ' logo');
+    assert.ok(text(key).includes(formatScore(rating.score, 'it') + ' ' + italianCopy.ratingOutOf), rating.source + ' score');
+    assert.equal(text(key.match(/<span class="result-label">([^]*?)<\/span><\/span>/)[1]), italianCopy[rating.ratings === 1 ? 'ratingOne' : 'ratingOther'].replace('{count}', rating.ratings).replace('{source}', rating.source), rating.source + ' ratings');
+    assert.equal(key.match(/<use href="#icon-star"/g)?.length, rating.scale, rating.source + ' stars');
+  }
+  const intro = markup.match(/<p class="category-intro"><strong class="lessons-title">([^]*?)<\/strong> ([^]*?)<\/p>/);
+  assert.ok(intro, 'The title opens the text of the lessons');
+  assert.equal(text(intro[1]), 'Lezioni di matematica e fisica');
+  assert.match(text(intro[2]), /^La passione per la scienza mi ha portato a volerla anche insegnare, e dal 2023 seguo studenti/);
   assert.match(markup, new RegExp('<a class="primary-cta" href="' + tutoring.portal + '"><span data-i18n="lessonsCta">Scopri le lezioni</span><svg class="icon"[^>]*><use href="#icon-arrow-right"/>'), 'CTA');
-  assert.equal(text(markup.match(/<h4 class="lessons-lead">([^]*?)<\/h4>/)[1]), 'Le valutazioni degli studenti');
-  const order = ['lessons-title', 'lessons-body', 'primary-cta', 'lessons-lead', 'card feedback-result'].map(name => markup.indexOf('class="' + name));
-  assert.deepEqual([...order].sort((a, b) => a - b), order, 'Text and action first, then the lead and the two portals');
+  const reviews = markup.match(/<ul class="praise" aria-label="([^"]+)" data-label="reviewsLabel">([^]*?)<\/ul>/);
+  assert.ok(reviews && decode(reviews[1]) === italianCopy.reviewsLabel, 'The reviews close the tab');
+  assert.deepEqual([...reviews[2].matchAll(/<li><blockquote lang="it"><p>([^<]+)<\/p><\/blockquote><p class="review-by"><strong>([^<]+)<\/strong>/g)].map(([, quote, name]) => [decode(quote), decode(name)]),
+    tutoring.reviews.map(review => [review.text, review.name]), 'One bubble per review');
+  const order = ['lessons-title', 'results-row picker-head rating-head', 'primary-cta', 'praise'].map(name => markup.indexOf('class="' + name));
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'Text, ratings, action, reviews');
 }
 
 // "Su di me" (29/12/2026): who I am, then a journey over six islets, one for each chapter. The page holds every
@@ -298,7 +307,7 @@ function checkAbout(source) {
   ], 'Facts from data');
   assert.deepEqual(figures(researchRow.more), [
     ['#ricerca', italian(research.papers.length), 'articoli su arXiv', 'research', 'brand-arxivmark'],
-    ['/research/#oeis-' + research.sequences[0].id.toLowerCase(), italian(research.sequences.length), italianCopy.factSequence, 'oeis', 'icon-oeis'],
+    ['/research/#oeis-' + research.sequences[0].id.toLowerCase(), italian(research.sequences.length), italianCopy.factSequence, 'oeis', 'brand-oeis'],
   ], 'Facts from data');
   // The score says it is out of five for screen readers (the stars are decorative).
   assert.deepEqual(figures(lessons.more), [['#panel-teaching', formatScore(rating.score, 'it') + ' ' + italianCopy.ratingOutOf,

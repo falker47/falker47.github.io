@@ -213,11 +213,12 @@ async function checkPickers(page) {
   if (page.viewportSize().width < 600) assert.ok(papers[0].width / row <= .8 && papers[0].width / row > .7, 'phone paper card ' + papers[0].width / row);
   else if (page.viewportSize().width >= 1000) assert.ok(Math.abs(papers[0].width - (row - 48) / (papers.length > 4 ? 4.2 : 4)) < 2, 'paper card width ' + papers[0].width);
   await railFollows(page, page.locator('#panel-research'), 'research');
-  // Lessons: the two portals sit side by side, on a phone too.
+  // Lessons: the ratings of the two portals sit side by side, on a phone too, above the students' reviews.
   await page.locator('#tab-teaching').click();
-  const portals = await page.locator('#panel-teaching .feedback-result').evaluateAll(cards => cards.map(card => ({ top: card.getBoundingClientRect().top, whole: card.scrollWidth <= card.clientWidth + 1 })));
+  const portals = await page.locator('#panel-teaching .rating-head .result').evaluateAll(cards => cards.map(card => ({ top: card.getBoundingClientRect().top, whole: card.scrollWidth <= card.clientWidth + 1 })));
   assert.ok(portals.length === 2 && Math.abs(portals[0].top - portals[1].top) < 1, 'The two portals sit side by side');
   assert.ok(portals.every(card => card.whole), 'Their words are whole');
+  assert.equal(await page.locator('#panel-teaching .praise > li').count(), tutoring.reviews.length, 'Every review is in the tab');
   await page.locator('#tab-software').click();
 }
 
@@ -585,8 +586,10 @@ async function researchPage(page, origin, lang) {
   await page.goto('about:blank');
   await visit(page, origin, '/research/', lang);
   const open = () => page.locator('.result-panel:visible').evaluateAll(panels => panels.map(panel => panel.id));
-  const tiles = await page.locator('.result-tile').evaluateAll(items => items.map(item => item.getBoundingClientRect()).map(box => ({ top: Math.round(box.top), left: box.left, right: box.right, height: box.height })));
-  assert.equal(tiles.length, research.papers.length + research.sequences.length);
+  // From 1200 px the title of the page takes the first place of the board, as wide as a tile.
+  const board = page.viewportSize().width >= 1200;
+  const tiles = await page.locator(board ? '.research-top, .result-tile' : '.result-tile').evaluateAll(items => items.map(item => item.getBoundingClientRect()).map(box => ({ top: Math.round(box.top), left: box.left, right: box.right, height: box.height })));
+  assert.equal(tiles.length, research.papers.length + research.sequences.length + board);
   const lines = [...Map.groupBy(tiles, tile => tile.top).values()];
   for (const line of lines) {
     assert.ok(Math.abs(line[0].left - lines[0][0].left) <= 1 && Math.abs(line.at(-1).right - lines[0].at(-1).right) <= 1, 'Every row of results is full');

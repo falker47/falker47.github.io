@@ -57,9 +57,12 @@ test('every count is the same tile: object or mark, number, label, and an arrow 
   assert.throws(() => validateHomeCatalogue(home.replace(/<span class="result-arrow" aria-hidden="true">↗<\/span>(<\/a>)/, '$1')), /tile arrow/);
 });
 
-test('the Lessons tab puts the text and its action before the two portals', () => {
-  assert.throws(() => validateHomeCatalogue(home.replace('<h4 class="lessons-lead">', '<p class="lessons-intro">')));
-  assert.throws(() => validateHomeCatalogue(home.replace('<div class="lesson-cards">', '<article class="card lesson-card"></article><div class="lesson-cards">')), /separate lessons box/);
+test('the Lessons tab has the text, the ratings of the portals, the action and the reviews', () => {
+  assert.throws(() => validateHomeCatalogue(home.replace('<strong class="lessons-title">', '<strong>')), /title opens the text/);
+  assert.throws(() => validateHomeCatalogue(home.replace('/assets/images/superprof.png', '/assets/images/letuelezioni.png')), /Superprof logo/);
+  assert.throws(() => validateHomeCatalogue(home.replace('<ul class="praise"', '<ul class="quotes"')), /reviews close the tab/);
+  const praise = home.match(/<ul class="praise"[^]*?<\/ul>/)[0];
+  assert.throws(() => validateHomeCatalogue(home.replace(praise, praise.replace(/<li>[^]*?<\/li>/, ''))), /One bubble per review/);
 });
 
 test('the Modding tab lists every published mod with its own numbers and picture rule', () => {

@@ -10,6 +10,7 @@ import { aggregateRating, formatScore } from '../../lib/rating.mjs';
 import { actionLink, label, localized, newTab, oeisKind, primaryCta } from '../../partials/components.mjs';
 import { brand, icon } from '../../partials/icons.mjs';
 import { sceneFile, sceneKeys } from '../../partials/scenes.mjs';
+import { reviewQuote } from './about.mjs';
 
 // "I miei progetti": every project lives here. All groups are rendered at build
 // time; the client only shows one tab and one category at a time.
@@ -135,13 +136,12 @@ function researchCounts(t) {
   return html`<div class="results-row picker-head research-head">${raw(key('/research/', 'arxivmark', research.papers.length, 'papersLabel'))}${raw(key(sequencesHref, 'oeis', research.sequences.length, research.sequences.length === 1 ? 'sequencesLabelOne' : 'sequencesLabelOther'))}</div>`;
 }
 
-function ratingCard(copy, rating, logo) {
-  const detail = localized(Object.fromEntries(Object.entries(copy).map(([lang, dictionary]) => {
-    const total = dictionary[rating.ratings === 1 ? 'ratingOne' : 'ratingOther'].replace('{count}', rating.ratings);
-    return [lang, rating.recommendations ? total + ' · ' + rating.recommendations + ' ' + dictionary.recommendations : total];
-  })));
+// The rating of a portal is a key like the other counts: its logo, the mean with its stars, how many votes it comes from.
+function ratingKey({ t, copy }, rating) {
+  const words = Object.fromEntries(Object.entries(copy).map(([lang, dictionary]) =>
+    [lang, dictionary[rating.ratings === 1 ? 'ratingOne' : 'ratingOther'].replace('{count}', rating.ratings).replace('{source}', rating.source)]));
   const score = localized(Object.fromEntries(Object.keys(copy).map(lang => [lang, formatScore(rating.score, lang)])));
-  return html`<a class="card feedback-result" href="${rating.url}"><span class="feedback-source"><img class="platform-logo" src="/assets/images/${logo}.png" alt="" width="24" height="24" loading="lazy">${rating.source} <span aria-hidden="true">↗</span></span><span class="rating-line"><strong class="result-value">${score}<span class="rating-scale">/${rating.scale}</span></strong><span class="rating-stars" aria-hidden="true">${raw(html`${icon('star')}`.repeat(rating.scale))}</span></span><span class="result-label">${detail}</span></a>`;
+  return html`<a class="result" href="${rating.url}"><img class="platform-logo" src="/assets/images/${rating.source.toLowerCase()}.png" alt="" width="48" height="48" loading="lazy"><span class="result-body"><strong class="result-value">${score}<span class="sr-only"> ${label(t, 'ratingOutOf')}</span><span class="rating-stars" aria-hidden="true">${raw(html`${icon('star')}`.repeat(rating.scale))}</span></strong><span class="result-label">${localized(words)}</span></span><span class="result-arrow" aria-hidden="true">↗</span></a>`;
 }
 
 // Under the closed title, what the section holds, counted from the data: the software, every
@@ -168,8 +168,8 @@ const path = html`<svg class="tabs-way" viewBox="0 0 400 40" preserveAspectRatio
 export function workSection(ctx) {
   const { t, copy } = ctx;
   const tab = ([id, key, islet], index) => html`<button id="tab-${id}" role="tab" type="button" aria-selected="${index === 0}" aria-controls="panel-${id}" tabindex="${index === 0 ? 0 : -1}" data-panel="${id}">${raw(isle(islet + '-640', 640, 560))}${label(t, key)}</button>`;
-  const panel = (id, key, intro, body) => html`<section class="work-panel" id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" tabindex="0">
-<h3 class="panel-heading"${raw(id === 'research' ? ' id="ricerca"' : '')}>${label(t, key)}</h3>${intro ? raw(html`<p class="category-intro">${label(t, intro)}</p>`) : ''}
+  const panel = (id, key, intro, body, title) => html`<section class="work-panel" id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" tabindex="0">
+<h3 class="panel-heading"${raw(id === 'research' ? ' id="ricerca"' : '')}>${label(t, key)}</h3><p class="category-intro">${title ? raw(html`<strong class="lessons-title">${label(t, title)}</strong> `) : ''}${label(t, intro)}</p>
 ${raw(body)}
 </section>`;
   const power = research.repositories.find(item => item.project === 'power-ringmin').url;
@@ -181,14 +181,10 @@ ${raw(panel('modding', 'moddingTitle', 'moddingIntro', picker(ctx, 'modding', mo
 ${raw(panel('research', 'researchTitle', 'researchIntro', html`${raw(researchCounts(t))}
 ${raw(rail(copy, [...research.papers.map(paper => paperCard(ctx, paper)), ...research.sequences.map(sequence => sequenceCard(ctx, sequence))], ' rail-papers'))}
 <p class="research-foot">${label(t, 'researchAlso')} ${raw(actionLink(power, 'Power-Ringmin'))} <span aria-hidden="true">·</span> ${raw(actionLink(research.zenodo.url, 'Zenodo'))}</p>`))}
-${raw(panel('teaching', 'teachingTitle', null, html`<div class="lessons">
-<div class="lessons-text"><h4 class="lessons-title">${label(t, 'lessonsTitle')}</h4><p class="lessons-body">${label(t, 'lessonsText')}</p>
-<p class="lessons-action">${raw(primaryCta(t, 'lessonsCta', tutoring.portal))}</p></div>
-<div class="lessons-reviews"><h4 class="lessons-lead">${label(t, 'lessonsLead')}</h4>
-<div class="lesson-cards">
-${raw(ratingCard(copy, ratings[0], 'letuelezioni'))}
-${raw(ratingCard(copy, ratings[1], 'superprof'))}
-</div></div>
-</div>`))}
+${raw(panel('teaching', 'teachingTitle', 'lessonsText', html`<div class="results-row picker-head rating-head">${join(ratings.map(rating => ratingKey(ctx, rating)))}
+${raw(primaryCta(t, 'lessonsCta', tutoring.portal))}</div>
+<ul class="praise" aria-label="${copy.it.reviewsLabel}" data-label="reviewsLabel">
+${join(tutoring.reviews.map(review => html`<li>${raw(reviewQuote(review))}</li>`))}
+</ul>`, 'lessonsTitle'))}
 </div></div></details>`;
 }

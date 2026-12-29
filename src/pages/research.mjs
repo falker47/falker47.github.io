@@ -56,9 +56,8 @@ function tile(ctx, item) {
   const { t } = ctx;
   return html`<li class="result-tile"><div class="tile-scene" aria-hidden="true">${raw(scenes[item.id](ctx))}</div>
 <div class="tile-body"><h2><a href="#${item.anchor}">${label(t, item.home + 'Title')}</a></h2>
-<p class="tile-meta"><span>${item.kind(t)}</span> <span class="tile-source">${item.source}</span> <span class="tile-arrow" aria-hidden="true">↓</span></p>
-<p class="tile-text">${label(t, item.home + 'Highlight')}</p>
-<p class="tile-more" aria-hidden="true">${label(t, 'openResult')} ↓</p></div></li>`;
+<p class="tile-meta"><span>${item.kind(t, true)}</span> <span class="tile-source">${item.source}</span> <span class="tile-arrow" aria-hidden="true"><span class="tile-more">${label(t, 'openResult')}</span> ↓</span></p>
+<p class="tile-text">${label(t, item.home + 'Highlight')}</p></div></li>`;
 }
 
 // One result in full. research.css shows a panel only while the address points at it or inside it, so it
@@ -87,11 +86,12 @@ export function render(ctx) {
   const { route, t } = ctx;
   return html`<main id="main" tabindex="-1" class="detail-page">
 ${raw(crumb(ctx))}
-<div class="research-top"><h1 id="page-title">${label(t, route.headingKey)}</h1>
-<p class="detail-lead">${label(t, route.descriptionKey)}</p></div>
-<ul class="result-tiles" id="risultati">
+<div class="research-board" id="risultati">
+<div class="research-top"><img loading="lazy" src="/assets/about/ricerca-640.webp" width="640" height="553" alt=""><div><h1 id="page-title">${label(t, route.headingKey)}</h1>
+<p class="detail-lead">${label(t, route.descriptionKey)}</p></div></div>
+<ul class="result-tiles">
 ${raw(results.map(item => tile(ctx, item)).join('\n'))}
-</ul>
+</ul></div>
 ${raw(results.map(item => panel(ctx, item)).join('\n'))}
 </main>`;
 }

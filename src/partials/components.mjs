@@ -3,8 +3,9 @@ import { img } from '../lib/media.mjs';
 import { brand, brandFor, icon } from './icons.mjs';
 
 export const label = (t, key) => raw(html`<span data-i18n="${key}">${t(key)}</span>`);
-// The kind of an OEIS contribution, with the encyclopedia's name written out after its acronym.
-export const oeisKind = t => raw(html`${label(t, 'oeisKind')} <span class="oeis-name" lang="en">(On-Line Encyclopedia of Integer Sequences)</span>`);
+// The kind of an OEIS contribution, with the encyclopedia's name written out after its acronym (in a tile of the
+// research page the name stands in the lead above, so `brief` leaves it out).
+export const oeisKind = (t, brief) => raw(html`${label(t, 'oeisKind')}${brief ? '' : raw(html` <span class="oeis-name" lang="en">(On-Line Encyclopedia of Integer Sequences)</span>`)}`);
 // A project opens in a tab of its own, so the site stays open behind it. layout.mjs adds the same to
 // every link that leaves the site, and the line #new-tab that says it to screen readers.
 export const newTab = ' target="_blank" rel="noopener" aria-describedby="new-tab"';

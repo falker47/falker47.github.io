@@ -47,14 +47,6 @@
 .work-enhanced .panel-heading,.picker-enhanced .picker-heading {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%)}
 .category-intro {font:400 15px/1.5 var(--sans);color:var(--secondary);max-width:780px;margin:0 0 12px;text-wrap:pretty}
 
-/* The buttons of this section (29/12/2026) are keys: a face, a visible side under it, and they go down when pressed.
-   What is chosen or comes first takes the light of its place. */
-.work :where(.result,.rail-step,.card-links a,.primary-cta) {--lit:color-mix(in srgb,var(--stroke) 32%,var(--bg));--deep:color-mix(in srgb,var(--blue) 45%,var(--bg));--face:var(--key);--side:var(--key-side);box-sizing:border-box;border:0;border-radius:var(--radius);background:var(--face);box-shadow:0 4px 0 var(--side);transition:background-color .16s,color .16s,box-shadow .12s,translate .12s}
-.work .primary-cta {--face:var(--blue);--side:var(--deep);border-radius:var(--radius);background:var(--face)}
-.work .primary-cta:hover {--face:var(--paper)}
-.work :where(.result,.card-links a):hover {--face:var(--key-hover)}
-.work :is(.result,.rail-step,.card-links a,.primary-cta):active {translate:0 3px;box-shadow:0 1px 0 var(--side)}
-
 /* The counts are the category toggles: the object of the category stands on its key and looks out over the edge. */
 .results-row {display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px 0 12px}
 .picker-bar {display:flex;flex-wrap:wrap;gap:12px}
@@ -71,15 +63,15 @@
 .cat-translation {--tall:64px}
 .picker-toggle {font:inherit;cursor:pointer}
 .picker-toggle:hover .result-thing {opacity:1;scale:.94}
-.picker-toggle[aria-pressed=true] {--face:var(--lit);--side:var(--blue)}
+.picker-toggle[aria-pressed=true],.picker-toggle[aria-pressed=true]:hover {--face:var(--lit);--side:var(--blue)}
 .picker-toggle[aria-pressed=true] .result-thing {opacity:1;scale:1.08}
 .picker-toggle[aria-pressed=true] .result-label {color:var(--paper)}
-.result .brand {box-sizing:border-box;width:38px;height:38px;flex:none}
+.result :is(.brand,.platform-logo) {box-sizing:border-box;width:38px;height:38px;flex:none}
 .result .brand.brand-arxivmark {padding:6px;border-radius:var(--radius-small);background:var(--badge)}
 .result-arrow {margin-left:auto;padding-left:6px;font-size:15px;color:var(--stroke)}
 :is(#panel-modding .picker-head,.research-head) {flex-wrap:nowrap}
 /* Beside a 4, the old-style 1 of Gelasio looks like a smaller figure. */
-.research-head .result-value {font-variant-numeric:lining-nums}
+:is(.research-head .result-value,.fact-value) {font-variant-numeric:lining-nums}
 .picker-heading {font:14px/1.5 var(--sans);color:var(--blue);margin:18px 0 8px}
 
 .rail-track {display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:12px;margin:0;padding:4px 0 14px;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--track) transparent}
@@ -137,55 +129,53 @@
 .research-foot :is(.icon,.brand) {width:16px;height:16px}
 .research-foot a:hover {text-decoration:underline;text-underline-offset:4px}
 
-/* Lezioni: the text and its action, then the two portals under a one-line lead. */
-.lessons {display:grid;gap:24px}
-.lessons-title {font:400 24px/1.25 var(--serif);color:var(--paper);margin:4px 0 10px}
-.lessons-body {text-wrap:pretty;font-size:15px;line-height:1.6;color:var(--secondary);margin:0 0 18px;max-width:60ch}
-.lessons-action {margin:0}
-.lessons-lead {font:400 18px/1.4 var(--serif);color:var(--paper);margin:0 0 12px}
-.lesson-cards {display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.feedback-result {gap:8px;padding:16px;color:var(--paper)}
-.feedback-source {display:flex;align-items:center;gap:10px;font:600 13px/1.4 var(--sans)}
-.feedback-source>span {color:var(--blue)}
-.platform-logo {display:block;flex:0 0 24px;width:24px;height:24px;object-fit:contain;filter:grayscale(1) brightness(1.7)}
-.rating-line {display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
-.feedback-result .result-value {font:400 38px/1 var(--serif);letter-spacing:-.03em}
-.rating-scale {font:20px/1 var(--serif);letter-spacing:0;color:var(--muted)}
-.rating-stars {display:flex;gap:3px}
-.rating-stars svg {width:14px;height:14px;fill:var(--blue);stroke:none}
+/* Lezioni (29/12/2026): like the other places, the text and the counts, here the ratings of the two portals, then the
+   way to the lessons and what the students wrote, each in a speech bubble. */
+.lessons-title {display:block;margin:0 0 4px;font:400 22px/1.25 var(--serif);color:var(--paper)}
+.platform-logo {border-radius:var(--radius-small)}
+.rating-head .result-value {display:flex;align-items:center;gap:8px;font-variant-numeric:lining-nums}
+.rating-stars {display:flex;gap:2px;color:var(--star)}
+.rating-stars .icon {width:14px;height:14px;fill:currentColor;stroke:none}
+.praise {display:grid;grid-auto-flow:column;grid-auto-columns:84%;grid-template-rows:repeat(2,auto);gap:14px 14px;margin:0;padding:4px 0 14px;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--track) transparent}
+.praise li {display:flex;flex-direction:column;min-width:0;scroll-snap-align:start}
+.praise blockquote {position:relative;flex:1;display:flex;align-items:center;margin:0 0 14px;padding:14px 18px 14px 52px;border:1px solid var(--rule);border-radius:16px;background:var(--surface)}
+.praise blockquote::before {content:'\201c';position:absolute;left:14px;top:4px;font:700 58px/1 Georgia,serif;color:var(--star);opacity:.6}
+/* The tail of the bubble: a corner of its own ground, turned towards the name. */
+.praise blockquote::after {content:'';position:absolute;left:30px;bottom:-8px;width:14px;height:14px;border:solid var(--rule);border-width:0 1px 1px 0;background:var(--surface);transform:skewX(20deg) rotate(45deg)}
+.praise p {margin:0}
+.praise blockquote p {font:italic 17px/1.4 var(--serif);color:var(--paper);text-wrap:pretty}
+.praise .review-by {align-self:flex-start;margin-left:18px;font:13px/1.4 var(--sans);color:var(--muted)}
+.praise .review-by strong {font-weight:600;color:var(--paper)}
+.rating-head .primary-cta {justify-content:center;min-height:60px}
 :where(.about,.work) :is(a, button) {min-height:var(--target)}
 
 @media(min-width:600px) {
 .rail-track {grid-auto-columns:calc((100% - 24px)/2.25);gap:12px}
 .rail-mods .rail-track {grid-auto-columns:min(calc((100% - 24px)/2.25),386px)}
 .rail-steps {display:flex}
+.praise {grid-auto-flow:row;grid-auto-columns:auto;grid-template:none/repeat(2,minmax(0,1fr));gap:18px 20px;overflow:visible}
 }
 @media(max-width:699px) {
 /* On a phone three keys share the row, the Nexus total too, and the two of Ricerca theirs: what stands on them is on
    their upper edge, over the words. */
 .picker-head {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:42px 0 16px}
-.research-head {grid-template-columns:repeat(2,minmax(0,1fr))}
+:is(.research-head,.rating-head) {grid-template-columns:repeat(2,minmax(0,1fr))}
 .picker-head .picker-bar {display:contents}
 .picker-head .picker-bar[hidden] {display:none}
+.rating-head .primary-cta {grid-column:1/-1;width:auto;min-height:48px}
 .picker-head .result {position:relative;justify-content:center;height:62px;min-width:0;padding:19px 6px 6px;text-align:center}
 .picker-head .result-body {align-items:center;gap:1px}
 .picker-head .result-value {font-size:24px}
 .picker-head .result-label {font-size:12px}
-.picker-head :is(.result-thing,.brand) {position:absolute;bottom:calc(100% - 18px);left:50%;height:calc(var(--tall)*.78);margin:0;translate:-50% 0}
+.picker-head :is(.result-thing,.brand,.platform-logo) {position:absolute;bottom:calc(100% - 18px);left:50%;height:calc(var(--tall)*.78);margin:0;translate:-50% 0}
 .picker-head .result-thing {animation-name:islet-key}
-.picker-head .brand {width:36px;height:36px}
+.picker-head :is(.brand,.platform-logo) {width:36px;height:36px}
 .picker-head .result-arrow {position:absolute;top:8px;right:8px;padding:0;font-size:12px}
-.feedback-result {padding:14px 12px}
-.feedback-result .result-label {white-space:normal}
 }
 @media(min-width:700px) {
 .work-tabs {--isle:clamp(130px,19svh,190px);--name:36px;margin-bottom:14px}
 .work-tabs button {font-size:20px}
 .category-intro {font-size:16px;margin-bottom:16px}
-}
-@media(min-width:900px) {
-/* The lessons text beside the two portals. */
-.lessons {grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:start}
 }
 @media(min-width:1000px) {
 .about,.work {margin:0;padding:0}
@@ -200,6 +190,22 @@
 /* The cards start on the line of the section's title: four fill the row, and a fifth shows its edge. */
 .rail-track {grid-auto-columns:calc((100% - 48px)/4);gap:16px}
 .rail-track:has(>:nth-child(5)) {grid-auto-columns:calc((100% - 48px)/4.2)}
+.praise {grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 20px}
+.praise blockquote {margin-bottom:15px;padding:22px 24px 22px 66px}
+.praise blockquote::before {left:20px;top:10px;font-size:68px}
+.praise blockquote p {font-size:20px}
+}
+/* Three keys beside the text of Lezioni need a wide row. */
+@media(min-width:1000px) and (max-width:1199px) {
+#panel-teaching>:is(.category-intro,.rating-head) {grid-column:1/-1}
+.praise blockquote p {font-size:17px}
+}
+/* On a laptop the six bubbles are whole on the first screen. */
+@media(min-width:1000px) and (max-height:800px) {
+.praise {gap:12px 18px}
+.praise blockquote {padding:13px 18px 13px 56px}
+.praise blockquote::before {left:16px;top:4px;font-size:58px}
+.praise blockquote p {font-size:17px}
 }
 /* Four cards in a narrow row: three keys still fit side by side. */
 @media(min-width:1000px) and (max-width:1199px) {
@@ -230,5 +236,4 @@
 .work-tabs button[aria-selected=true] {outline:2px solid Highlight}
 .picker-toggle[aria-pressed=true] {border-color:Highlight;background:Highlight;color:HighlightText}
 .work :is(.result,.rail-step,.card-links a,.primary-cta) {border:1px solid CanvasText;box-shadow:none}
-.platform-logo {filter:none}
 }

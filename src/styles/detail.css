@@ -45,21 +45,18 @@
 }
 .facts dt { color: var(--muted); font: var(--label)/1.4 var(--sans); }
 .facts dd { margin: 0; color: var(--paper); font-size: 13px; line-height: 1.35; }
-.detail-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin-top: 4px; }
-/* Two links share the row on a phone, each label on up to two lines. */
+.detail-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0 3px; }
+/* The links are the keys of the home's cards (components.css): the first in the light of its place, then the others.
+   On a phone they fill the card: two share the row, of three the first has a row of its own. */
 @media (max-width: 599px) {
-  .detail-links:has(> .detail-link:nth-child(2):last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .detail-links:has(> .detail-link:nth-child(2):last-child) .detail-link { font-size: 14px; line-height: 1.3; }
+  .detail-links:has(> :nth-child(2)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .detail-links > :is(.detail-link, .primary-cta) { width: auto; justify-content: center; padding-inline: 10px; }
+  .detail-links > :first-child:nth-last-child(3) { grid-column: 1 / -1; }
 }
-.detail-link {
-  display: inline-flex; align-items: center; gap: 6px; min-height: var(--target);
-  color: var(--blue); font-weight: 600; text-decoration: none;
-}
-.detail-link + .detail-link { color: var(--secondary); font-weight: 400; }
+.detail-links > .detail-link:first-child { --face: var(--stroke); --side: var(--deep); color: var(--bg); }
+.detail-links > .detail-link:first-child:is(:hover, [data-preview="hover"]) { --face: var(--blue); }
+.detail-links > .detail-link:first-child:is(:hover, :focus-visible, [data-preview="hover"]) .brand { color: inherit; }
 :where(.detail-top) :is(a, button) { min-height: var(--target); }
-.detail-link:is(:hover, [data-preview="hover"]) { color: var(--paper); text-decoration: underline; }
-.detail-link .icon { width: 16px; height: 16px; }
-.detail-link[data-brand]:is(:hover, [data-preview="hover"]) { color: var(--brand); }
 
 /* The longer texts: each a row like the home's sections (components.css), with a mono line of what it
    holds when it holds a list (from 600 px). */
@@ -100,7 +97,7 @@
   .facts > div:last-child { border-bottom: 1px solid var(--rule); }
   .facts dt { line-height: 1.7; }
   .facts dd { font-size: 15px; line-height: 1.5; }
-  .detail-links { gap: 0 28px; margin-top: 8px; }
+  .detail-links { margin-top: 16px; }
   /* The title keeps its line; the line of contents beside it wraps when the row is short. */
   .detail-fold > summary h2 { flex-shrink: 0; font-size: 22px; }
   .fold-teaser { display: block; min-width: 0; text-wrap: balance; }
@@ -128,23 +125,22 @@
    four picks (two by two from 700 px, in one row from 1200 px), each with its product beside its
    label and name, the Amazon statement always in view. */
 .detail-uses .detail-cover { max-width: 160px; }
-.detail-pick { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-content: start; align-items: center; column-gap: 14px; }
+.detail-pick { display: grid; grid-template: auto auto 1fr / 72px minmax(0, 1fr); align-items: center; column-gap: 14px; }
 .pick-media { display: block; grid-row: 1 / span 2; }
 .pick-text { display: contents; }
 .pick-photo { display: block; width: 72px; height: 72px; object-fit: contain; border-radius: var(--radius-small); background: #d8d4cf; }
 .detail-pick .detail-meta { align-self: end; }
 .detail-pick h3 { align-self: start; margin-block: 2px 0; font-size: 17px; }
 .pick-text > :is(p:not(.detail-meta), a, small) { grid-column: 1 / -1; }
-.pick-text > p:not(.detail-meta) { margin-top: 8px; color: var(--secondary); font-size: 14px; }
+.pick-text > p:not(.detail-meta) { align-self: start; margin-top: 8px; color: var(--secondary); font-size: 14px; }
 .detail-pick a {
-  display: inline-flex; align-items: center; justify-self: start; gap: 6px; min-height: var(--target);
-  color: var(--blue); font-size: 15px; font-weight: 600; text-decoration: none;
+  display: inline-flex; align-items: center; justify-self: start; gap: 8px; min-height: var(--target); margin-top: 8px; padding: 0 16px;
+  color: var(--paper); font: 600 14px/1.25 var(--sans); text-decoration: none;
 }
-.detail-pick a:is(:hover, [data-preview="hover"]) { text-decoration: underline; }
-/* "Paid link" tucked under its link, inside the link's 44 px row. */
-.detail-pick small { margin-top: -6px; color: var(--muted); }
-.uses-picks { margin-top: 16px; }
-.uses-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--rule); }
+/* "Paid link" under its key. */
+.detail-pick small { margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.uses-picks { margin-top: 14px; }
+.uses-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); }
 .uses-note h2 { color: var(--muted); font: 14px/1.5 var(--sans); }
 .uses-note p { color: var(--secondary); font-size: 14px; }
 .detail-uses .uses-note + .detail-folds { margin-top: 10px; }
@@ -157,7 +153,7 @@
   .detail-uses .facts > div { display: block; padding: 0; border: 0; }
 }
 @media (min-width: 700px) {
-  .detail-uses .detail-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; }
+  .detail-uses .detail-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 32px; }
   .detail-uses .detail-picks > li + li { margin-top: 0; padding-top: 0; border-top: 0; }
 }
 @media (min-width: 900px) {
@@ -173,7 +169,7 @@
    opens with its picture, as wide as its column (its own wider crop). */
 @media (min-width: 1200px) and (min-height: 840px) {
   .detail-top { grid-template-columns: min(var(--image-max), (100% - 40px) * 7 / 12) minmax(0, 1fr); }
-  .detail-uses .detail-pick { grid-template-columns: minmax(0, 1fr); }
+  .detail-uses .detail-pick { grid-template: auto auto auto 1fr / minmax(0, 1fr); }
   .detail-uses .pick-media { grid-row: auto; }
   .detail-uses .pick-photo { width: 100%; height: auto; aspect-ratio: 8/5; object-fit: cover; border-radius: var(--radius); margin-bottom: 10px; }
   .detail-uses .detail-meta .icon { display: none; }

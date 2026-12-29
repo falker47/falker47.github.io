@@ -121,13 +121,28 @@ a[data-brand]:is(:hover, :focus-visible, [data-preview="hover"]) .brand { color:
 [data-brand=gmail] { --brand: #ea4335; }
 .site-footer a:is(:hover, [data-preview="hover"]), .site-brand:is(:hover, [data-preview="hover"]) { color: var(--blue); }
 
-/* The one filled button: "Installa da Google Play", "Scopri le lezioni". */
-.primary-cta {
-  display: inline-flex; width: fit-content; max-width: 100%; align-items: center; gap: 12px; min-height: 48px; padding: 4px 20px;
-  border-radius: var(--radius-small); background: var(--blue); color: var(--bg);
-  font: 600 14px/1.6 var(--sans); text-decoration: none; transition: background-color .16s;
+/* The buttons of the site are keys (29/12/2026): a face, a visible side under it, and they go down when pressed. */
+:where(.result, .rail-step, .card-links a, .primary-cta, .detail-link, .detail-pick a, .sv-choices a) {
+  --lit: color-mix(in srgb, var(--stroke) 32%, var(--bg)); --deep: color-mix(in srgb, var(--blue) 45%, var(--bg));
+  --face: var(--key); --side: var(--key-side);
+  box-sizing: border-box; border: 0; border-radius: var(--radius); background: var(--face); box-shadow: 0 4px 0 var(--side);
+  transition: background-color .16s, color .16s, box-shadow .12s, translate .12s;
 }
-.primary-cta:is(:hover, [data-preview="hover"]) { background: var(--paper); }
+:is(.result, .card-links a, .detail-link, .detail-pick a, .sv-choices a):is(:hover, [data-preview="hover"]) { --face: var(--key-hover); }
+:is(.result, .rail-step, .card-links a, .primary-cta, .detail-link, .detail-pick a, .sv-choices a):active { translate: 0 3px; box-shadow: 0 1px 0 var(--side); }
+/* The one that comes first takes the light of its place: "Installa da Google Play", "Scopri le lezioni". */
+.primary-cta {
+  --face: var(--blue); --side: var(--deep);
+  display: inline-flex; width: fit-content; max-width: 100%; align-items: center; gap: 12px; min-height: 48px; padding: 4px 20px;
+  color: var(--bg); font: 600 14px/1.6 var(--sans); text-decoration: none;
+}
+.primary-cta:is(:hover, [data-preview="hover"]) { --face: var(--paper); }
+/* The keys beside it. */
+.detail-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target); padding: 4px 18px;
+  color: var(--paper); font: 600 14px/1.25 var(--sans); text-align: center; text-decoration: none;
+}
+.detail-link :is(.icon, .brand) { flex: none; width: 17px; height: 17px; }
 :is(button:disabled, [aria-disabled="true"]) { cursor: default; }
 [data-preview="disabled"] { color: var(--muted); background: var(--surface); border: 1px dashed var(--control-line); }
 [role="tabpanel"]:not([hidden]) { animation: tab-in 150ms ease-out; }

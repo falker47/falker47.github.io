@@ -27,7 +27,15 @@
     const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
     const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
     const walker = list.querySelector('.tabs-walker');
+    const box = list.nextElementSibling;
     let at = 0;
+    // A shorter tab must not pull the page down under the reader: the panels keep the height the scroll needs, no more.
+    function keep(change) {
+      const open = !list.hidden && list.closest('details').open;
+      box.style.minHeight = open ? box.offsetHeight + 'px' : '';
+      change();
+      if (open) box.style.minHeight = Math.max(0, scrollY + innerHeight - document.documentElement.scrollHeight + box.offsetHeight) + 'px';
+    }
     // On the islets of "I miei progetti" the little man walks to the open one, and the cards come from that side.
     function walk(to) {
       const steps = Math.abs(to - at);
@@ -43,11 +51,11 @@
     }
     function select(current) {
       if (walker) walk(tabs.indexOf(current));
-      tabs.forEach((tab, i) => {
+      keep(() => tabs.forEach((tab, i) => {
         tab.tabIndex = tab === current ? 0 : -1;
         tab.setAttribute('aria-selected', String(tab === current));
         panels[i].hidden = tab !== current;
-      });
+      }));
       // The tabs of "I miei progetti" set its accent; Software keeps the default blue.
       const work = list.closest('.work');
       if (work) {
@@ -543,6 +551,8 @@
     function arrive() {
       const top = anchor === details ? frame(details) : anchor.getBoundingClientRect().top + scrollY - offset;
       scrollTo({ top, behavior: smooth && !reduced.matches ? 'smooth' : 'auto' });
+      // The browser gives the focus to the panel its address names, and its ring would frame the whole panel.
+      if (panel && document.activeElement === panel) panel.blur();
     }
     if (details.open) { fitRails(details); arrive(); return true; }
     revealing = true;

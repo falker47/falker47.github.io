@@ -2,7 +2,7 @@
 body:has(.sv) .page { display: flex; flex-direction: column; min-height: calc(100svh - var(--header-height)); }
 body:has(.sv) .site-footer { margin-top: auto; }
 .sv {
-  --blue: var(--social-accent);
+  --blue: var(--social-accent); --stroke: var(--social-accent);
   width: 100%; max-width: 1120px; margin-inline: auto;
   padding-block: 8px 16px;
 }
@@ -16,7 +16,7 @@ body:has(.sv) .site-footer { margin-top: auto; }
 .sv-test-head h1 a:hover, .policy-brand a:hover { color: var(--social-accent); }
 .sv-product { max-width: none; padding-block: 0 16px; }
 .sv-product .detail-kicker { color: var(--social-accent); }
-.sv-product .sv-actions { gap: 4px 24px; margin-top: 10px; }
+.sv-product .sv-actions { margin-top: 12px; }
 .sv-points li p { color: var(--secondary); }
 /* The three points side by side, under the card they explain. */
 @media (min-width: 1000px) {
@@ -42,14 +42,13 @@ body:has(.sv) .site-footer { margin-top: auto; }
 .sv-help, .sv-after { color: var(--muted); }
 .sv-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 .sv-choices a {
-  justify-content: center; padding: 4px 8px; border: 1px solid var(--rule);
-  border-radius: var(--radius-small); color: var(--paper); text-align: center; line-height: 1.25; text-decoration: none;
+  justify-content: center; padding: 4px 8px;
+  color: var(--paper); text-align: center; font-weight: 600; line-height: 1.25; text-decoration: none;
 }
-.sv-choices a:hover, .sv-steps a:hover { background: var(--surface-raised); }
+.sv-steps a:hover { background: var(--surface-raised); }
 .sv-picker:has(#returning:target) a[href="#returning"],
 .sv-picker:has(#first-time:target) a[href="#first-time"] {
-  border-color: var(--social-accent); box-shadow: inset 0 -2px var(--social-accent);
-  color: var(--social-accent); font-weight: 600;
+  --face: var(--lit); --side: var(--social-accent);
 }
 .sv-path-panel {
   display: none; margin-top: 16px; outline-offset: 4px;

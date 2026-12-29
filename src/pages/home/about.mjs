@@ -21,7 +21,7 @@ const figures = {
   repos: { key: 'factRepos', href: profile.links.github, tone: 'github', glyph: () => brand('github'), value: profile.githubRepositories.count },
   downloads: { key: 'factDownloads', href: '#panel-modding', tone: 'modding', glyph: () => brand('nexusmods'), live: 'moddingNumber' },
   papers: { key: 'factPapers', href: '#ricerca', tone: 'research', glyph: () => brand('arxivmark'), value: research.papers.length },
-  sequence: { key: 'factSequence', href: '/research/#' + results.find(item => item.id === research.sequences[0].id).anchor, tone: 'oeis', glyph: () => icon('oeis'), value: research.sequences.length },
+  sequence: { key: 'factSequence', href: '/research/#' + results.find(item => item.id === research.sequences[0].id).anchor, tone: 'oeis', glyph: () => brand('oeis'), value: research.sequences.length },
   rating: rating && { href: '#panel-teaching', tone: 'tutoring', glyph: () => icon('star'),
     score: { it: formatScore(rating.score, 'it'), en: formatScore(rating.score, 'en') }, name: copy => ({ it: reviews(copy, 'it'), en: reviews(copy, 'en') }) },
 };
@@ -71,10 +71,11 @@ function certificateFacts({ t }) {
 // Italian as written on Letuelezioni and signed with the student's name, month and year (in the reader's
 // language), the portal and the dots that mark the open one. The script advances them, a reader can swipe.
 const month = (date, lang) => new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date + '-15'));
+export const reviewQuote = review => html`<blockquote lang="it"><p>${review.text}</p></blockquote><p class="review-by"><strong>${review.name}</strong> · ${localized({ it: month(review.date, 'it'), en: month(review.date, 'en') })}</p>`;
 function reviewStrip(ctx) {
   const { copy } = ctx;
   const portal = tutoring.reviews[0].source;
-  const items = tutoring.reviews.map(review => html`<li class="review"><blockquote lang="it"><p>${review.text}</p></blockquote><p class="review-by"><strong>${review.name}</strong> · ${localized({ it: month(review.date, 'it'), en: month(review.date, 'en') })}</p></li>`);
+  const items = tutoring.reviews.map(review => html`<li class="review">${raw(reviewQuote(review))}</li>`);
   const bar = tutoring.reviews.map((review, index) => index ? '<i></i>' : '<i class="on"></i>').join('');
   const stars = html`${icon('star')}`.repeat(5);
   const score = rating ? factBody(ctx, figures.rating) : '';

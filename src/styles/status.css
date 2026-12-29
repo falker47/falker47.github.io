@@ -16,6 +16,24 @@
   padding: clamp(32px, 5vw, 64px) clamp(16px, 4vw, 48px);
 }
 .status-panel h1 { margin: 12px 0 8px; }
+/* The lost page: a planet as large as the room allows, the little man on it, the words beside it (under it on a phone).
+   The sky of the page holds no other planet. */
+body:has(.not-found) { --planets: none; }
+.not-found { align-content: center; gap: 12px clamp(32px, 6vw, 96px); padding-block: 16px; text-align: center; }
+.lost { display: flow-root; position: relative; width: min(78vw, 480px, 35svh); animation: lost 7s ease-in-out infinite alternate; }
+.lost img { display: block; height: auto; }
+.lost-planet { width: 100%; margin-top: 28%; }
+.lost-man { position: absolute; left: 50%; bottom: 60.5%; width: 21%; translate: -54% 0; }
+.lost-words { max-width: 30rem; text-wrap: balance; background: var(--bg); box-shadow: 0 0 6px 5px var(--bg); }
+.lost-words h1 { margin: 4px 0 8px; font: 400 clamp(28px, 7.6vw, 34px)/1.12 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
+@keyframes lost { from { translate: 0 -5px; } to { translate: 0 5px; } }
+@media (min-width: 800px) {
+  .not-found { grid-template-columns: auto auto; justify-content: center; text-align: left; }
+  .lost { width: min(42vw, 600px, 64svh); }
+  .lost-words h1 { font-size: 40px; }
+  .status-description { font-size: 18px; }
+  .lost-words .status-actions { justify-content: flex-start; }
+}
 .status-description, .status-translation { color: var(--secondary); }
 .status-translation { font: var(--h3)/1.3 var(--serif); }
 .status-path { margin-top: 20px; color: var(--muted); overflow-wrap: anywhere; }
@@ -25,11 +43,12 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 4px 24px;
+  gap: 12px;
   margin-top: 24px;
 }
-.status-actions a { display: inline-flex; min-height: var(--target); align-items: center; }
-.status-panel noscript p { margin-top: 24px; }
+.status-actions a { min-height: 48px; }
+.status-panel .status-actions a:not(.primary-cta) { display: inline-flex; align-items: center; }
+noscript p { margin-top: 24px; }
 
 html[data-lang="it"] .redirect-stub a[lang="en"],
 html[data-lang="en"] .redirect-stub a[lang="it"] { display: none; }
