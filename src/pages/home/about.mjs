@@ -12,6 +12,10 @@ import { results } from '../research.mjs';
 // The figures under the paragraphs, all counted from the data at build time. The Nexus total
 // is the live counter of the Modding tab (same key, same snapshot); the rating is the weighted
 // mean of the tutoring portals.
+// What has no platform mark wears an object of the islets, like the categories of "I miei progetti": the medal of the
+// certificates, the telescope that brings the one in front closer, the pupils' backpack and books beside their reviews.
+const objects = { medaglia: 157, telescopio: 163, zaino: 230 };
+const object = name => raw(html`<img class="fact-thing" loading="lazy" src="/assets/about/${name}.webp" width="${objects[name]}" height="200" alt="">`);
 const integer = value => new Intl.NumberFormat('it-IT').format(value);
 const rating = aggregateRating(tutoring.ratings);
 const reviews = (copy, lang) => copy[lang][rating.count === 1 ? 'ratingReviewsOne' : 'ratingReviewsOther'].replace('{count}', rating.count);
@@ -22,7 +26,7 @@ const figures = {
   downloads: { key: 'factDownloads', href: '#panel-modding', tone: 'modding', glyph: () => brand('nexusmods'), live: 'moddingNumber' },
   papers: { key: 'factPapers', href: '#ricerca', tone: 'research', glyph: () => brand('arxivmark'), value: research.papers.length },
   sequence: { key: 'factSequence', href: '/research/#' + results.find(item => item.id === research.sequences[0].id).anchor, tone: 'oeis', glyph: () => brand('oeis'), value: research.sequences.length },
-  rating: rating && { href: '#panel-teaching', tone: 'tutoring', glyph: () => icon('star'),
+  rating: rating && { href: '#panel-teaching', tone: 'tutoring', glyph: () => object('zaino'),
     score: { it: formatScore(rating.score, 'it'), en: formatScore(rating.score, 'en') }, name: copy => ({ it: reviews(copy, 'it'), en: reviews(copy, 'en') }) },
 };
 const facts = (ctx, ...names) => html`<ul class="facts-list">${raw(names.map(name => figures[name]).filter(Boolean).map(item => fact(ctx, item)).join(''))}</ul>`;
@@ -64,7 +68,7 @@ function certificates(ctx) {
 }
 function certificateFacts({ t }) {
   const [front] = credentials;
-  return html`<div class="facts-list facts-path"><p class="fact fact-path"><span class="fact-glyph" aria-hidden="true">${icon('medal')}</span><strong class="fact-value">${credentials.length}</strong><span class="fact-label">${label(t, 'deckCount')}</span></p><button type="button" class="fact fact-front"><span class="fact-glyph" aria-hidden="true">${icon('zoom')}</span><span class="sr-only">${label(t, 'deckEnlarge')}: </span><strong class="front-title">${front.title}</strong><span class="fact-label front-meta">${front.issuer} · ${front.year}</span></button></div>`;
+  return html`<div class="facts-list facts-path"><p class="fact fact-path"><span class="fact-glyph" aria-hidden="true">${object('medaglia')}</span><strong class="fact-value">${credentials.length}</strong><span class="fact-label">${label(t, 'deckCount')}</span></p><button type="button" class="fact fact-front"><span class="fact-glyph" aria-hidden="true">${object('telescopio')}</span><span class="sr-only">${label(t, 'deckEnlarge')}: </span><strong class="front-title">${front.title}</strong><span class="fact-label front-meta">${front.issuer} · ${front.year}</span></button></div>`;
 }
 
 // The students' reviews: the mean rating with its five stars, then one short excerpt at a time, quoted in

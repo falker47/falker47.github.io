@@ -298,7 +298,7 @@ function checkAbout(source) {
   assert.ok(!about.includes('about-action') && !about.includes('research-links'), 'The profile links live in the footer');
   // The figures are counted from the data and open their section, each with the mark of the place.
   const figures = markup => [...markup.matchAll(/<a class="fact fact-([\w-]+)" href="([^"]+)"><span class="fact-glyph" aria-hidden="true">([^]*?)<\/span><strong class="fact-value"[^>]*>([^]*?)<\/strong><span class="fact-label">(<span[^>]*>[^<]*<\/span>)<\/span><\/a>/g)]
-    .map(([, tone, href, glyph, number, name]) => [href, text(number), text(name), tone, /href="#((?:icon|brand)-[\w-]+)"/.exec(glyph)?.[1] ?? null]);
+    .map(([, tone, href, glyph, number, name]) => [href, text(number), text(name), tone, /href="#(brand-[\w-]+)"/.exec(glyph)?.[1] ?? /^<img class="fact-thing" loading="lazy" src="\/assets\/about\/([\w-]+)\.webp"[^>]* alt="">$/.exec(glyph)?.[1] ?? null]);
   const rating = aggregateRating(tutoring.ratings);
   assert.ok(Number.isInteger(identity.githubRepositories.count) && identity.githubRepositories.count > 0, 'GitHub repository count');
   assert.deepEqual(figures(projectsRow.more), [
@@ -311,7 +311,7 @@ function checkAbout(source) {
   ], 'Facts from data');
   // The score says it is out of five for screen readers (the stars are decorative).
   assert.deepEqual(figures(lessons.more), [['#panel-teaching', formatScore(rating.score, 'it') + ' ' + italianCopy.ratingOutOf,
-    italianCopy[rating.count === 1 ? 'ratingReviewsOne' : 'ratingReviewsOther'].replace('{count}', rating.count), 'tutoring', 'icon-star']], 'Facts from data');
+    italianCopy[rating.count === 1 ? 'ratingReviewsOne' : 'ratingReviewsOther'].replace('{count}', rating.count), 'tutoring', 'zaino']], 'Facts from data');
   assert.deepEqual([studies, path, work].map(row => figures(row.more).length), [0, 0, 0], 'Facts from data');
   // The students' reviews from the data, quoted in Italian: each excerpt signed with the student's name, month
   // and year in the reader's language, a dot for each and the portal.
@@ -329,6 +329,7 @@ function checkAbout(source) {
   assert.match(path.figure, new RegExp('<div class="islet-float islet-on"><section class="credentials" id="certificazioni" aria-labelledby="credentials-title">[^]*?<ul class="deck-ring" style="--all:' + certificates.length + '"'), 'The certificates stand on their islet');
   assert.equal(text(path.more.match(/<p class="fact fact-path">([^]*?)<\/p>/)[1]), certificates.length + ' certificazioni', 'Certificate count');
   assert.equal(text(path.more.match(/<button type="button" class="fact fact-front">([^]*?)<\/button>/)[1]), `${italianCopy.deckEnlarge} : ${certificates[0].title} ${certificates[0].issuer} · ${certificates[0].year}`, 'The certificate in front');
+  assert.deepEqual([...path.more.matchAll(/<img class="fact-thing" loading="lazy" src="\/assets\/about\/([\w-]+)\.webp"[^>]* alt="">/g)].map(match => match[1]), ['medaglia', 'telescopio'], 'The certificates wear their objects');
   const items = [...path.figure.matchAll(/<li style="--i:(\d+)"( data-front)?><button type="button" class="deck-card"/g)].map(([, place, front]) => [Number(place), Boolean(front)]);
   assert.deepEqual(items, certificates.map((_, index) => [index, !index]), 'One card per certificate');
   const deck = tags(about).filter(node => node.name === 'button' && node.attrs.class === 'deck-card');

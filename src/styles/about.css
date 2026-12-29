@@ -34,21 +34,23 @@
 /* The pointer stays on the ring while the cards pass under it. */
 .islet-on .deck-ring::before {content:"";position:absolute;inset:-8% -20% 0}
 
-/* The figures: the mark of the place each one opens on a badge of its colour, the number, its label. */
+/* The figures: the mark of the place each one opens on a badge of its colour, the number, its label. Where there is no
+   mark, an object of the islets stands on the lower edge and looks out over the upper one, like on the keys of the projects. */
 .facts-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0;padding:0;list-style:none}
 .facts-path {grid-template-columns:auto minmax(0,1fr)}
-.fact {display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:10px;align-content:center;align-items:center;width:100%;height:100%;min-height:52px;padding:7px 10px;border:1px solid var(--rule);border-radius:var(--radius-small);background:var(--surface);color:var(--paper);text-align:left;text-shadow:none;transition:border-color .16s}
+.fact {display:grid;grid-template-columns:var(--mark,32px) minmax(0,1fr);column-gap:10px;align-content:center;align-items:center;width:100%;height:100%;min-height:52px;padding:7px 10px;border:1px solid var(--rule);border-radius:var(--radius-small);background:var(--surface);color:var(--paper);text-align:left;text-shadow:none;transition:border-color .16s}
 :is(a,button).fact:is(:hover,:focus-visible) {border-color:color-mix(in srgb,var(--tone) 70%,transparent)}
 .fact-github {--tone:var(--muted);--badge:#24292f}
 .fact-modding {--tone:var(--nexus);--badge:none}
 .fact-research {--tone:#a78bfa}
 .fact-oeis {--tone:#a78bfa;--badge:none}
-.fact-tutoring {--tone:var(--star);--badge:#d97706}
-.fact-path {--badge:#a8622c}
-.fact-front {--tone:var(--blue);--badge:var(--surface-raised)}
+.fact-tutoring {--tone:var(--star);--mark:54px;--tall:48px}
+.fact-path {--mark:40px;--tall:52px}
+.fact-front {--tone:var(--blue);--mark:42px;--tall:52px}
+:is(.fact-tutoring,.fact-path,.fact-front) .fact-glyph {position:relative;align-self:end;width:100%;height:30px;background:none}
+.fact-thing {position:absolute;bottom:0;left:50%;width:auto;max-width:none;height:var(--tall);translate:-50% 0;transform-origin:50% 100%;transition:scale .3s var(--motion);animation:islet-key 7s ease-in-out infinite alternate}
+:is(a,button).fact:is(:hover,:focus-visible) .fact-thing {scale:1.08}
 .fact-glyph {grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--radius-small);background:var(--badge);color:#fff}
-.fact-glyph .icon {width:19px;height:19px;stroke-width:1.9}
-.fact-tutoring .fact-glyph .icon {fill:currentColor;stroke-width:1.2}
 .fact-github .fact-glyph .brand {width:19px;height:19px}
 :is(.fact-modding,.fact-oeis) .fact-glyph .brand {width:100%;height:100%}
 .fact-research .fact-glyph .brand {width:22px;height:22px}
@@ -163,8 +165,11 @@
 .about-text h3 {font-size:30px}
 .about-text>p {font-size:18px;line-height:1.55}
 .facts-list {max-width:476px;margin-top:16px}
-.fact {grid-template-columns:36px minmax(0,1fr);min-height:60px;padding:10px 12px}
+.fact {grid-template-columns:var(--mark,36px) minmax(0,1fr);min-height:60px;padding:10px 12px}
 .fact-glyph {width:36px;height:36px}
+.fact-tutoring {--mark:66px;--tall:58px}
+.fact-path {--mark:48px;--tall:64px}
+.fact-front {--mark:50px;--tall:64px}
 .fact-value {font-size:26px}
 .front-title {font-size:15px}
 .reviews {max-width:476px}

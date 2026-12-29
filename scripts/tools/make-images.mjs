@@ -14,6 +14,7 @@ const projectSources = {
   'prof-gecko': 'projects/prof-gecko.jpg',
   'camaleonte': 'projects/camaleonte-3-2-ratio.webp',
   'social-viewer': 'socialviewer/testers-preview.webp',
+  'wizard-quiz': '../../wizard-quiz/copertina.jpg', // the quiz's own link preview (comune/anteprime/raccolta.jpg)
   'chi-l-ha-detto': 'projects/chilhadetto.webp',
   'diario-di-bordo': 'projects/diario-di-bordo-preview.webp',
   'easy-contract': 'projects/easycontract.webp',
@@ -164,9 +165,10 @@ data.profile.photo = await responsive(portrait, 'profile', 'maurizio-falconi', d
   for (const [name, width] of [['casa-vuota', 640], ['omino', 220], ['sasso1', 80], ['sasso2', 80]]) await cut(name, width, '', 84);
 }
 
-// The categories of "I miei progetti": objects of the same islets, cut out one by one (29/12/2026) by
-// <HOME>/sources/about/oggetti/taglia.py. A button shows them up to 72 px tall.
-for (const name of ['telefono', 'controller', 'cassetta', 'puzzle', 'pergamena']) {
+// The categories of "I miei progetti" and the figures of "Su di me" that have no platform mark: objects of the same islets,
+// cut out one by one (29/12/2026) by <HOME>/sources/about/oggetti/taglia.py; the medal is the machine's gold porthole on the
+// stall's banner (medaglia.py). A button shows them up to 72 px tall.
+for (const name of ['telefono', 'controller', 'cassetta', 'puzzle', 'pergamena', 'medaglia', 'telescopio', 'zaino']) {
   await store(sharp(join(sources, 'about', 'oggetti', name + '.png')).resize({ height: 200, withoutEnlargement: true })
     .webp({ quality: 84, alphaQuality: 90, effort: 6 }), '/assets/about/' + name + '.webp');
 }

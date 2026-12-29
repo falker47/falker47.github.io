@@ -84,9 +84,9 @@ test('projects preserve catalogue order, visibility, summaries, routes and link 
       } else https(link.url);
     }
   }
-  assert.deepEqual(counts, { app: 4, game: 5, tool: 5, research: 1 });
+  assert.deepEqual(counts, { app: 4, game: 6, tool: 5, research: 1 });
   assert.deepEqual(projects.map(p => p.slug), [
-    'prof-gecko', 'camaleonte', 'social-viewer', 'chi-l-ha-detto', 'diario-di-bordo', 'easy-contract',
+    'prof-gecko', 'camaleonte', 'social-viewer', 'wizard-quiz', 'chi-l-ha-detto', 'diario-di-bordo', 'easy-contract',
     'zerofilez', 'pokemon-mystery-dungeon-tools', 'carte-senza-umanita', 'panacea', 'iban-checker',
     'codice-fiscale', 'sommatrix', 'crack-the-code', 'ringmin', 'power-ringmin',
   ]);
@@ -264,14 +264,14 @@ test('responsive markup localizes alt text and opts priority images into eager l
   }
 });
 
-test('the QA Data section shows all 37 entries and keeps planned routes out of navigation', () => {
+test('the QA Data section shows all 38 entries and keeps planned routes out of navigation', () => {
   // Covers are pictures; the certificates are the cards of the fan deck.
   const markup = styleguide.render({ t: key => it[key], copy: { it, en } });
   const section = markup.match(/<section [^>]*id="data"[^>]*>([\s\S]*?)<\/section>/);
   assert.ok(section, 'Missing Data section');
   const elements = tags(section[1]);
   const expected = [...projects.map(p => p.cover), ...mods.items.map(m => m.cover), ...certs.map(c => c.thumbnail)];
-  assert.equal(expected.length, 37);
+  assert.equal(expected.length, 38);
   assert.equal(elements.filter(e => e.name === 'picture').length, projects.length + mods.items.length);
   assert.equal(elements.filter(e => e.name === 'button' && e.attrs.class === 'deck-card').length, certs.length);
   assert.deepEqual(elements.filter(e => e.name === 'img' && e.attrs.src).map(e => e.attrs.src), expected.map(image => image.src));

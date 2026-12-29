@@ -227,6 +227,76 @@
     "order": 3
   },
   {
+    "id": "wizard-quiz",
+    "slug": "wizard-quiz",
+    "title": "Wizard Quiz",
+    "category": "game",
+    "kind": {
+      "it": "Raccolta di quiz",
+      "en": "Quiz collection"
+    },
+    "stack": [
+      "JavaScript",
+      "SVG",
+      "Canvas"
+    ],
+    "where": {
+      "it": "Web, su GitHub Pages",
+      "en": "Web, on GitHub Pages"
+    },
+    "summary": {
+      "it": "Tre quiz sul mondo magico in un teatro d’ombre di carta: scopri la tua casa, la bacchetta e il Patronus.",
+      "en": "Three quizzes on the wizarding world in a paper shadow theatre: find your house, your wand and your Patronus."
+    },
+    "description": {
+      "it": "Tre quiz sul mondo magico, disegnati come un teatro d’ombre di carta: la casa in 28 domande, la bacchetta in 7 e uno di 142 Patronus. Si gioca in italiano e in inglese, senza pubblicità né raccolta di dati.",
+      "en": "Three quizzes on the wizarding world, drawn as a paper shadow theatre: your house in 28 questions, your wand in 7 and one of 142 Patronuses. Play in English or Italian, with no ads and no data collection."
+    },
+    "cover": {
+      "src": "/assets/projects/wizard-quiz-480.webp",
+      "width": 480,
+      "height": 270,
+      "nativeWidth": 1120,
+      "alt": {
+        "it": "Una bottega di bacchette, un castello e un lago di notte, tra due sipari rossi.",
+        "en": "A wand shop, a castle and a lake at night, between two red curtains."
+      },
+      "variants": [
+        {
+          "src": "/assets/projects/wizard-quiz-480.webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "src": "/assets/projects/wizard-quiz-960.webp",
+          "width": 960,
+          "height": 540
+        }
+      ]
+    },
+    "links": [
+      {
+        "type": "demo",
+        "url": "https://falker47.github.io/wizard-quiz/",
+        "label": {
+          "it": "Apri",
+          "en": "Play Wizard Quiz"
+        }
+      },
+      {
+        "type": "repo",
+        "url": "https://github.com/falker47/wizard-quiz",
+        "label": {
+          "it": "Repo GitHub",
+          "en": "Source on GitHub"
+        }
+      }
+    ],
+    "page": null,
+    "hidden": false,
+    "order": 4
+  },
+  {
     "id": "chi-l-ha-detto",
     "slug": "chi-l-ha-detto",
     "title": "Chi l'ha detto?",
@@ -295,7 +365,7 @@
     ],
     "page": null,
     "hidden": false,
-    "order": 4
+    "order": 5
   },
   {
     "id": "diario-di-bordo",
@@ -365,7 +435,7 @@
     ],
     "page": null,
     "hidden": false,
-    "order": 5
+    "order": 6
   },
   {
     "id": "easy-contract",
@@ -434,7 +504,7 @@
     ],
     "page": null,
     "hidden": false,
-    "order": 6
+    "order": 7
   },
   {
     "id": "zerofilez",
@@ -503,7 +573,7 @@
     ],
     "page": null,
     "hidden": false,
-    "order": 7
+    "order": 8
   },
   {
     "id": "pokemon-mystery-dungeon-tools",
@@ -571,7 +641,7 @@
     ],
     "page": null,
     "hidden": false,
-    "order": 8
+    "order": 9
   },
   {
     "id": "carte-senza-umanita",
@@ -641,7 +711,7 @@
     ],
     "page": null,
     "hidden": false,
-    "order": 9
+    "order": 10
   },
   {
     "id": "panacea",
@@ -703,7 +773,7 @@
     ],
     "page": null,
     "hidden": false,
-    "order": 10
+    "order": 11
   },
   {
     "id": "iban-checker",
@@ -771,7 +841,7 @@
     ],
     "page": null,
     "hidden": false,
-    "order": 11
+    "order": 12
   },
   {
     "id": "codice-fiscale",
@@ -839,7 +909,7 @@
     ],
     "page": null,
     "hidden": false,
-    "order": 12
+    "order": 13
   },
   {
     "id": "sommatrix",
@@ -907,7 +977,7 @@
     ],
     "page": null,
     "hidden": false,
-    "order": 13
+    "order": 14
   },
   {
     "id": "crack-the-code",
@@ -975,7 +1045,7 @@
     ],
     "page": null,
     "hidden": false,
-    "order": 14
+    "order": 15
   },
   {
     "id": "ringmin",
@@ -1056,7 +1126,7 @@
     ],
     "page": "/research/",
     "hidden": false,
-    "order": 15
+    "order": 16
   },
   {
     "id": "power-ringmin",
@@ -1116,6 +1186,6 @@
     ],
     "page": null,
     "hidden": true,
-    "order": 16
+    "order": 17
   }
 ]
