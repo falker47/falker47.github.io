@@ -204,7 +204,7 @@ for (const name of ['telefono', 'controller', 'cassetta', 'puzzle', 'pergamena',
   const well = tokens.match(/--well:\s*(#[\da-f]{6});/i)[1];
   for (const id of Object.keys(scenes)) assets.set(sceneFile(id), Buffer.from(sceneSource(id, well)));
   if (Object.keys(scenes).length !== 5) throw Error('Lay out the shared picture again: it holds the scenes of five results');
-  await store(sharp(join(sources, 'research', 'risultati.svg')).png({ palette: true, colours: 128, effort: 10 }), '/assets/research/results-1200.png');
+  await store(sharp(join(sources, 'research', 'risultati.svg')).png({ palette: true, colours: 128, effort: 10 }), '/assets/research/research-share-1200.png');
 }
 
 const total = [...assets.values()].reduce((sum, bytes) => sum + bytes.length, 0);

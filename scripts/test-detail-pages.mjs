@@ -111,7 +111,14 @@ test('the research page gives every result the same tile and a panel of its own'
   const css = readFileSync(new URL('../src/styles/research.css', import.meta.url), 'utf8');
   assert.match(css, /\.result-panel \{ display: none;/);
   assert.match(css, /\.result-panel:is\(:target, :has\(:target\)\) \{ display: block; \}/);
-  assert.equal(elements.find(el => el.attrs.property === 'og:image').attrs.content, origin + '/assets/research/results-1200.png');
+  // The picture of a shared link is wide, with its size and its words; a new picture takes a new name, or the networks keep the old one.
+  const meta = name => elements.find(el => el.name === 'meta' && (el.attrs.property ?? el.attrs.name) === name)?.attrs.content;
+  assert.equal(meta('og:image'), origin + '/assets/research/research-share-1200.png');
+  assert.equal(meta('twitter:image'), meta('og:image'));
+  assert.equal(meta('twitter:card'), 'summary_large_image');
+  const png = readFileSync(new URL('../assets/research/research-share-1200.png', import.meta.url));
+  assert.deepEqual([meta('og:image:width'), meta('og:image:height')], [png.readUInt32BE(16), png.readUInt32BE(20)].map(String));
+  assert.equal(meta('og:image:alt'), JSON.parse(elements.find(el => el.attrs.id === 'page-i18n').body).it.researchShareAlt);
 });
 
 test('project covers and public app links match the source catalogue', () => {

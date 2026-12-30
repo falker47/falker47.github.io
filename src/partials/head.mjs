@@ -3,6 +3,8 @@ import { html, jsonScript, raw } from '../lib/html.mjs';
 import { initialLanguageScript } from './language-switch.mjs';
 import { origin } from '../routes.mjs';
 
+// A page whose picture is made for a shared link (imageCard) shows it wide, with its size and its text alternative; the
+// others keep the small square card.
 export function head({ route, copy, styles, favicon }) {
   const canonical = new URL(route.path, origin).href;
   const description = copy.it[route.descriptionKey];
@@ -10,6 +12,7 @@ export function head({ route, copy, styles, favicon }) {
   const titleLabel = route.titleKey ? raw(html` data-i18n="${route.titleKey}"`) : '';
   const titleMeta = route.titleKey ? raw(html` data-meta-i18n="${route.titleKey}"`) : '';
   const descriptionMeta = route.titleKey ? raw(html` data-meta-i18n="${route.descriptionKey}"`) : '';
+  const card = route.imageCard;
   return html`<head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com/falker47/falker47.github.io/main/data/nexus-downloads.json; object-src 'none'; base-uri 'self'">
@@ -29,8 +32,11 @@ ${route.robots || route.noindex ? raw(html`<meta name="robots" content="${route.
 <meta property="og:title" content="${route.title}"${titleMeta}>
 <meta property="og:description" content="${description}"${descriptionMeta}>
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${image}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${image}">${card ? raw(html`
+<meta property="og:image:width" content="${card.width}">
+<meta property="og:image:height" content="${card.height}">
+<meta property="og:image:alt" content="${copy.it[card.altKey]}" data-meta-i18n="${card.altKey}">`) : ''}
+<meta name="twitter:card" content="${card ? 'summary_large_image' : 'summary'}">
 <meta name="twitter:title" content="${route.title}"${titleMeta}>
 <meta name="twitter:description" content="${description}"${descriptionMeta}>
 <meta name="twitter:image" content="${image}">

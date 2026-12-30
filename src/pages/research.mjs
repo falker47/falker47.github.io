@@ -14,7 +14,7 @@ export const page = {
   path: project.page, titleKey: 'researchPageTitle', descriptionKey: 'researchPageLead',
   styles: ['/styles/detail.css', '/styles/research.css'],
   // The scenes of the results in one picture (scripts/tools/make-images.mjs).
-  image: '/assets/research/results-1200.png', type: 'CollectionPage', accent: 'research', render,
+  image: '/assets/research/research-share-1200.png', imageCard: { width: 1200, height: 630, altKey: 'researchShareAlt' }, type: 'CollectionPage', accent: 'research', render,
   entities: (_url, author) => [
     ...research.papers.map(paper => ({
       '@type': 'ScholarlyArticle', '@id': paper.url + '#article',

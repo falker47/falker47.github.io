@@ -32,7 +32,7 @@ function detailRoute(page) {
   const titleKey = 'title.' + page.path;
   return {
     path: page.path, titleKey, title: it[titleKey], headingKey: page.titleKey, descriptionKey: page.descriptionKey,
-    styles: page.styles ?? ['/styles/detail.css'], image: page.image, render: page.render, accent: page.accent,
+    styles: page.styles ?? ['/styles/detail.css'], image: page.image, imageCard: page.imageCard, render: page.render, accent: page.accent,
     graph: pageGraph(page.path, { type: page.type, name: it[page.titleKey], descriptionKey: page.descriptionKey, entities: page.entities }),
   };
 }
