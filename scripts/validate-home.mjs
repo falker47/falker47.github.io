@@ -102,6 +102,7 @@ function checkStructure(source) {
     [['software', 'progetti'], ['modding', 'modding'], ['research', 'ricerca'], ['teaching', 'lezioni']], 'Each tab is an islet');
   assert.match(source, /<div class="work-tabs" role="tablist"[^>]* hidden><svg class="tabs-way"[^>]* aria-hidden="true">[^]*?<span class="tabs-walker" aria-hidden="true">/, 'The path and the little man of the tabs');
   assert.match(panel(source, 'research'), /<h3 class="panel-heading" id="ricerca">/, '#ricerca is the Research tab');
+  assert.match(panel(source, 'teaching'), /<h3 class="panel-heading" id="lezioni">/, '#lezioni is the Lessons tab');
   assert.match(source, /<footer class="site-footer wrap"><a class="footer-home" href="\/"><span><span class="footer-name">Maurizio Falconi<\/span> <span class="footer-handle">falker47<\/span><\/span><\/a>/, 'The signature links to the home, on one line');
   // The footer holds every place to find me, in monochrome: GitHub's mark,
   // line icons for the rest, each with its name in a label. On the home #contatti is the identity card of "Su di me".
@@ -109,7 +110,7 @@ function checkStructure(source) {
   assert.deepEqual([...footer.matchAll(/<a href="([^"]+)"><svg class="(?:icon|brand brand-github)"[^>]*><use href="#(?:icon|brand)-([\w-]+)"\/><\/svg><span class="footer-label"[^>]*>([^<]+)<\/span><\/a>/g)].map(match => [match[1], match[2], decode(match[3])]), [
     [identity.links.linkedin, 'linkedin', 'LinkedIn'], [identity.links.github, 'github', 'GitHub'], ['mailto:' + identity.email, 'mail', 'Email'],
     ['/research/', 'ringmin', italianCopy.research], [identity.links.oeis, 'oeis', 'OEIS'], [identity.links.orcid, 'orcid', 'ORCID'],
-    [identity.links.tutoring, 'lessons', italianCopy.teachingTitle], ['/uses/', 'file', italianCopy.navUses],
+    ['/#lezioni', 'lessons', italianCopy.teachingTitle], ['/uses/', 'file', italianCopy.navUses],
   ], 'Footer links');
   assert.ok(!footer.includes('id="contatti"') && source.includes('<nav class="contacts" id="contatti"'), '#contatti is the identity card');
   // The card's three links wear their platform marks: GitHub, LinkedIn and, for the address, Gmail.

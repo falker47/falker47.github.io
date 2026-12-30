@@ -4,7 +4,7 @@ import { brand, icon } from './icons.mjs';
 
 // Every place to find me, with monochrome marks: GitHub's mark,
 // line icons for the rest. Platforms keep their names; the site's pages and the lessons are labelled
-// from the dictionaries.
+// from the dictionaries. The lessons open their tab on the home, where both portals are.
 export const footerLinks = [
   ['linkedin', profile.links.linkedin, 'LinkedIn'],
   ['github', profile.links.github, 'GitHub'],
@@ -12,7 +12,7 @@ export const footerLinks = [
   ['ringmin', '/research/', 'research'],
   ['oeis', profile.links.oeis, 'OEIS'],
   ['orcid', profile.links.orcid, 'ORCID'],
-  ['lessons', profile.links.tutoring, 'teachingTitle'],
+  ['lessons', '/#lezioni', 'teachingTitle'],
   ['file', '/uses/', 'navUses'],
 ];
 

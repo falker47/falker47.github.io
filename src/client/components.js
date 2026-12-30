@@ -530,7 +530,7 @@
   }
 
   // Deep links. #progetti opens "I miei progetti" on its first tab, #ricerca on
-  // the Research tab; a target inside a closed disclosure opens it first. The
+  // the Research tab, #lezioni on the Lessons tab; a target inside a closed disclosure opens it first. The
   // page scrolls once the opening animation has ended.
   const offset = 76, bar = 64;
   let revealing = false;

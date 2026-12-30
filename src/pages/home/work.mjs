@@ -171,11 +171,14 @@ export const tabs = [['software', 'softwareTitle', 'progetti'], ['modding', 'mod
 const isle = (name, width, height) => html`<img loading="lazy" src="/assets/about/${name}.webp" width="${width}" height="${height}" alt="">`;
 const path = html`<svg class="tabs-way" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M50 28C100 28 100 12 150 12S200 28 250 28 300 12 350 12"/></svg><span class="tabs-walker" aria-hidden="true">${raw(isle('omino-verde', 220, 450))}</span>`;
 
+// The short addresses of two tabs: /#ricerca and /#lezioni (the footer's link on every page).
+const anchors = { research: 'ricerca', teaching: 'lezioni' };
+
 export function workSection(ctx) {
   const { t, copy } = ctx;
   const tab = ([id, key, islet], index) => html`<button id="tab-${id}" role="tab" type="button" aria-selected="${index === 0}" aria-controls="panel-${id}" tabindex="${index === 0 ? 0 : -1}" data-panel="${id}">${raw(isle(islet + '-640', 640, 560))}${label(t, key)}</button>`;
   const panel = (id, key, intro, body, title) => html`<section class="work-panel" id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" tabindex="0">
-<h3 class="panel-heading"${raw(id === 'research' ? ' id="ricerca"' : '')}>${label(t, key)}</h3><p class="category-intro">${title ? raw(html`<strong class="lessons-title">${label(t, title)}</strong> `) : ''}${label(t, intro)}</p>
+<h3 class="panel-heading"${raw(anchors[id] ? html` id="${anchors[id]}"` : '')}>${label(t, key)}</h3><p class="category-intro">${title ? raw(html`<strong class="lessons-title">${label(t, title)}</strong> `) : ''}${label(t, intro)}</p>
 ${raw(body)}
 </section>`;
   const power = research.repositories.find(item => item.project === 'power-ringmin').url;
