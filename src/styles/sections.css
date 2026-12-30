@@ -14,9 +14,6 @@
 :is(.about,.work)>summary h2 {order:1}
 .section-teaser {order:2;margin-left:auto;font:12px/1.4 var(--mono);color:var(--muted)}
 
-/* The papers' tile wears the arXiv logomark in its colours on a light square, here and in "Su di me". */
-:is(.fact-research,.brand-arxivmark) {--badge:#f6f3ee}
-
 /* I miei progetti */
 .work-content {padding:8px 0 20px}
 /* Four islets on the sandy path of "Su di me": the open one is lit and larger, with the little man on it. */
@@ -71,8 +68,10 @@
 .picker-toggle[aria-pressed=true],.picker-toggle[aria-pressed=true]:hover {--face:var(--lit);--side:var(--blue)}
 .picker-toggle[aria-pressed=true] .result-thing {--float:.5;opacity:1;scale:var(--grow);transform:translate(calc(var(--back,3px)*-1),calc(var(--up)*-1 - var(--more,0px)));filter:drop-shadow(0 4px 3px #0007)}
 .picker-toggle[aria-pressed=true] .result-label {color:var(--paper)}
-.result :is(.brand,.platform-logo) {box-sizing:border-box;width:38px;height:38px;flex:none}
-.result .brand.brand-arxivmark {padding:6px;border-radius:var(--radius-small);background:var(--badge)}
+/* A key with a logo is laid out like the facts of "Su di me" (30/12/2026): the logo large at the left end, then the words. */
+a.result {--logo:42px;justify-content:flex-start;padding:0 16px 0 10px}
+.result :is(.brand,.platform-logo) {box-sizing:border-box;width:var(--logo);height:var(--logo);flex:none}
+.result .brand.brand-arxivmark {padding:calc(var(--logo)*.15);border-radius:var(--radius-small);background:var(--badge)}
 .result-arrow {margin-left:auto;padding-left:6px;font-size:15px;color:var(--stroke)}
 :is(#panel-modding .picker-head,.research-head) {flex-wrap:nowrap}
 /* Beside a 4, the old-style 1 of Gelasio looks like a smaller figure. */
@@ -204,33 +203,39 @@
 .picker-head .cat-translation {--tall:39px;--grow:1.2;--back:1px;--more:4px}
 .picker-head .result-value {font-size:23px}
 .picker-head .result-label {font-size:12px}
-.picker-head :is(.brand,.platform-logo) {width:30px;height:30px}
+.picker-head a.result {--logo:36px;gap:10px;padding:0 8px 0 10px}
+.picker-head a.nexus-total {--logo:30px;gap:8px;padding:0 6px 0 7px}
 .rating-head .result-arrow {display:none}
 .rating-head .rating-stars {gap:1px}
 .rating-head .rating-stars .icon {width:12px;height:12px}
 .picker-head .result-arrow {position:absolute;top:5px;right:7px;padding:0;font-size:11px}
 }
-/* The longest labels, "unique downloads" and "10 ratings on Letuelezioni", take the room around them. */
+/* "10 voti su Letuelezioni" goes on two lines beside a logo as tall as they need. */
+@media(min-width:350px) and (max-width:459px) {
+.rating-head a.result {--logo:40px;height:64px}
+.rating-head .result-label {max-width:86px;line-height:1.15;white-space:normal;text-wrap:balance}
+}
+/* The longest label, "unique downloads", takes the room around it. */
 @media(max-width:409px) {
-.picker-head:has(.nexus-total) {gap:6px}
-.picker-head:has(.nexus-total) .result,.rating-head .result {gap:5px;padding:0 3px}
-.picker-head:has(.nexus-total) {grid-template-columns:minmax(max-content,auto) auto auto}
-.picker-head :is(.nexus-total .brand,.platform-logo) {width:24px;height:24px}
+.picker-head:has(.nexus-total) {grid-template-columns:minmax(max-content,auto) auto auto;gap:6px}
+.picker-head:has(.nexus-total) .picker-toggle {gap:5px;padding:0 3px}
+.picker-head a.nexus-total {--logo:28px;gap:6px;padding:0 5px 0 6px}
 }
 @media(max-width:389px) {
 .picker-head .result {--in:.62;gap:5px;padding:0 3px}
-.picker-head :is(.brand,.platform-logo) {width:24px;height:24px}
+.picker-head a.result {--logo:34px;gap:9px;padding:0 6px 0 9px}
+.picker-head a.nexus-total {--logo:26px;gap:6px;padding:0 4px 0 6px}
 .picker-head .result-value {font-size:21px}
 .picker-head .result-label {font-size:11.5px}
 .picker-head .picker-toggle {--more:3px}
 .rating-head .rating-stars .icon {width:11px;height:11px}
-.rating-head .result {gap:4px}
-.rating-head .platform-logo {width:22px;height:22px}
 }
 @media(max-width:349px) {
 .picker-head:has(.nexus-total) {grid-template-columns:repeat(2,minmax(0,1fr))}
-.picker-head .nexus-total {grid-column:1/-1}
+.picker-head a.nexus-total {--logo:34px;grid-column:1/-1;gap:9px;padding-left:9px}
 .rating-head {grid-template-columns:minmax(0,1fr)}
+.research-head a.result {--logo:32px;gap:8px;height:56px;padding:0 4px 0 8px}
+.research-head .result-label {line-height:1.15;white-space:normal;text-wrap:balance}
 }
 @media(min-width:700px) {
 .work-tabs {--isle:clamp(130px,19svh,190px);--name:36px;margin-bottom:14px}

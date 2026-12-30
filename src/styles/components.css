@@ -143,6 +143,11 @@ a[data-brand]:is(:hover, :focus-visible, [data-preview="hover"]) .brand { color:
   color: var(--paper); font: 600 14px/1.25 var(--sans); text-align: center; text-decoration: none;
 }
 .detail-link :is(.icon, .brand) { flex: none; width: 17px; height: 17px; }
+/* The arXiv logomark wears its red and grey on a light tile, on a key (30/12/2026) as in the counts and in "Su di me";
+   there it is as large as the tile of the OEIS. */
+:is(.fact-research, .brand-arxivmark) { --badge: #f6f3ee; }
+:is(.card-links, .detail-links) :is(.brand-arxivmark, .brand-oeis).brand { box-sizing: border-box; width: 22px; height: 22px; }
+:is(.card-links, .detail-links) .brand-arxivmark.brand { padding: 2px; border-radius: 5px; background: var(--badge); }
 :is(button:disabled, [aria-disabled="true"]) { cursor: default; }
 [data-preview="disabled"] { color: var(--muted); background: var(--surface); border: 1px dashed var(--control-line); }
 [role="tabpanel"]:not([hidden]) { animation: tab-in 150ms ease-out; }

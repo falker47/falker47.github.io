@@ -10,7 +10,7 @@ export function render({ t, copy }) {
   }
 </script>
 <main id="main" tabindex="-1" class="status-main not-found">
-  <div class="lost" aria-hidden="true"><img loading="lazy" class="lost-planet" src="/assets/sky/ringed.svg" width="420" height="340" alt=""><img loading="lazy" class="lost-man" src="/assets/about/omino.webp" width="220" height="450" alt=""></div>
+  <div class="lost" aria-hidden="true"><img loading="lazy" class="lost-planet" src="/assets/sky/ringed.svg" width="420" height="340" alt=""><img loading="lazy" class="lost-man" src="/assets/about/omino-verde.webp" width="220" height="450" alt=""></div>
   <div class="lost-words">
     <p class="status-code">HTTP 404</p>
     <h1>${label(t, 'missingPage')}</h1>

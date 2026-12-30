@@ -34,7 +34,7 @@ export const iconNames = Object.keys(drawings);
 
 export const brandNames = Object.keys(brands.marks);
 const brandHosts = [['github.com', 'github'], ['play.google.com', 'googleplay'], ['nexusmods.com', 'nexusmods'],
-  ['arxiv.org', 'arxiv'], ['zenodo.org', 'zenodo'], ['orcid.org', 'orcid'], ['oeis.org', 'oeis'], ['linkedin.com', 'linkedin']];
+  ['arxiv.org', 'arxivmark'], ['zenodo.org', 'zenodo'], ['orcid.org', 'orcid'], ['oeis.org', 'oeis'], ['linkedin.com', 'linkedin']];
 
 /** The platform of an external URL, if it has a brand mark (data/brands.json). */
 export function brandFor(url) {

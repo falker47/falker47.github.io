@@ -34,7 +34,7 @@
     ]
   },
   "island": {
-    "src": "/assets/home/island-sitting-800.webp",
+    "src": "/assets/home/island-thinking-800.webp",
     "width": 800,
     "height": 574,
     "nativeWidth": 1396,
@@ -44,17 +44,17 @@
     },
     "variants": [
       {
-        "src": "/assets/home/island-sitting-800.avif",
+        "src": "/assets/home/island-thinking-800.avif",
         "width": 800,
         "height": 574
       },
       {
-        "src": "/assets/home/island-sitting-1212.avif",
+        "src": "/assets/home/island-thinking-1212.avif",
         "width": 1212,
         "height": 869
       },
       {
-        "src": "/assets/home/island-sitting-1396.avif",
+        "src": "/assets/home/island-thinking-1396.avif",
         "width": 1396,
         "height": 1001
       }

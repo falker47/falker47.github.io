@@ -25,7 +25,6 @@ const hover = colour => contrast(colour, surface) >= 3 ? colour : '#f1f4f5';
 const simple = [
   ['github', 'siGithub', 'https://github.com/logos'],
   ['googleplay', 'siGoogleplay', 'https://partnermarketinghub.withgoogle.com/brands/google-play/'],
-  ['arxiv', 'siArxiv', 'https://arxiv.org/about/brand'],
   ['zenodo', 'siZenodo', 'https://about.zenodo.org'],
   ['orcid', 'siOrcid', 'https://info.orcid.org/brand-guidelines/'],
 ];

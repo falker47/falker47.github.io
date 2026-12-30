@@ -103,7 +103,7 @@ function aboutRow(ctx, row, index) {
 // island of the home, the way to "I miei progetti": a copy without its little man, since he is already on the way.
 function sky(t) {
   const stones = still('sasso1', 80, 74, ' class="stone"') + still('sasso2', 55, 61, ' class="stone"');
-  return html`<div class="trip-world" aria-hidden="true" hidden>${raw(stones)}<div class="trip-walker"><span><span><i></i>${raw(still('omino', 220, 450))}</span></span></div></div><a class="islet islet-home" href="#progetti" style="--wide:1.2;--tall:1.2;--z:3" tabindex="-1" aria-hidden="true" hidden><span class="islet-float">${raw(still('casa-vuota', 640, 451))}</span>${raw(sign(t, 'aboutThen', 'myProjects'))}</a>`;
+  return html`<div class="trip-world" aria-hidden="true" hidden>${raw(stones)}<div class="trip-walker"><span><span><i></i>${raw(still('omino-verde', 220, 450))}</span></span></div></div><a class="islet islet-home" href="#progetti" style="--wide:1.2;--tall:1.2;--z:3" tabindex="-1" aria-hidden="true" hidden><span class="islet-float">${raw(still('casa-vuota', 640, 451))}</span>${raw(sign(t, 'aboutThen', 'myProjects'))}</a>`;
 }
 
 // The way: a sandy path with the six stops, each a button to its islet, walked up to the open one, and the

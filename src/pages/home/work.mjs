@@ -169,7 +169,7 @@ function workTeaser() {
 // "Su di me" on the same sandy path, and the little man walks to the open one.
 export const tabs = [['software', 'softwareTitle', 'progetti'], ['modding', 'moddingTitle', 'modding'], ['research', 'researchTitle', 'ricerca'], ['teaching', 'teachingTitle', 'lezioni']];
 const isle = (name, width, height) => html`<img loading="lazy" src="/assets/about/${name}.webp" width="${width}" height="${height}" alt="">`;
-const path = html`<svg class="tabs-way" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M50 28C100 28 100 12 150 12S200 28 250 28 300 12 350 12"/></svg><span class="tabs-walker" aria-hidden="true">${raw(isle('omino', 220, 450))}</span>`;
+const path = html`<svg class="tabs-way" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M50 28C100 28 100 12 150 12S200 28 250 28 300 12 350 12"/></svg><span class="tabs-walker" aria-hidden="true">${raw(isle('omino-verde', 220, 450))}</span>`;
 
 export function workSection(ctx) {
   const { t, copy } = ctx;

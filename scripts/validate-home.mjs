@@ -38,7 +38,7 @@ const buttons = markup => [...markup.matchAll(/<a href="([^"]+)"([^>]*)>([^]*?)<
     leads: body.startsWith('<svg class="brand '), small: /^<svg class="brand [^]*?<\/svg><span class="sr-only">[^<]+ · [^<]+<\/span>$/.test(body), ends: /<svg class="icon[^"]*"[^>]*><use href="#icon-arrow-[\w-]+"\/><\/svg>$/.test(body) }));
 const expectedBrand = href => {
   const host = /^https:\/\/([^/]+)/.exec(href)?.[1] ?? '';
-  return [['github.com', 'github'], ['play.google.com', 'googleplay'], ['nexusmods.com', 'nexusmods'], ['arxiv.org', 'arxiv'],
+  return [['github.com', 'github'], ['play.google.com', 'googleplay'], ['nexusmods.com', 'nexusmods'], ['arxiv.org', 'arxivmark'],
     ['zenodo.org', 'zenodo'], ['orcid.org', 'orcid'], ['oeis.org', 'oeis'], ['linkedin.com', 'linkedin']].find(([name]) => host === name || host.endsWith('.' + name))?.[1] ?? null;
 };
 // One to three buttons: the platform mark leads the label, the arrow of any other link ends it. In a card the first

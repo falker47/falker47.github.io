@@ -141,9 +141,9 @@ data.profile.photo = await responsive(portrait, 'profile', 'maurizio-falconi', d
     }
   }
   const render = (width, format, options) => store(sharp(pixels, { raw: { width: raw.width, height: raw.height, channels: 3 } })
-    .resize({ width }).toFormat(format, options), '/assets/home/island-sitting-' + width + '.' + format);
-  // The name changes with the picture (30/12/2026: the boy sits and thinks), so no browser shows a cached one.
-  generatedPrefixes.set('home', new Set(['island', 'island-night', 'island-sitting']));
+    .resize({ width }).toFormat(format, options), '/assets/home/island-thinking-' + width + '.' + format);
+  // The name changes with the picture (30/12/2026: the boy sits and thinks, then his eyes are green), so no browser shows a cached one.
+  generatedPrefixes.set('home', new Set(['island', 'island-night', 'island-sitting', 'island-thinking']));
   // 800 px serve a 1440 px desktop and a 2x phone, 1212 px a 3x phone and a 1280 px laptop at 2x.
   const variants = [];
   for (const width of [800, 1212, frame.width]) variants.push(await render(width, 'avif', { quality: 55, effort: 5, chromaSubsampling: '4:4:4' }));
@@ -153,7 +153,7 @@ data.profile.photo = await responsive(portrait, 'profile', 'maurizio-falconi', d
 
 // The islets of "Su di me" and of the tabs of "I miei progetti" (approved on 29/12/2026): cut-outs of pictures made with
 // ChatGPT from the home's island, beside their originals and prompts in <HOME>/sources/about. The home, the little man
-// and the stones are cut from the home's island; there the home stands without him (casa-vuota.py), who walks to it. A tab shows its islet small, so the forge has one size.
+// and the stones are cut from the home's island; there the home stands without him (casa-vuota.py), who walks to it with green eyes (occhi.py). A tab shows its islet small, so the forge has one size.
 {
   const cut = (name, width, suffix, quality) => store(sharp(join(sources, 'about', name + '.png')).resize({ width, withoutEnlargement: true })
     .webp({ quality, alphaQuality: 90, effort: 6 }), '/assets/about/' + name + suffix + '.webp');
@@ -162,7 +162,7 @@ data.profile.photo = await responsive(portrait, 'profile', 'maurizio-falconi', d
     await cut(name, 1280, '', 82);
   }
   await cut('modding', 640, '-640', 82);
-  for (const [name, width] of [['casa-vuota', 640], ['omino', 220], ['sasso1', 80], ['sasso2', 80]]) await cut(name, width, '', 84);
+  for (const [name, width] of [['casa-vuota', 640], ['omino-verde', 220], ['sasso1', 80], ['sasso2', 80]]) await cut(name, width, '', 84);
 }
 
 // The categories of "I miei progetti" and the figures of "Su di me" that have no platform mark: objects of the same islets,
