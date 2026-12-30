@@ -5,9 +5,9 @@
     {
       "id": "I3322",
       "arxiv": "2612.40716",
-      "title": "The maximum of the I₃₃₂₂ Bell inequality up to local dimension six is 1/4",
+      "title": "The maximum of the I₃₃₂₂ Bell inequality up to local dimension eleven is 1/4",
       "url": "https://arxiv.org/abs/2612.40716",
-      "repository": "https://github.com/falker47/i3322-local-dimension",
+      "repository": "https://arxiv.org/src/2612.40716v3/anc",
       "field": {
         "it": "Fisica quantistica",
         "en": "Quantum physics"
@@ -17,16 +17,16 @@
         "en": "The I3322 Bell inequality"
       },
       "highlight": {
-        "it": "Nel test di Bell I₃₃₂₂ era risolto solo il caso dei qubit. Ho risolto anche quelli fino a sei livelli, con la dimostrazione esatta che non fanno meglio.",
-        "en": "In the I₃₃₂₂ Bell test only the case of qubits had been solved. I solved every case up to six levels too, with an exact proof that they do no better."
+        "it": "Nel test di Bell I₃₃₂₂ era risolto solo il caso dei qubit. Ho dimostrato che fino a undici livelli non si può fare meglio, mentre con dodici sì.",
+        "en": "In the I₃₃₂₂ Bell test only the case of qubits had been solved. I proved that nothing does better up to eleven levels, while twelve levels do."
       },
       "line": {
-        "it": "Il massimo quantistico resta 1/4 fino a dimensione locale sei. Un esperimento che supera 1/4 certifica quindi un entanglement più ampio, con numero di Schmidt almeno sette. La prima dimensione che ci riesce è compresa tra 7 e 12.",
-        "en": "The quantum maximum stays at 1/4 up to local dimension six. An experiment that exceeds 1/4 therefore certifies larger entanglement, with Schmidt number at least seven. The first dimension that can do it lies between 7 and 12."
+        "it": "Il massimo quantistico resta 1/4 fino a dimensione locale undici e lo supera da dodici in su. Un esperimento che va oltre 1/4 certifica quindi un entanglement più ampio, con numero di Schmidt almeno dodici, che è la soglia migliore possibile.",
+        "en": "The quantum maximum stays at 1/4 up to local dimension eleven and rises above it from twelve on. An experiment that exceeds 1/4 therefore certifies larger entanglement, with Schmidt number at least twelve, which is the best possible threshold."
       },
       "summary": {
-        "it": "I₃₃₂₂ è la disuguaglianza di Bell più semplice dopo CHSH. Due laboratori lontani misurano una coppia entangled scegliendo ogni volta tra tre misure con due esiti, da cui il nome. Il suo massimo quantistico non si raggiunge in nessuna dimensione finita e finora era dimostrato solo il caso dei qubit, da Pauwels. Da tre a sei la prova si appoggia a due certificati, di 904 e 1003 box, che due programmi ricontrollano in aritmetica esatta in meno di mezzo minuto. Dimostrazioni e programmi sono stati prodotti con Claude sotto la mia direzione, come dichiarato nel paper, e ho ricontrollato a mano tutti gli argomenti.",
-        "en": "I₃₃₂₂ is the simplest Bell inequality after CHSH. Two distant laboratories measure an entangled pair, each time choosing among three measurements with two outcomes, which give the inequality its name. Its quantum maximum is not reached in any finite dimension, and until now only the case of qubits had been proved, by Pauwels. From three to six the proof rests on two certificates, of 904 and 1003 boxes, that two programs check in exact arithmetic in under half a minute. The proofs and programs were produced with Claude under my direction, as the paper states, and I checked all the arguments by hand."
+        "it": "I₃₃₂₂ è la disuguaglianza di Bell più semplice dopo CHSH. Due laboratori lontani misurano una coppia entangled scegliendo ogni volta tra tre misure con due esiti, da cui il nome. Il suo massimo quantistico non si raggiunge in nessuna dimensione finita e finora era dimostrato solo il caso dei qubit, da Pauwels. Da tre a undici la prova si appoggia a un certificato che copre 237.336 casi e che due programmi indipendenti controllano in aritmetica intera in pochi minuti. Ho diretto io la ricerca, ricontrollato a mano tutti gli argomenti e lanciato i verificatori. Con Claude ho esplorato il problema, sviluppato dimostrazioni e programmi e scritto il testo.",
+        "en": "I₃₃₂₂ is the simplest Bell inequality after CHSH. Two distant laboratories measure an entangled pair, each time choosing among three measurements with two outcomes, which give the inequality its name. Its quantum maximum is not reached in any finite dimension, and until now only the case of qubits had been proved, by Pauwels. From three to eleven the proof rests on a certificate that covers 237,336 cases and that two independent programs check in integer arithmetic in a few minutes. I directed the research, checked all the arguments by hand and ran the verifiers. With Claude I explored the problem, developed the proofs and programs and wrote the text."
       }
     },
     {
@@ -34,7 +34,7 @@
       "arxiv": "2612.41894",
       "title": "Symmetrized noncontextuality polytopes for confusabilities: facets for n ≤ 5, liftings of cut-polytope facets, and certified quantum bounds",
       "url": "https://arxiv.org/abs/2612.41894",
-      "repository": "https://arxiv.org/src/2612.41894v1/anc",
+      "repository": "https://arxiv.org/src/2612.41894v2/anc",
       "field": {
         "it": "Fisica quantistica",
         "en": "Quantum physics"
@@ -88,7 +88,7 @@
       "id": "II",
       "number": "II",
       "arxiv": "2609.13630",
-      "title": "The minimum central circle for prescribed radius profiles",
+      "title": "Packing disks of radii 1,...,n around a circle: the leading constant",
       "url": "https://arxiv.org/abs/2609.13630",
       "repository": "https://github.com/falker47/ringmin",
       "field": {
@@ -100,16 +100,16 @@
         "en": "The central circle towards infinity"
       },
       "highlight": {
-        "it": "Con sempre più cerchi attorno, il raggio minimo cresce come C* n². Il paper dimostra che la costante C* esiste e dà un metodo per calcolarla con la precisione che si vuole.",
-        "en": "With more and more circles around it, the smallest radius grows like C* n². The paper proves that the constant C* exists and gives a method to compute it to any precision."
+        "it": "Con sempre più cerchi attorno, il raggio minimo cresce come C* n². Il paper dimostra che la costante C* esiste e ne trova sette decimali, 0,1408619.",
+        "en": "With more and more circles around it, the smallest radius grows like C* n². The paper proves that the constant C* exists and finds seven of its decimals, 0.1408619."
       },
       "line": {
-        "it": "Con i cerchi in ordine di grandezza il coefficiente sarebbe circa 0,159. L’ordine migliore lo porta a circa 0,141, più dell’11% in meno, e il paper dimostra che 0,1405694688 < C* < 0,140958576058. Con programmi lineari più grandi l’intervallo si stringe quanto si vuole.",
-        "en": "With the circles in order of size the coefficient would be about 0.159. The best order brings it to about 0.141, more than 11% lower, and the paper proves that 0.1405694688 < C* < 0.140958576058. Larger linear programs narrow the interval as much as you like."
+        "it": "Con i cerchi in ordine di grandezza il coefficiente sarebbe circa 0,159, il 13% in più. Il paper costruisce un ordine molto migliore e dimostra che resta pochissimo da guadagnare, perché 0,14086186 < C* < 0,14086194.",
+        "en": "With the circles in order of size the coefficient would be about 0.159, 13% more. The paper builds a much better order and proves that very little is left to gain, because 0.14086186 < C* < 0.14086194."
       },
       "summary": {
-        "it": "Il teorema vale per qualsiasi profilo limitato di raggi e il coefficiente dipende solo da come i raggi sono distribuiti. Con i quadrati 1², …, n² il raggio minimo cresce come n³, con un coefficiente tra 0,0881 e 0,0886. Restano aperti un modo efficiente di valutare i programmi lineari e i termini successivi.",
-        "en": "The theorem holds for any bounded radius profile, and the coefficient depends only on how the radii are distributed. For the squares 1², …, n² the minimum radius grows like n³, with a coefficient between 0.0881 and 0.0886. An efficient way to evaluate the linear programs and the next-order terms remain open."
+        "it": "Il limite superiore viene da un ordine scritto per esteso e si dimostra a mano. Quello inferiore usa la dualità della programmazione lineare e si riduce a un numero finito di confronti, che un programma fa in aritmetica intera in meno di un minuto. Anche per altre famiglie di raggi il coefficiente esiste e dipende solo da come i raggi sono distribuiti. Una formula esatta per C* non si conosce ancora.",
+        "en": "The upper bound comes from an order written out in full and is proved by hand. The lower bound uses linear programming duality and comes down to finitely many comparisons, which a program makes in integer arithmetic in under a minute. For other families of radii too the coefficient exists and depends only on how the radii are distributed. An exact formula for C* is not known yet."
       }
     }
   ],

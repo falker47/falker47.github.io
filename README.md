@@ -41,6 +41,6 @@ Run `node scripts/tools/make-images.mjs` to generate the WebPs and write their d
 
 `Refresh Nexus Mods downloads` runs daily at 05:24 UTC or by manual dispatch. It tests the parsers, reads `uniqueModDownloads` and `modCount` from the Nexus profile and the list of published mods, and commits only changed snapshots (`data/nexus-downloads.json`, `data/nexus-mods.json`, pictures in `assets/nexus/`) to `main`. The home page renders the bundled snapshots immediately and can refresh the totals from the public copy on `main`.
 
-`node scripts/import-ringmin.mjs` refreshes `data/ringmin.json` (the certified configurations, the asymptotic table and the certified interval for C* drawn in the Research tab) from a checkout of [ringmin](https://github.com/falker47/ringmin) at `<HOME>/sources/ringmin`.
+`node scripts/import-ringmin.mjs` refreshes `data/ringmin.json` (the certified configurations, the asymptotic table and the interval of Paper II for C*, all drawn on the research page) from a checkout of [ringmin](https://github.com/falker47/ringmin) at `<HOME>/sources/ringmin`.
 
 `pages.yml` listens for a completed refresh on `main` through `workflow_run`. A successful refresh triggers a build even when the snapshot needed no commit. Pushes to `main` and manual dispatch also trigger it. Pages checks out `main`, runs `node scripts/check.mjs` and deploys the validated `_site/` artifact. [Release results](docs/unify/RELEASE.md) · [Go-live runbook](docs/unify/GO-LIVE.md)

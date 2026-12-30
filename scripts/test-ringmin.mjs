@@ -9,7 +9,7 @@ import it from '../data/i18n/it.json' with { type: 'json' };
 import en from '../data/i18n/en.json' with { type: 'json' };
 import { chart, circles, configurations, smallestGap } from '../src/partials/ringmin.mjs';
 import { steps, stepsScene, wheel, wheelScene } from '../src/partials/rings.mjs';
-import { CERTIFIED, importRingmin, readAsymptoticConstant } from './import-ringmin.mjs';
+import { CERTIFIED, commitOf, importRingmin, readAsymptoticConstant } from './import-ringmin.mjs';
 
 const tolerance = 1e-4;
 const source = join(homedir(), 'sources', 'ringmin');
@@ -59,38 +59,37 @@ test('an overlapping drawing fails the same check', () => {
 });
 
 test('the snapshot matches the reference checkout', { skip: !existsSync(source) && 'reference checkout unavailable' }, t => {
-  const fresh = importRingmin(source);
   const committed = JSON.parse(readFileSync(new URL('../data/ringmin.json', import.meta.url), 'utf8'));
-  if (fresh.source.commit !== committed.source.commit) return t.skip('the reference checkout is at another commit: run scripts/import-ringmin.mjs');
-  assert.deepEqual(fresh.optima, committed.optima);
-  assert.deepEqual(fresh.asymptotic, committed.asymptotic);
+  if (commitOf(source) !== committed.source.commit) return t.skip('the reference checkout is at another commit: run scripts/import-ringmin.mjs');
+  assert.deepEqual(importRingmin(source), committed);
 });
 
 test('the certified interval for C* lies above 1/8 and above every finite value', () => {
   const { lower, upper, lowerSource, upperSource } = data.constant;
   assert.ok(1 / 8 < lower && lower < upper && upper < 1 / (2 * Math.PI), 'ordered bounds');
   assert.ok(data.asymptotic.every(row => row.ratio < lower), 'R(n)/n² for n ≤ 18 stays below the interval');
-  assert.ok(upper - lower < .01, 'a short interval');
-  assert.match(lowerSource, /arXiv 2609\.13630/);
-  assert.match(upperSource, /arXiv 2609\.13630.*GLOBAL_BOUNDS_ASYMPTOTICS\.md/);
-  // The same decimals as the text of Paper II on the site.
-  const second = research.papers.find(item => item.id === 'II'), digits = value => String(value).slice(0, 12);
-  assert.ok(second.line.en.includes(digits(lower) + ' < C* < ' + upper), 'the interval in the English text');
-  assert.ok(second.line.it.includes((digits(lower) + ' < C* < ' + upper).replaceAll('.', ',')), 'the interval in the Italian text');
+  assert.ok(upper - lower < 1e-7, 'a short interval');
+  for (const text of [lowerSource, upperSource]) assert.match(text, /arXiv 2609\.13630v6/);
+  // The same bounds in the text of Paper II on the site, rounded outwards to eight decimals, and seven decimals of C*.
+  const second = research.papers.find(item => item.id === 'II'), range = (Math.floor(lower * 1e8) / 1e8).toFixed(8) + '\u00a0<\u00a0C*\u00a0<\u00a0' + (Math.ceil(upper * 1e8) / 1e8).toFixed(8);
+  assert.equal(lower.toFixed(7), upper.toFixed(7), 'seven decimals');
+  assert.ok(second.line.en.includes(range), 'the interval in the English text');
+  assert.ok(second.line.it.includes(range.replaceAll('.', ',')), 'the interval in the Italian text');
+  assert.ok(second.highlight.en.includes(lower.toFixed(7)) && second.highlight.it.includes(lower.toFixed(7).replace('.', ',')), 'the seven decimals');
 });
 
-test('the importer reads both bounds and rejects sources without them', () => {
+test('the importer reads the interval of the main theorem and rejects sources without it', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ringmin-'));
-  mkdirSync(join(dir, 'paper_assets', 'asymptotic_sequel'), { recursive: true });
-  mkdirSync(join(dir, 'knowledge'));
-  const tex = join(dir, 'paper_assets', 'asymptotic_sequel', 'ringmin_asymptotic.tex');
-  const ledger = join(dir, 'knowledge', 'GLOBAL_BOUNDS_ASYMPTOTICS.md');
-  writeFileSync(tex, 'with exact directed enclosure\n\\[\n .1405 < C_{\\rm term}+\\eta_{\\rm width}\n < .1406.\n\\]');
-  writeFileSync(ledger, '| Proposition 6.1: `C_* < 0.142` and `C_2 < 0.0886` | certified |');
-  assert.deepEqual([readAsymptoticConstant(dir).lower, readAsymptoticConstant(dir).upper], [.1405, .142]);
-  writeFileSync(ledger, 'no bound here');
-  assert.throws(() => readAsymptoticConstant(dir), /no upper bound for C\*/);
-  writeFileSync(ledger, '| Proposition 6.1: `C_* < 0.12` |');
+  mkdirSync(join(dir, 'paper_assets', 'journal_p2_v6'), { recursive: true });
+  const tex = join(dir, 'paper_assets', 'journal_p2_v6', 'main.tex');
+  const theorem = (lower, last = '\\frac17') => ' ' + lower + '<\\Cstar<C_1:=\\frac1{4\\pi}+\\frac{\\sqrt3}{36}\n +\\frac{\\sqrt3}{6\\pi}\\arcsin' + last + '=0.140861936\\dots';
+  writeFileSync(tex, theorem('0.1408'));
+  assert.deepEqual([readAsymptoticConstant(dir).lower, readAsymptoticConstant(dir).upper], [.1408, .140861937]);
+  writeFileSync(tex, 'no bound here');
+  assert.throws(() => readAsymptoticConstant(dir), /no interval for C\*/);
+  writeFileSync(tex, theorem('0.1408', '\\frac18'));
+  assert.throws(() => readAsymptoticConstant(dir), /another upper bound/);
+  writeFileSync(tex, theorem('0.12'));
   assert.throws(() => readAsymptoticConstant(dir), /Inconsistent/);
 });
 

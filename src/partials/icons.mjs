@@ -8,6 +8,9 @@ const drawings = {
   orcid: '<circle cx="12" cy="12" r="9"/><path d="M8 10v6m3-8h2a4 4 0 0 1 0 8h-2Z"/><circle cx="8" cy="7.5" r=".5"/>',
   'arrow-ne': '<path d="M5 19 19 5M6 5h13v13"/>',
   'arrow-right': '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+  // The figures of a mod: its downloads and, with the thumb of Nexus Mods, its endorsements.
+  download: '<path d="M12 3.5v11m-5-4.7 5 5 5-5M4 16.5v4h16v-4"/>',
+  thumb: '<path d="M7.5 10.5v10h-4v-10Zm0 .3 3.8-7.8c1.7 0 2.7 1.1 2.5 2.8L13.3 9.5h5a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H7.5"/>',
   external: '<path d="M12 4h8v8m0-8L10 14m-2-9H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
   file: '<path d="M5 2h9l5 5v15H5Zm9 0v6h5M8 13h8m-8 4h6"/>',
   wifi: '<path d="M2 9a16 16 0 0 1 20 0M5.5 12.5a10.5 10.5 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1"/>',

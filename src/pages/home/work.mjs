@@ -61,12 +61,12 @@ function projectCard(t, project) {
 <p class="card-links">${join(cardLinks(project).map((entry, index) => projectLink(t, project, entry, index)))}</p></div></li>`;
 }
 
-function rail(copy, cards, modifier = '') {
+function rail(copy, cards, modifier = '', attrs = '', foot = '') {
   return html`<div class="rail${modifier}">
-<ul class="rail-track">
+<ul class="rail-track"${raw(attrs)}>
 ${join(cards)}
 </ul>
-<p class="rail-steps"><button type="button" class="rail-step" data-step="-1" data-label="railPrevious" aria-label="${copy.it.railPrevious}" hidden><span aria-hidden="true">←</span></button><button type="button" class="rail-step" data-step="1" data-label="railNext" aria-label="${copy.it.railNext}" hidden><span aria-hidden="true">→</span></button></p>
+<p class="rail-steps"><button type="button" class="rail-step" data-step="-1" data-label="railPrevious" aria-label="${copy.it.railPrevious}" hidden><span aria-hidden="true">←</span></button><button type="button" class="rail-step" data-step="1" data-label="railNext" aria-label="${copy.it.railNext}" hidden><span aria-hidden="true">→</span></button></p>${raw(foot)}
 </div>`;
 }
 
@@ -90,6 +90,8 @@ function modCard(t, mod) {
   const links = [actionLink(mod.url, 'Nexus', { title: mod.name })];
   if (cover?.repo) links.push(actionLink(cover.repo, 'GitHub', { title: mod.name, compact: true }));
   const translation = mod.kind === 'translation';
+  // Its two figures stand over the keys, each in a plate with its sign.
+  const stat = (sign, value, word) => html`<span class="mod-stat">${icon(sign)}<strong>${number(value)}</strong> <span>${label(t, word)}</span></span>`;
   // Every card shows a picture: the cover from data/mods.json, else the Nexus picture (translations
   // too, with an "IT" badge). A mod that Nexus shows without one gets a typographic cover.
   const picture = cover ? img(cover.cover, { sizes: '(min-width: 600px) 386px, 80vw' })
@@ -101,7 +103,7 @@ function modCard(t, mod) {
 ${raw(head)}
 <div class="card-body"><h4>${mod.name}</h4>
 <p class="card-meta"><span class="card-kind">${shortGame(mod.game)}</span><span class="card-stack" lang="en">${mod.category ?? mod.game}</span></p>
-<p class="mod-stats"><strong>${number(mod.downloads)}</strong> <span>${label(t, 'downloadsWord')} · ${number(mod.endorsements)} ${label(t, 'endorsementsWord')}</span></p>
+<p class="mod-stats">${raw(stat('download', mod.downloads, 'downloadsWord'))} ${raw(stat('thumb', mod.endorsements, mod.endorsements === 1 ? 'endorsementWord' : 'endorsementsWord'))}</p>
 <p class="card-links">${join(links)}</p></div></li>`;
 }
 
@@ -111,7 +113,7 @@ function nexusTotal(t) {
 }
 
 // V5: a paper is a project card: its scene as the cover, its field and the arXiv number in the meta
-// line, the result as the summary, arXiv and GitHub at the foot. A published OEIS contribution is the
+// line, the result in the words of a summary as long as the others, arXiv and GitHub at the foot. A published OEIS contribution is the
 // same card with its sequence number.
 function resultCard(ctx, item, { key, kind, source, platform }) {
   const { t, copy } = ctx, alt = sceneKeys[item.id];
@@ -121,12 +123,12 @@ function resultCard(ctx, item, { key, kind, source, platform }) {
   return html`<li class="card paper-card"><div class="card-cover"><img loading="lazy" src="${sceneFile(item.id)}" width="320" height="180" alt="${copy.it[alt]}" data-alt-it="${copy.it[alt]}" data-alt-en="${copy.en[alt]}" decoding="async"></div>
 <div class="card-body"><h4>${label(t, key + item.id + 'Title')}</h4>
 <p class="card-meta"><span class="card-kind">${kind}</span><span class="card-stack">${source}</span></p>
-<p class="card-summary">${label(t, key + item.id + 'Highlight')}</p>
+<p class="card-summary">${label(t, key + item.id + 'Card')}</p>
 <p class="card-links">${join(links)}</p></div></li>`;
 }
 
 const paperCard = (ctx, paper) => resultCard(ctx, paper, { key: 'paper', platform: 'arXiv', kind: localized(paper.field), source: 'arXiv ' + paper.arxiv });
-const sequenceCard = (ctx, sequence) => resultCard(ctx, sequence, { key: 'sequence', platform: 'OEIS', kind: oeisKind(ctx.t), source: sequence.id });
+const sequenceCard = (ctx, sequence) => resultCard(ctx, sequence, { key: 'sequence', platform: 'OEIS', kind: oeisKind(ctx.t, true), source: sequence.id });
 
 // Before the rail, how many papers and how many OEIS contributions, counted from data/research.json. The first key opens
 // the research page; the second opens there the contribution, while it is the only one.
@@ -143,6 +145,10 @@ function ratingKey({ t, copy }, rating) {
   const score = localized(Object.fromEntries(Object.keys(copy).map(lang => [lang, formatScore(rating.score, lang)])));
   return html`<a class="result" href="${rating.url}"><img class="platform-logo" src="/assets/images/${rating.source.toLowerCase()}.png" alt="" width="48" height="48" loading="lazy"><span class="result-body"><strong class="result-value">${score}<span class="sr-only"> ${label(t, 'ratingOutOf')}</span><span class="rating-stars" aria-hidden="true">${raw(html`${icon('star')}`.repeat(rating.scale))}</span></strong><span class="result-label">${localized(words)}</span></span><span class="result-arrow" aria-hidden="true">↗</span></a>`;
 }
+
+// The reviews of the students, four at a time, each with the mark of the portal where it was written; a dot for every four.
+const dots = tutoring.reviews.filter((review, index) => index % 4 === 0).map((review, index) => index ? '<i></i>' : '<i class="on"></i>').join('');
+const praise = review => html`<li>${raw(reviewQuote(review, html`<img src="/assets/images/${review.source.toLowerCase()}.png" alt="${review.source}" width="48" height="48" loading="lazy">`))}</li>`;
 
 // Under the closed title, what the section holds, counted from the data: the software, every
 // published mod, the papers, the OEIS contributions (not on a phone, where the line is full) and the lessons' rating
@@ -183,8 +189,6 @@ ${raw(rail(copy, [...research.papers.map(paper => paperCard(ctx, paper)), ...res
 <p class="research-foot">${label(t, 'researchAlso')} ${raw(actionLink(power, 'Power-Ringmin'))} <span aria-hidden="true">·</span> ${raw(actionLink(research.zenodo.url, 'Zenodo'))}</p>`))}
 ${raw(panel('teaching', 'teachingTitle', 'lessonsText', html`<div class="results-row picker-head rating-head">${join(ratings.map(rating => ratingKey(ctx, rating)))}
 ${raw(primaryCta(t, 'lessonsCta', tutoring.portal))}</div>
-<ul class="praise" aria-label="${copy.it.reviewsLabel}" data-label="reviewsLabel">
-${join(tutoring.reviews.map(review => html`<li>${raw(reviewQuote(review))}</li>`))}
-</ul>`, 'lessonsTitle'))}
+${raw(rail(copy, tutoring.reviews.map(praise), ' rail-praise', html` aria-label="${copy.it.reviewsLabel}" data-label="reviewsLabel"`, html`<p class="reviews-bar" aria-hidden="true">${raw(dots)}</p>`))}`, 'lessonsTitle'))}
 </div></div></details>`;
 }

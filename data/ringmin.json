@@ -1,7 +1,7 @@
 {
  "source": {
   "repository": "https://github.com/falker47/ringmin",
-  "commit": "7803f90e850d1ff175b9c123a877bbf392f53c56"
+  "commit": "1ab40b9dc02bdd62d254d96fad770814f1ce157f"
  },
  "optima": [
   {
@@ -415,9 +415,9 @@
   }
  ],
  "constant": {
-  "lower": 0.14056946887766097,
-  "upper": 0.140958576058,
-  "lowerSource": "Paper II (arXiv 2609.13630), Proposition \"Explicit global lower bound\": C* ≥ C_term + η_width > 0.14056946887766098063257",
-  "upperSource": "Paper II (arXiv 2609.13630), Proposition 6.1, from ringmin knowledge/GLOBAL_BOUNDS_ASYMPTOTICS.md: C* < 0.140958576058"
+  "lower": 0.140861865,
+  "upper": 0.140861937,
+  "lowerSource": "Paper II (arXiv 2609.13630v6), Theorem 1.1: C* > 0.140861865",
+  "upperSource": "Paper II (arXiv 2609.13630v6), Theorem 1.1: C* < C_1 = 1/(4π) + √3/36 + (√3/(6π))·arcsin(1/7) = 0.140861936…"
  }
 }

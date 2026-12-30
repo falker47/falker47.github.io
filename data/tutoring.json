@@ -46,9 +46,9 @@
       "source": "Superprof",
       "score": 5,
       "scale": 5,
-      "ratings": 2,
+      "ratings": 4,
       "recommendations": 3,
-      "url": "https://www.superprof.it/studente-fisica-propone-lezioni-matematica-fisica-per-scuola-media-liceo-parma-presenza-remoto.html"
+      "url": "https://www.superprof.it/laureato-fisica-offre-ripetizioni-matematica-fisica-studenti-medie-superiori-parma-presenza-oppure-online.html"
     }
   ],
   "portal": "https://falker47.github.io/mauriziofalconi-ripetizioni/",
@@ -58,42 +58,89 @@
       "date": "2023-05",
       "source": "Letuelezioni",
       "url": "https://www.letuelezioni.it/insegnanti/maurizio-falconi.htm",
-      "text": "…spiega in maniera chiara e precisa e anche divertente, lo consiglio fortemente"
+      "text": "…stavo letteralmente odiando matematica… spiega in maniera chiara e precisa e anche divertente",
+      "short": "…spiega in maniera chiara e precisa e anche divertente, lo consiglio fortemente"
     },
     {
-      "name": "Mattia",
-      "date": "2023-05",
+      "name": "Enza",
+      "date": "2023-03",
       "source": "Letuelezioni",
       "url": "https://www.letuelezioni.it/insegnanti/maurizio-falconi.htm",
-      "text": "…me l’ha spiegata in modo semplice e facendomi ragionare"
+      "text": "…da gravi insufficienze è passato a prendere 8 dopo solo due lezioni in una settimana"
+    },
+    {
+      "name": "Luca",
+      "source": "Superprof",
+      "url": "https://www.superprof.it/laureato-fisica-offre-ripetizioni-matematica-fisica-studenti-medie-superiori-parma-presenza-oppure-online.html",
+      "text": "…spesso mi vergogno a fare alcune domande… e con lui non ho mai avuto questa para"
     },
     {
       "name": "Paolo",
       "date": "2023-02",
       "source": "Letuelezioni",
       "url": "https://www.letuelezioni.it/insegnanti/maurizio-falconi.htm",
-      "text": "…è molto paziente e organizzato oltre che simpatico, spiega davvero benissimo"
+      "text": "…è molto paziente e organizzato oltre che simpatico, spiega davvero benissimo",
+      "short": "…è molto paziente e organizzato oltre che simpatico, spiega davvero benissimo"
+    },
+    {
+      "name": "Marzia",
+      "date": "2023-01",
+      "source": "Letuelezioni",
+      "url": "https://www.letuelezioni.it/insegnanti/maurizio-falconi.htm",
+      "text": "…i risultati si sono visti da subito, da insufficienza a 8 e 9 nelle verifiche"
+    },
+    {
+      "name": "Mattia",
+      "date": "2023-05",
+      "source": "Letuelezioni",
+      "url": "https://www.letuelezioni.it/insegnanti/maurizio-falconi.htm",
+      "text": "…ho risposto a delle domande di teoria senza averle studiate ma semplicemente ragionandoci",
+      "short": "…me l’ha spiegata in modo semplice e facendomi ragionare"
     },
     {
       "name": "Gaia",
       "date": "2023-05",
       "source": "Letuelezioni",
       "url": "https://www.letuelezioni.it/insegnanti/maurizio-falconi.htm",
-      "text": "…mi ha aiutato tantissimo, oltre ad avermi spiegato molto bene gli argomenti"
+      "text": "…mi ha aiutato tantissimo, oltre ad avermi spiegato molto bene gli argomenti",
+      "short": "…mi ha aiutato tantissimo, oltre ad avermi spiegato molto bene gli argomenti"
     },
     {
-      "name": "Maria",
-      "date": "2023-05",
+      "name": "Mara",
+      "date": "2023-01",
       "source": "Letuelezioni",
       "url": "https://www.letuelezioni.it/insegnanti/maurizio-falconi.htm",
-      "text": "Ragazzo con uno splendido modo di porsi, molto preparato…"
+      "text": "…spiega tutto in maniera chiara e lascia anche degli appunti bellissimi"
     },
     {
       "name": "Francesco",
       "date": "2023-02",
       "source": "Letuelezioni",
       "url": "https://www.letuelezioni.it/insegnanti/maurizio-falconi.htm",
-      "text": "…spiega tutto in maniera molto chiara, letteralmente la mia salvezza"
+      "text": "…spiega tutto in maniera molto chiara, letteralmente la mia salvezza",
+      "short": "…spiega tutto in maniera molto chiara, letteralmente la mia salvezza"
+    },
+    {
+      "name": "Maria",
+      "date": "2023-05",
+      "source": "Letuelezioni",
+      "url": "https://www.letuelezioni.it/insegnanti/maurizio-falconi.htm",
+      "text": "Mio figlio… si trova molto bene con lui, inoltre adesso studia molto più volentieri",
+      "short": "Ragazzo con uno splendido modo di porsi, molto preparato…"
+    },
+    {
+      "name": "Sara",
+      "date": "2023-05",
+      "source": "Letuelezioni",
+      "url": "https://www.letuelezioni.it/insegnanti/maurizio-falconi.htm",
+      "text": "…spiega in maniera semplice e precisa, mia figlia si trova molto bene"
+    },
+    {
+      "name": "Angela Grazia",
+      "date": "2023-03",
+      "source": "Superprof",
+      "url": "https://www.superprof.it/laureato-fisica-offre-ripetizioni-matematica-fisica-studenti-medie-superiori-parma-presenza-oppure-online.html",
+      "text": "Perfetto! Preparato e con uno splendido modo di porsi"
     }
   ]
 }

@@ -47,26 +47,30 @@ export function readAsymptotic(source) {
 }
 
 /**
- * The certified interval for the asymptotic constant C* = lim R*(n)/n².
- * Lower end: Paper II (arXiv 2609.13630), Proposition "Explicit global lower bound", whose directed
- * enclosure starts above this decimal. Upper end: Proposition 6.1 of the same paper (from v4), as
- * knowledge/GLOBAL_BOUNDS_ASYMPTOTICS.md records it. The ledger may hold sharper bounds that no paper
- * states yet: the site shows the published ones.
+ * The interval that Paper II (arXiv 2609.13630, from v6) proves for C* = lim R*(n)/n², read from its main
+ * theorem: the lower end is a certified decimal, the upper one is the constant C_1 of the explicit order,
+ * rounded up to nine decimals. The repository may hold sharper bounds that no paper states yet: the site
+ * shows the published ones.
  */
 export function readAsymptoticConstant(source) {
-  const paper = join(source, 'paper_assets', 'asymptotic_sequel', 'ringmin_asymptotic.tex');
-  const ledger = join(source, 'knowledge', 'GLOBAL_BOUNDS_ASYMPTOTICS.md');
-  const lower = /exact directed enclosure\s*\\\[\s*(\.\d+)\s*<\s*C_\{\\rm term\}\+\\eta_\{\\rm width\}/.exec(readFileSync(paper, 'utf8'))?.[1];
-  const upper = /Proposition 6\.1: `C_\* < (0\.\d+)`/.exec(readFileSync(ledger, 'utf8'))?.[1];
-  if (!lower) throw Error(paper + ': no lower enclosure for C_term + eta_width');
-  if (!upper) throw Error(ledger + ': no upper bound for C* from Proposition 6.1');
+  const paper = join(source, 'paper_assets', 'journal_p2_v6', 'main.tex');
+  const [, lower, formula, digits] = /(0\.\d+)<\\Cstar<C_1:=([\s\S]*?)=(0\.\d+)\\dots/.exec(readFileSync(paper, 'utf8')) ?? [];
+  if (!lower) throw Error(paper + ': no interval for C* in the main theorem');
+  const c1 = 1 / (4 * Math.PI) + Math.sqrt(3) / 36 + Math.sqrt(3) / (6 * Math.PI) * Math.asin(1 / 7);
+  if (formula.replace(/\s+/g, '') !== '\\frac1{4\\pi}+\\frac{\\sqrt3}{36}+\\frac{\\sqrt3}{6\\pi}\\arcsin\\frac17' || !c1.toFixed(15).startsWith(digits)) throw Error(paper + ': another upper bound for C*');
   const result = {
-    lower: Number('0' + lower), upper: Number(upper),
-    lowerSource: 'Paper II (arXiv 2609.13630), Proposition "Explicit global lower bound": C* ≥ C_term + η_width > 0' + lower,
-    upperSource: 'Paper II (arXiv 2609.13630), Proposition 6.1, from ringmin knowledge/GLOBAL_BOUNDS_ASYMPTOTICS.md: C* < ' + upper,
+    lower: Number(lower), upper: (Math.floor(c1 * 1e9) + 1) / 1e9,
+    lowerSource: 'Paper II (arXiv 2609.13630v6), Theorem 1.1: C* > ' + lower,
+    upperSource: 'Paper II (arXiv 2609.13630v6), Theorem 1.1: C* < C_1 = 1/(4π) + √3/36 + (√3/(6π))·arcsin(1/7) = ' + digits + '…',
   };
   if (!(1 / 8 < result.lower && result.lower < result.upper && result.upper < 1 / (2 * Math.PI))) throw Error('Inconsistent bounds for C*');
   return result;
+}
+
+/** The commit of the checkout, or null: a source archive has no Git metadata. */
+export function commitOf(source) {
+  try { return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
+  catch { return null; }
 }
 
 export function importRingmin(source) {
@@ -77,10 +81,7 @@ export function importRingmin(source) {
     const row = asymptotic.find(item => item.n === n);
     if (!row?.certified || Math.abs(row.ratio - R_float64 / (n * n)) > 1e-9) throw Error('The table and the optimum disagree for n = ' + n);
   }
-  let commit = null;
-  try { commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
-  catch { /* A source archive has no Git metadata. */ }
-  return { source: { repository: 'https://github.com/falker47/ringmin', commit }, optima, asymptotic, constant: readAsymptoticConstant(source) };
+  return { source: { repository: 'https://github.com/falker47/ringmin', commit: commitOf(source) }, optima, asymptotic, constant: readAsymptoticConstant(source) };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

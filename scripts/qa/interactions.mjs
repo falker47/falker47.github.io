@@ -17,10 +17,15 @@ const rating = aggregateRating(tutoring.ratings);
 const checks = [];
 const active = locator => locator.evaluate(el => el === document.activeElement);
 const controls = ':is(.site-header,.work-tabs,.picker-bar,.card-links,.rail,.deck,.site-footer,.detail-top,.detail-crumbs) :is(a[href],button):visible';
-const minTargets = page => page.locator(controls).evaluateAll(nodes => Math.min(...nodes.map(el => el.getBoundingClientRect().height)));
+// A small key may take a finger past its edges: its ::after, wider than the key, is part of the target.
+const minTargets = page => page.locator(controls).evaluateAll(nodes => Math.min(...nodes.map(el => {
+  const more = getComputedStyle(el, '::after'), past = side => more.position === 'absolute' ? Math.max(0, -parseFloat(more[side]) || 0) : 0;
+  return el.getBoundingClientRect().height + past('top') + past('bottom');
+})));
 const panelIds = ['software', 'modding', 'research', 'teaching'];
 const headerLinks = ['#progetti', '/research/', '#chi-sono', '/uses/'];
-const offset = 76;
+// A section stops under the 64 px header, with up to 12 px of air above it when the screen has them.
+const offset = [64, 76];
 const settled = (page, selector) => page.waitForFunction(query => {
   const details = document.querySelector(query);
   return details.open && !details.getAnimations().length;
@@ -54,7 +59,7 @@ async function checkTabs(page) {
   await tabs.first().click();
 }
 
-// Every count in the three panels is the same key: one height, radius and number size. On it stands the object of its
+// Every count in the three panels is the same key: one height, radius and number size. It holds the object of its
 // category, or the mark of its platform; a key that opens a page ends with its arrow. The first panel sets the measure.
 let tileMeasure;
 async function checkTiles(scope, name) {
@@ -65,7 +70,8 @@ async function checkTiles(scope, name) {
     return {
       measure: [key.height, style.borderTopLeftRadius, getComputedStyle(node.querySelector('.result-value')).fontSize].join(' '),
       glyph: glyph.matches('img.result-thing, svg.brand') && box.width >= 20 && box.height >= 20,
-      stands: box.left >= key.left - 1 && box.right <= key.right + 1 && box.bottom <= key.bottom + 1,
+      // The open one comes out of its key at the top and, on a phone, a little on the left, never towards the words.
+      stands: box.left >= key.left - (node.getAttribute('aria-pressed') === 'true' ? 6 : 1) && box.right <= words.left - 4 && box.bottom <= key.bottom + 1,
       whole: words.left >= key.left && words.right <= key.right && words.bottom <= key.bottom && node.scrollWidth <= node.clientWidth + 1,
       link: node.matches('a'), arrow: node.lastElementChild.matches('.result-arrow'),
     };
@@ -218,7 +224,15 @@ async function checkPickers(page) {
   const portals = await page.locator('#panel-teaching .rating-head .result').evaluateAll(cards => cards.map(card => ({ top: card.getBoundingClientRect().top, whole: card.scrollWidth <= card.clientWidth + 1 })));
   assert.ok(portals.length === 2 && Math.abs(portals[0].top - portals[1].top) < 1, 'The two portals sit side by side');
   assert.ok(portals.every(card => card.whole), 'Their words are whole');
-  assert.equal(await page.locator('#panel-teaching .praise > li').count(), tutoring.reviews.length, 'Every review is in the tab');
+  // The reviews, four at a time, two by two: every fourth starts a page, with a dot of its own.
+  const praise = page.locator('#panel-teaching .rail-praise');
+  assert.equal(await praise.locator('li').count(), tutoring.reviews.length, 'Every review is in the tab');
+  const pages = await praise.evaluate(node => {
+    const track = node.querySelector('.rail-track'), box = track.getBoundingClientRect(), dots = node.querySelectorAll('.reviews-bar i');
+    const seen = [...track.children].filter(item => { const { left, right } = item.getBoundingClientRect(); return left >= box.left - 1 && right <= box.right + 1; });
+    return { seen: seen.length, rows: new Set(seen.map(item => Math.round(item.getBoundingClientRect().top))).size, dots: dots.length, all: Math.round(track.scrollWidth / track.clientWidth), whole: [...track.querySelectorAll('blockquote')].every(quote => { const bubble = quote.getBoundingClientRect(), words = quote.firstElementChild.getBoundingClientRect(); return words.top >= bubble.top && words.bottom <= bubble.bottom; }) };
+  });
+  assert.deepEqual(pages, { seen: 4, rows: 2, dots: Math.ceil(tutoring.reviews.length / 4), all: Math.ceil(tutoring.reviews.length / 4), whole: true }, 'The reviews stand two by two');
   await page.locator('#tab-software').click();
 }
 
@@ -298,11 +312,11 @@ async function checkCertificates(page) {
 async function checkFragments(page, origin, lang) {
   const top = selector => page.locator(selector).evaluate(el => el.getBoundingClientRect().top);
   const arrived = async (selector, label) => {
-    // The target stops 76 px below the top, unless the page ends first.
+    // The target stops there, unless the page ends first.
     await page.waitForFunction(({ query, offset }) => {
       const y = document.querySelector(query).getBoundingClientRect().top;
       const end = scrollY >= document.documentElement.scrollHeight - innerHeight - 1;
-      return Math.abs(y - offset) <= 2 || (end && y >= offset - 2 && y < innerHeight);
+      return y >= offset[0] - 2 && (y <= offset[1] + 2 || (end && y < innerHeight));
     }, { query: selector, offset }, { timeout: 5000 }).catch(async () => { throw Error(label + ' stops at ' + await top(selector)); });
   };
   // "Su di me" fills the screen: a link to it, or to a part of it, shows the whole section under the 64 px header.
@@ -447,8 +461,35 @@ async function checkCarouselMotion(browser, origin, viewport) {
   } finally { await context.close(); }
 }
 
+// The reviews of the lessons go on by themselves, four at a time, while nobody is on them; an arrow stops them for good.
+async function checkReviewsMotion(browser, origin, viewport) {
+  const context = await browser.newContext({ viewport, locale: 'it', reducedMotion: 'no-preference', serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    await visit(page, origin, '/#panel-teaching', 'it');
+    const rail = page.locator('.rail-praise');
+    await rail.evaluate(node => node.scrollIntoView({ block: 'center' }));
+    await page.mouse.move(2, 2);
+    const at = () => rail.locator('.rail-track').evaluate(track => Math.round(track.scrollLeft / track.clientWidth));
+    const dot = () => rail.locator('.reviews-bar i').evaluateAll(dots => dots.findIndex(item => item.classList.contains('on')));
+    assert.equal(await at(), 0, 'The reviews start from the first four');
+    await page.waitForTimeout(11500);
+    assert.deepEqual([await at(), await dot()], [1, 1], 'After ten seconds come the next four');
+    const next = rail.locator('.rail-step[data-step="1"]');
+    const { key, space } = await rail.evaluate(node => {
+      const [first, second] = [...node.querySelectorAll('blockquote')].slice(0, 2).map(quote => quote.getBoundingClientRect());
+      return { key: node.querySelector('.rail-step[data-step="1"]').getBoundingClientRect().height, space: second.top - first.bottom };
+    });
+    assert.ok(key > space * .6 && key < space, 'The arrow is a little lower than the space between two reviews: ' + key + ' of ' + space);
+    await next.click();
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(11500);
+    assert.deepEqual([await at(), await dot()], [2, 2], 'After an arrow they stay where the reader left them');
+  } finally { await context.close(); }
+}
+
 // A section opened from its title row comes into view once its opening animation has ended: "Su di
-// me" with its whole journey and the path under the 64 px header (the title gives way to them), "I miei progetti" with its title 76 px below the top, unless the page ends first.
+// me" with its title, its whole journey and the path, "I miei progetti" with its title at the top, unless the page ends first.
 async function checkOpening(browser, origin, viewport) {
   const context = await browser.newContext({ viewport, locale: 'it', reducedMotion: 'no-preference', serviceWorkers: 'block' });
   try {
@@ -469,7 +510,7 @@ async function checkOpening(browser, origin, viewport) {
     const about = await page.evaluate(() => {
       const box = document.querySelector('.about-carousel').getBoundingClientRect();
       const title = document.querySelector('#chi-sono').getBoundingClientRect();
-      return { top: box.top, bottom: box.bottom, title: title.top, fits: title.height <= innerHeight - 76, end: scrollY >= document.documentElement.scrollHeight - innerHeight - 1, view: innerHeight };
+      return { top: box.top, bottom: box.bottom, title: title.top, end: scrollY >= document.documentElement.scrollHeight - innerHeight - 1, view: innerHeight };
     });
     assert.ok(about.top >= 63 && about.bottom <= about.view + 1, `${size}: "Su di me" shows its stop and the path (${Math.round(about.top)}–${Math.round(about.bottom)} px)`);
     await page.locator('#chi-sono > summary').click();
@@ -479,7 +520,7 @@ async function checkOpening(browser, origin, viewport) {
     await settled(page, 'details.work');
     await still();
     const work = await page.evaluate(() => ({ top: document.querySelector('details.work').getBoundingClientRect().top, end: scrollY >= document.documentElement.scrollHeight - innerHeight - 1 }));
-    assert.ok(Math.abs(work.top - offset) <= 2 || (work.end && work.top >= offset - 2), `${size}: "I miei progetti" stops at ${Math.round(work.top)} px`);
+    assert.ok(work.top >= offset[0] - 2 && (work.top <= offset[1] + 2 || work.end), `${size}: "I miei progetti" stops at ${Math.round(work.top)} px`);
   } finally { await context.close(); }
 }
 
@@ -685,6 +726,7 @@ await withBrowser(async (browser, origin) => {
           await checkNoScript(browser, origin, viewport);
           await checkCarouselMotion(browser, origin, viewport);
           await checkOpening(browser, origin, viewport);
+          if (viewport.width >= 600) await checkReviewsMotion(browser, origin, viewport);
           if (viewport.width < 600) await checkOpening(browser, origin, { width: 390, height: 664 });
         }
       } else if (route === '/research/') await researchPage(page, origin, lang);

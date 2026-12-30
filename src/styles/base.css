@@ -20,7 +20,7 @@ body::after { position: absolute; background: var(--planets, url(/assets/sky/moo
 @media (min-width: 1760px) { body { --planets: url(/assets/sky/striped.svg) calc(100% + 92px) 74px / 230px no-repeat, url(/assets/sky/ringed.svg) -70px calc(100% - 130px) / 210px no-repeat; } }
 /* A star behind a word reads as a dot or an accent: every text on the bare ground lies on its own patch of night,
    with soft edges. */
-:is(.hero-lead h1, .person-who, .person-intro, .contacts, .work-tabs button > span, .category-intro, .praise .review-by, .research-foot, .detail-crumbs a, .research-top > div, .detail-picks, .sv-test-head, .sv-requirements, .sv-test-foot) {
+:is(.hero-lead h1, .person-who, .person-intro, .contacts, .work-tabs button > span, .category-intro, .rail-praise .review-by, .research-foot, .detail-crumbs a, .research-top > div, .detail-picks, .sv-test-head, .sv-requirements, .sv-test-foot) {
   background-color: var(--bg); box-shadow: 0 0 6px 5px var(--bg);
 }
 .about-text { text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg); }

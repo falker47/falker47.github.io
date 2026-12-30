@@ -61,8 +61,10 @@ function tile(ctx, item) {
 }
 
 // One result in full. research.css shows a panel only while the address points at it or inside it, so it
-// opens without scripts, can be linked and closes with the browser's back. Two addresses of the earlier
-// page, #ringmin and #riproducibilita, open the first paper of the series.
+// opens without scripts, can be linked and closes with the browser's back. It is never taller than the window
+// under the header: on a small screen its three parts are pages side by side, which a finger turns, and with
+// scripts their names too. Two addresses of the earlier page, #ringmin and #riproducibilita, open the first
+// paper of the series.
 function panel(ctx, item) {
   const { t } = ctx, figure = figures[item.id];
   const ringmin = item.repository === repository, first = ringmin && item === results.find(other => other.repository === repository);
@@ -70,15 +72,16 @@ function panel(ctx, item) {
 <div class="panel-head"${raw(first ? ' id="ringmin"' : '')}><div><h2 id="${item.anchor}-title">${label(t, item.home + 'Title')}</h2>
 <p class="tile-meta"><span>${item.kind(t)}${item.series ? ' · ' + item.series : ''}</span> <span class="tile-source">${item.source}</span></p></div>
 <a class="detail-link panel-close" href="#risultati">${label(t, 'closeResult')} <span aria-hidden="true">×</span></a></div>
+<p class="panel-nav" hidden>${raw(['panelResult', 'panelDetails', 'panelMore'].map(key => html`<button type="button">${label(t, key)}</button>`).join(''))}</p>
 <div class="panel-body">
-<p class="panel-result">${label(t, item.home + 'Highlight')}</p>
-<p>${label(t, item.home + 'Line')}</p>
-<figure class="panel-figure"><div class="panel-drawing">${raw(figure.draw(ctx))}</div>${figure.caption ? raw(html`<figcaption>${label(t, figure.caption)}</figcaption>`) : ''}</figure>
+<div class="panel-page"><p class="panel-result">${label(t, item.home + 'Highlight')}</p>
+<figure class="panel-figure"><div class="panel-drawing">${raw(figure.draw(ctx))}</div>${figure.caption ? raw(html`<figcaption>${label(t, figure.caption)}</figcaption>`) : ''}</figure></div>
+<div class="panel-page"><p>${label(t, item.home + 'Line')}</p>
 <p class="detail-source" lang="en"><a href="${item.url}">${label(t, item.key + 'Title')} <span aria-hidden="true">↗</span></a></p>
-<p>${label(t, item.key + 'Summary')}</p>
 <div class="detail-links"${raw(first ? ' id="riproducibilita"' : '')}>${raw(ringmin
     ? action(t, repository, 'researchRepoLink') + action(t, research.zenodo.url, 'researchZenodoLink')
-    : action(t, item.repository, item.repository.startsWith('https://github.com/') ? 'researchCodeLink' : 'researchFilesLink'))}</div>
+    : action(t, item.repository, item.repository.startsWith('https://github.com/') ? 'researchCodeLink' : 'researchFilesLink'))}</div></div>
+<div class="panel-page"><p>${label(t, item.key + 'Summary')}</p></div>
 </div></section>`;
 }
 

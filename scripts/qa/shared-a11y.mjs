@@ -31,8 +31,10 @@ export async function runReflow(pages, langs) {
               // In the ring of the certificates the card in front is the target; the others only turn with it. The island
               // of the home at the end of the way is one from the last stop.
               if (el.closest('[inert], .deck-ring li:not([data-front]), .islet-home:not(.next)') || getComputedStyle(el).visibility === 'hidden') return false;
-              const { width, height } = el.getBoundingClientRect();
-              return height > 0 && (width < 44 || height < 44);
+              // A small key may take a finger past its edges: its ::after, wider than the key, is part of the target.
+              const { width, height } = el.getBoundingClientRect(), more = getComputedStyle(el, '::after');
+              const past = (...sides) => more.position === 'absolute' ? sides.reduce((sum, side) => sum + Math.max(0, -parseFloat(more[side]) || 0), 0) : 0;
+              return height > 0 && (width + past('left', 'right') < 44 || height + past('top', 'bottom') < 44);
             }).map(el => el.textContent.trim().slice(0, 30));
             return { small, overflow: document.documentElement.scrollWidth > innerWidth,
               running: document.getAnimations().filter(a => a.playState === 'running').length };

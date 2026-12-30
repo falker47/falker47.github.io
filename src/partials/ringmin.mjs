@@ -40,11 +40,6 @@ export function configurations({ copy }) {
   return html`<div class="rm-grid" role="img" data-label="ringminGridLabel" aria-label="${copy.it.ringminGridLabel}">${raw(data.optima.map(configuration).join(''))}</div>`;
 }
 
-// The certified interval for C*, rounded outwards to four decimals in the reader's format.
-const bound = (value, round, lang) => new Intl.NumberFormat(lang === 'it' ? 'it-IT' : 'en-GB',
-  { minimumFractionDigits: 4, maximumFractionDigits: 4 }).format(round(value * 1e4) / 1e4);
-export const constantRange = lang => [bound(data.constant.lower, Math.floor, lang), bound(data.constant.upper, Math.ceil, lang)];
-
 // A decimal tick in both number formats; the page starts in Italian and swaps on a language change.
 const decimal = value => {
   const [it, en] = ['it-IT', 'en-GB'].map(locale => new Intl.NumberFormat(locale, { minimumFractionDigits: 2 }).format(value));
@@ -55,7 +50,7 @@ const decimal = value => {
  * Paper II as a plain chart, on true scales: R(n)/n² upwards from zero, n to the right on a 1/n
  * scale, so that n = ∞ is a point on the axis. One dot per n from the table, filled when certified
  * and hollow when the search was not exhaustive. The dashed line is C*, the limit Paper II proves,
- * as thick as its certified interval (data.constant) on this scale and never thinner than a hairline;
+ * at the middle of the interval the paper proves (data.constant), which at this scale is thinner than the hairline;
  * the dot at ∞ marks where the points are heading. Nothing is fitted or extrapolated between 18 and ∞.
  */
 export const chartFrame = { W: 272, H: 153, x0: 38, x1: 258, yBottom: 122, yTop: 18, yMax: .15 };

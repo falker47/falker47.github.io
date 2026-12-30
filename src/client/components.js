@@ -36,6 +36,8 @@
       change();
       if (open) box.style.minHeight = Math.max(0, scrollY + innerHeight - document.documentElement.scrollHeight + box.offsetHeight) + 'px';
     }
+    // On another screen the section has another height.
+    addEventListener('resize', () => { box.style.minHeight = ''; });
     // On the islets of "I miei progetti" the little man walks to the open one, and the cards come from that side.
     function walk(to) {
       const steps = Math.abs(to - at);
@@ -94,15 +96,30 @@
     bar.hidden = false;
   }
 
-  // Rails: the arrows move by one card; touch and keyboard scroll natively. A rail that shows all its
+  // A result of the research on a small screen: the names of its three pages bring them in, and follow the finger.
+  for (const names of document.querySelectorAll('.panel-nav')) {
+    const pages = names.nextElementSibling, keys = Array.from(names.children);
+    const left = i => pages.children[i].offsetLeft - pages.children[0].offsetLeft;
+    const mark = () => {
+      const at = Math.round(pages.scrollLeft / (left(1) || 1));
+      keys.forEach((key, i) => { if (i === at) key.setAttribute('aria-current', 'true'); else key.removeAttribute('aria-current'); });
+    };
+    keys.forEach((key, i) => key.addEventListener('click', () => pages.scrollTo({ left: left(i), behavior: reduced.matches ? 'auto' : 'smooth' })));
+    pages.addEventListener('scroll', mark, { passive: true });
+    names.hidden = false;
+    mark();
+  }
+
+  // Rails: the arrows move by one card, by a page of four with the reviews; touch and keyboard scroll natively. A rail that shows all its
   // cards hides the arrows; the observer brings them back when it scrolls again (a resize, or its
   // category shown).
   for (const rail of document.querySelectorAll('.rail')) {
     const track = rail.querySelector('.rail-track');
-    const steps = Array.from(rail.querySelectorAll('.rail-step'));
+    const steps = Array.from(rail.querySelectorAll('.rail-step')), dots = rail.querySelectorAll('.reviews-bar i');
     function update() {
       const end = track.scrollWidth - track.clientWidth - 2;
       if (!track.clientWidth) return;
+      dots.forEach((dot, i) => dot.classList.toggle('on', i === Math.round(track.scrollLeft / track.clientWidth)));
       steps.forEach(step => {
         step.hidden = end <= 0;
         step.disabled = Number(step.dataset.step) < 0 ? track.scrollLeft <= 2 : track.scrollLeft >= end;
@@ -111,12 +128,33 @@
     steps.forEach(step => {
       step.addEventListener('click', () => {
         const card = track.querySelector('.card');
-        const width = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth;
+        const width = (card ? card.getBoundingClientRect().width : track.clientWidth) + parseFloat(getComputedStyle(track).columnGap || 0);
         track.scrollBy({ left: Number(step.dataset.step) * width, behavior: reduced.matches ? 'auto' : 'smooth' });
       });
     });
     track.addEventListener('scroll', update, { passive: true });
     if ('ResizeObserver' in window) new ResizeObserver(update).observe(track);
+    // The reviews go on by themselves every ten seconds while they are in view and nobody is on them, then start again.
+    // An arrow or a swipe stops them for good.
+    if (dots.length && !reduced.matches && 'IntersectionObserver' in window) {
+      let timer, over = false, from = 0;
+      const next = () => {
+        if (over) return;
+        const last = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+        track.scrollTo({ left: last ? 0 : track.scrollLeft + track.clientWidth, behavior: 'smooth' });
+      };
+      const seen = new IntersectionObserver(entries => {
+        clearInterval(timer);
+        if (entries[entries.length - 1].isIntersecting) timer = setInterval(next, 10000);
+      }, { threshold: .5 });
+      const stop = () => { seen.disconnect(); clearInterval(timer); };
+      seen.observe(track);
+      ['pointerenter', 'focusin'].forEach(type => rail.addEventListener(type, () => { over = true; }));
+      ['pointerleave', 'focusout'].forEach(type => rail.addEventListener(type, () => { over = false; }));
+      steps.forEach(step => step.addEventListener('click', stop));
+      track.addEventListener('touchstart', () => { from = track.scrollLeft; }, { passive: true });
+      ['touchend', 'touchcancel'].forEach(type => track.addEventListener(type, () => { if (Math.abs(track.scrollLeft - from) > 8) stop(); }));
+    }
     rail.railFit = update;
     update();
   }
@@ -143,6 +181,8 @@
     // The way seen from the camera: across, down and the size of an islet by its distance in stops, from the one just left.
     const wide = { x: [.3, .6, .91, .84, .925, .86, .84], y: [1.9, .985, .56, .225, .115, .05, .03], s: [2.1, 1, .355, .19, .1, .05, .03] };
     const tall = { x: [-.25, .385, .86, .71, .9, .8, .8], y: [1.7, 1, .72, .27, .13, .08, .05], s: [1.9, 1, .33, .17, .1, .05, .03] };
+    // On a tablet on its side the words take half of the width: the open islet stands farther right.
+    const flat = { x: [.35, .66, .91, .84, .925, .86, .84], y: wide.y, s: wide.s };
     let way = wide, width = 0, height = 0, left = 0, unit = 1, zoom = 1, open = 0, camera = 0, man = 0, run = 0;
     // The sky above the words of each stop, and the width of an islet in it.
     let rooms = [1], girth = () => 1;
@@ -191,11 +231,11 @@
       if (!stage.clientWidth) return;
       left = -stage.getBoundingClientRect().left;
       width = document.documentElement.clientWidth;
-      const large = matchMedia('(min-width: 1100px)').matches;
-      way = large ? wide : tall;
+      const large = matchMedia('(min-width: 1100px), (min-width: 900px) and (min-aspect-ratio: 5/4)').matches;
+      way = !large ? tall : width < 1100 ? flat : wide;
       // Beside the words the sky is as tall as the stage; above them it is as tall as they leave it, stop by stop.
       rooms = rows.map(row => large ? stage.clientHeight : row.querySelector('.about-text').offsetTop);
-      girth = large ? room => Math.min(width * .42, room * .96, 720) : room => Math.min(width * .66, room * 1.04);
+      girth = large ? room => Math.min(width * (way === flat ? .36 : .42), room * .96, 720) : room => Math.min(width * .66, room * 1.04);
       stage.style.setProperty('--iw', Math.max(...rooms.map(girth)) + 'px');
       world.style.left = left + 'px';
       world.style.width = width + 'px';
@@ -491,27 +531,17 @@
 
   // Deep links. #progetti opens "I miei progetti" on its first tab, #ricerca on
   // the Research tab; a target inside a closed disclosure opens it first. The
-  // page scrolls once the opening animation has ended, 76 px below the top.
+  // page scrolls once the opening animation has ended.
   const offset = 76, bar = 64;
   let revealing = false;
-  // A section the reader opens comes into view: its title 76 px below the top. "Su di me" shows the
-  // whole slide and its controls: when the title does not fit with them (a phone), the carousel
-  // takes the screen under the header, centred in what is left.
+  // A section the reader opens comes into view whole, title and all: under the header, with up to 12 px of air
+  // when the screen has them.
   // A row of a project page moves the page only as far as its text needs, its title never under the
   // header.
   function frame(details) {
-    const carousel = details.querySelector('.about-content');
-    const room = innerHeight - bar;
-    if (details.matches('.detail-fold')) {
-      const box = details.getBoundingClientRect();
-      return scrollY + Math.min(Math.max(0, box.bottom - innerHeight + 16), box.top - offset);
-    }
-    let top = details.getBoundingClientRect().top - offset;
-    if (carousel && details.getBoundingClientRect().height > room - (offset - bar)) {
-      const box = carousel.getBoundingClientRect();
-      top = box.top - bar - Math.max(0, (room - box.height) / 2);
-    }
-    return top + scrollY;
+    const box = details.getBoundingClientRect();
+    if (details.matches('.detail-fold')) return scrollY + Math.min(Math.max(0, box.bottom - innerHeight + 16), box.top - offset);
+    return scrollY + box.top - bar - between(innerHeight - bar - box.height, 0, offset - bar);
   }
   // A row marked data-open-wide waits open where the page has the room.
   if (matchMedia('(min-width: 600px)').matches) document.querySelectorAll('[data-open-wide]').forEach(details => { details.open = true; });

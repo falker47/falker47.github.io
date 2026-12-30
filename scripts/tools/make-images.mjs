@@ -127,7 +127,7 @@ data.profile.photo = await responsive(portrait, 'profile', 'maurizio-falconi', d
   const painted = [1, 17, 62];
   const tokens = await readFile(join(root, 'src/styles/tokens.css'), 'utf8');
   const ground = tokens.match(/--bg:\s*#([\da-f]{6});/i)[1].match(/../g).map(pair => parseInt(pair, 16));
-  const { data: pixels, info: raw } = await sharp(join(sources, 'home', 'isola-definitiva.png')).removeAlpha().extract(frame)
+  const { data: pixels, info: raw } = await sharp(join(sources, 'home', 'isola-seduto.png')).removeAlpha().extract(frame)
     .raw().toBuffer({ resolveWithObject: true });
   const smooth = (from, to, value) => { const t = Math.min(1, Math.max(0, (value - from) / (to - from))); return t * t * (3 - 2 * t); };
   for (let i = 0; i < pixels.length; i += 3) {
@@ -141,9 +141,9 @@ data.profile.photo = await responsive(portrait, 'profile', 'maurizio-falconi', d
     }
   }
   const render = (width, format, options) => store(sharp(pixels, { raw: { width: raw.width, height: raw.height, channels: 3 } })
-    .resize({ width }).toFormat(format, options), '/assets/home/island-night-' + width + '.' + format);
-  // The name changed with the ground (28/12/2026), so no browser shows a cached picture on the new one.
-  generatedPrefixes.set('home', new Set(['island', 'island-night']));
+    .resize({ width }).toFormat(format, options), '/assets/home/island-sitting-' + width + '.' + format);
+  // The name changes with the picture (30/12/2026: the boy sits and thinks), so no browser shows a cached one.
+  generatedPrefixes.set('home', new Set(['island', 'island-night', 'island-sitting']));
   // 800 px serve a 1440 px desktop and a 2x phone, 1212 px a 3x phone and a 1280 px laptop at 2x.
   const variants = [];
   for (const width of [800, 1212, frame.width]) variants.push(await render(width, 'avif', { quality: 55, effort: 5, chromaSubsampling: '4:4:4' }));
@@ -195,18 +195,16 @@ for (const name of ['telefono', 'controller', 'cassetta', 'puzzle', 'pergamena',
   for (const width of [480, 960, 1440]) await webp(cover, width, '/assets/images/uses-' + width + '.webp');
 }
 
-// The scenes of the results (src/partials/scenes.mjs): one file each for the cards of the home, and together,
-// three over two under one sky, the picture that a shared link to /research/ shows. Run this script again
-// after changing a scene or adding a result.
+// The scenes of the results (src/partials/scenes.mjs): one file each for the cards of the home. Run this script again
+// after changing one. The picture that a shared link to /research/ shows is one scene made from them (30/12/2026, chosen by
+// Maurizio): the two observatories and their wave over the crystal, the ring of both Ringmin papers and the tree. It is laid
+// out by <HOME>/sources/research/risultati.mjs, to run again after changing a scene or adding a result.
 {
   const tokens = await readFile(join(root, 'src/styles/tokens.css'), 'utf8');
   const well = tokens.match(/--well:\s*(#[\da-f]{6});/i)[1];
   for (const id of Object.keys(scenes)) assets.set(sceneFile(id), Buffer.from(sceneSource(id, well)));
-  if (Object.keys(scenes).length !== 5) throw Error('Lay out the shared picture again: it holds five scenes');
-  const cells = Object.values(scenes).map((draw, i) => draw({ copy: { it: {} } })
-    .replace('<svg ', `<svg x="${(i < 3 ? 12 : 208) + i % 3 * 392}" y="${i < 3 ? 90 : 322}" width="392" height="220" `).replaceAll('var(--well)', well));
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="${well}"/>${cells.join('')}</svg>`;
-  await store(sharp(Buffer.from(svg)).png({ palette: true, colours: 128, effort: 10 }), '/assets/research/results-1200.png');
+  if (Object.keys(scenes).length !== 5) throw Error('Lay out the shared picture again: it holds the scenes of five results');
+  await store(sharp(join(sources, 'research', 'risultati.svg')).png({ palette: true, colours: 128, effort: 10 }), '/assets/research/results-1200.png');
 }
 
 const total = [...assets.values()].reduce((sum, bytes) => sum + bytes.length, 0);

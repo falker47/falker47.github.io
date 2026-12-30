@@ -155,7 +155,7 @@ test('featured mods, certificates, research, tutoring and profile have their req
   }
   https(tutoring.portal);
   assert.deepEqual(tutoring.ratings.map(r => [r.source, r.score, r.scale, r.ratings, r.recommendations]),
-    [['Letuelezioni', 5, 5, 10, undefined], ['Superprof', 5, 5, 2, 3]]);
+    [['Letuelezioni', 5, 5, 10, undefined], ['Superprof', 5, 5, 4, 3]]);
   tutoring.ratings.forEach(r => https(r.url));
   for (const key of ['name', 'handle', 'role']) string(profile[key]);
   assert.match(profile.email, /^[^@\s]+@[^@\s]+\.[^@\s]+$/);

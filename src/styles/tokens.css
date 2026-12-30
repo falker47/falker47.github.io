@@ -48,6 +48,10 @@
   --key: #17324f;
   --key-hover: #1f4064;
   --key-side: #050f1c;
+  /* The key that closes an open result. */
+  --close: #b83340;
+  --close-hover: #cb3d4b;
+  --close-side: #4d1219;
   /* The track of the "Su di me" chapters: a visible shape, quieter than a control line. */
   --track: #56708a;
   --header-bg: #071525ed;
@@ -73,6 +77,8 @@
   --space: 4px;
   --target: 44px;
   --header-height: 64px;
+  /* What an open section may take to be whole on the screen: the window under the header. */
+  --room: calc(100svh - var(--header-height));
   /* Panels, cards and tiles; buttons and what sits inside a panel. */
   --radius: 12px;
   --radius-small: 8px;

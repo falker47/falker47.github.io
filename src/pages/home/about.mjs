@@ -75,12 +75,15 @@ function certificateFacts({ t }) {
 // Italian as written on Letuelezioni and signed with the student's name, month and year (in the reader's
 // language), the portal and the dots that mark the open one. The script advances them, a reader can swipe.
 const month = (date, lang) => new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date + '-15'));
-export const reviewQuote = review => html`<blockquote lang="it"><p>${review.text}</p></blockquote><p class="review-by"><strong>${review.name}</strong> · ${localized({ it: month(review.date, 'it'), en: month(review.date, 'en') })}</p>`;
+// A recommendation of Superprof carries no date.
+export const reviewQuote = (review, mark = '') => html`<blockquote lang="it"><p>${review.text}</p></blockquote><p class="review-by"><strong>${review.name}</strong>${raw(review.date ? html` · ${localized({ it: month(review.date, 'it'), en: month(review.date, 'en') })}` : '')}${raw(mark)}</p>`;
+// "Su di me" has room for two lines: the reviews with a shorter excerpt.
+export const shortReviews = tutoring.reviews.filter(review => review.short).map(review => ({ ...review, text: review.short }));
 function reviewStrip(ctx) {
   const { copy } = ctx;
-  const portal = tutoring.reviews[0].source;
-  const items = tutoring.reviews.map(review => html`<li class="review">${raw(reviewQuote(review))}</li>`);
-  const bar = tutoring.reviews.map((review, index) => index ? '<i></i>' : '<i class="on"></i>').join('');
+  const portal = shortReviews[0].source;
+  const items = shortReviews.map(review => html`<li class="review">${raw(reviewQuote(review))}</li>`);
+  const bar = shortReviews.map((review, index) => index ? '<i></i>' : '<i class="on"></i>').join('');
   const stars = html`${icon('star')}`.repeat(5);
   const score = rating ? factBody(ctx, figures.rating) : '';
   return html`<div class="reviews" role="group" aria-label="${copy.it.reviewsLabel}" data-label="reviewsLabel"><div class="reviews-head">${raw(score)}<span class="reviews-stars" aria-hidden="true">${raw(stars)}</span></div><ul class="reviews-track" tabindex="0">${raw(items.join(''))}</ul><p class="reviews-foot"><span class="reviews-bar" aria-hidden="true">${raw(bar)}</span><img src="/assets/images/letuelezioni.png" width="20" height="20" alt="" loading="lazy"><span>${portal}</span></p></div>`;

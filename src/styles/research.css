@@ -42,19 +42,29 @@
 }
 
 /* One result in full, shown only while the address points at it or at something inside it. */
-.result-panel { display: none; margin-top: 16px; padding: 14px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.result-panel { display: none; --side-room: 14px; --top-room: 14px; margin-top: 16px; padding: var(--top-room) var(--side-room); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
 .result-panel:is(:target, :has(:target)) { display: block; }
 .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; scroll-margin-top: 91px; }
 .panel-head h2 { font: 400 24px/1.2 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
 .panel-head .tile-meta { margin-top: 4px; font-size: 13px; }
-.panel-close { flex: none; margin-top: -8px; }
+/* Red and small, as far from the top edge as from the right one (30/12/2026); a finger has 44 px. */
+.panel-head .panel-close {
+  --face: var(--close); --side: var(--close-side);
+  position: relative; flex: none; gap: 6px; min-height: 32px; margin-top: calc(var(--side-room) - var(--top-room)); padding: 0 12px;
+  border-radius: var(--radius-small); box-shadow: 0 3px 0 var(--side); font-size: 13px;
+}
+.panel-head .panel-close:is(:hover, [data-preview="hover"]) { --face: var(--close-hover); }
+.panel-close::after { content: ''; position: absolute; inset: -6px; }
 .panel-body { margin-top: 10px; }
-.panel-body > p { max-width: 68ch; color: var(--secondary); overflow-wrap: anywhere; }
-.panel-body > p + p { margin-top: 8px; }
-.panel-body > .panel-result { color: var(--paper); font-size: 17px; line-height: 1.5; }
+.panel-page { display: contents; }
+.panel-page > p { max-width: 68ch; margin-top: 8px; color: var(--secondary); overflow-wrap: anywhere; }
+.panel-page > .panel-result { margin-top: 0; color: var(--paper); font-size: 17px; line-height: 1.5; }
+.panel-nav { display: none; }
 .panel-figure { margin-block: 14px; }
 .panel-drawing { display: grid; place-items: center; min-height: 0; overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--well); }
 .panel-drawing:has(.scene) { aspect-ratio: 16 / 9; }
+/* Its earlier address: the panel stays in view above the keys. */
+#riproducibilita { scroll-margin-top: calc(100svh - 200px); }
 .panel-drawing:has(.rm-grid) { padding: 14px 10px; }
 .panel-drawing:has(.rm-chart) { padding: 10px; }
 .panel-figure figcaption { margin-top: 8px; color: var(--muted); font: 13px/1.5 var(--sans); }
@@ -70,7 +80,7 @@
   .tile-body { padding: 8px 16px; }
   .tile-body h2 { font-size: 20px; }
   .tile-meta { font-size: 13px; }
-  .result-panel { padding: 20px 24px; }
+  .result-panel { --side-room: 24px; --top-room: 20px; }
   .panel-head h2 { font-size: 28px; }
 }
 @media (min-width: 600px) and (max-width: 1199px) and (min-height: 1100px) { .tile-scene { flex-basis: 36%; } }
@@ -81,7 +91,48 @@
   /* The figure stands beside the text, which keeps its measure. */
   .panel-body { display: grid; grid-template-columns: minmax(0, 68ch) minmax(0, 1fr); column-gap: 36px; }
   .panel-body > * { grid-column: 1; }
-  .panel-body > .panel-figure { grid-area: 1 / 2 / span 5; margin: 4px 0 0; }
+  .panel-page > .panel-figure { grid-area: 1 / 2 / span 5; margin: 4px 0 0; }
+  .panel-page > .detail-links { order: 1; }
+}
+/* An open result is never taller than the window under the header. On a laptop the words take a wider column. */
+@media (min-width: 1000px) and (max-height: 760px) {
+  .result-panel { --side-room: 20px; --top-room: 12px; }
+  .panel-head h2 { font-size: 24px; }
+  .panel-head .tile-meta { margin-top: 0; }
+  .panel-body { grid-template-columns: minmax(0, 88ch) minmax(300px, 1fr); column-gap: 28px; margin-top: 6px; font-size: 15px; line-height: 1.5; }
+  .panel-page > p { max-width: none; margin-top: 6px; }
+  .panel-page > .panel-result { font-size: 16px; line-height: 1.45; }
+  .panel-page > .detail-source { margin-block: 2px 0; }
+  .detail-source a { padding-block: 6px; }
+  .detail-links { margin: 10px 0 2px; }
+}
+@media (min-width: 1000px) and (max-height: 620px) {
+  .panel-body { font-size: 14px; line-height: 1.45; }
+  .panel-page > .panel-result { font-size: 15px; }
+}
+/* On an upright tablet the figure gives way. */
+@media (min-width: 600px) and (max-width: 999px) and (min-height: 901px) {
+  .panel-drawing:has(.scene) { max-width: 440px; }
+}
+/* On a phone, and in a small window, the three parts are pages side by side. */
+@media (max-width: 599px), (max-width: 999px) and (min-height: 600px) and (max-height: 900px) {
+  .result-panel { --side-room: 14px; --top-room: 12px; scroll-margin-top: -6px; }
+  .result-panel:is(:target, :has(:target)) { display: flex; flex-direction: column; max-height: max(var(--room) - 12px, 540px); }
+  .panel-head h2 { font-size: 22px; }
+  .panel-head .tile-meta { margin-top: 2px; }
+  .panel-nav { display: flex; gap: 4px; margin-top: 6px; border-bottom: 1px solid var(--rule); }
+  .panel-nav[hidden] { display: none; }
+  .panel-nav button { min-height: 44px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--secondary); font: 15px/1 var(--sans); cursor: pointer; }
+  .panel-nav button[aria-current] { border-color: var(--accent); color: var(--paper); font-weight: 600; }
+  .panel-body { display: grid; grid: minmax(0, 1fr) / auto-flow 100%; gap: 20px; min-height: 0; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; font-size: 15px; line-height: 1.5; }
+  .panel-body::-webkit-scrollbar { display: none; }
+  .panel-page { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; scroll-snap-align: start; }
+  .panel-page > p { margin-top: 0; }
+  .panel-page > .panel-result { font-size: 16px; line-height: 1.45; }
+  .panel-page > .panel-figure { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 120px; margin: 10px 0 0; }
+  .panel-drawing { flex: 0 1 auto; }
+  .panel-page > .detail-source { margin-block: 6px 0; }
+  .panel-figure figcaption { font-size: 12.5px; line-height: 1.4; }
 }
 @media (min-width: 1200px) {
   /* The board takes the screen between the breadcrumb and the footer; its rows are the scenes, which share what is
@@ -93,9 +144,10 @@
   .result-tiles { display: contents; }
   .research-top, .result-tile { display: grid; grid-template-rows: subgrid; grid-row: span 2; }
   :is(.research-top, .result-tile):nth-child(-n+2) { margin-bottom: 18px; }
+  /* The islet fills its place, a little left of the middle, and the title covers its lowest tip. */
   .research-top { display: flex; flex-direction: column; margin: 0 0 18px; }
-  .research-top img { display: block; flex: 1 1 0; width: 100%; min-height: 110px; object-fit: contain; object-position: 0 50%; animation: drift 7s ease-in-out infinite alternate; }
-  .research-top > div { padding-top: 14px; }
+  .research-top img { display: block; flex: 1 1 0; position: relative; left: -18px; width: 100%; min-height: 110px; margin: 2px 0 -24px; object-fit: contain; object-position: 50% 100%; pointer-events: none; animation: drift 7s ease-in-out infinite alternate; }
+  .research-top h1 { position: relative; z-index: 1; padding-top: 6px; font-size: min(36px, 2.55vw); }
   .tile-scene { container-type: size; place-items: center; border-bottom: 1px solid var(--rule); }
   .tile-scene .scene { width: min(100cqw, 100cqh * 16 / 9); }
   .tile-body { justify-content: flex-start; gap: 3px; padding: 12px 18px 13px; }
@@ -106,17 +158,16 @@
 /* A laptop's short screen: the same board, a little tighter. */
 @media (min-width: 1200px) and (max-height: 800px) {
   .research-board { grid-template-rows: minmax(94px, 1fr) auto minmax(94px, 1fr) auto; }
-  .research-top img { min-height: 94px; }
+  .research-top img { min-height: 94px; margin: -6px 0 -16px; }
   :is(.research-top, .result-tile):nth-child(-n+2) { margin-bottom: 12px; }
-  .research-top h1 { font-size: 32px; }
-  .research-top > div { padding-top: 6px; }
+  .research-top h1 { padding-top: 0; font-size: min(32px, 2.55vw); }
   .research-top .detail-lead { font-size: 15px; line-height: 1.4; }
   .tile-body { gap: 1px; padding: 7px 14px 8px; }
   .tile-body h2 { font-size: 20px; }
   .tile-text { font-size: 14px; line-height: 1.4; }
 }
 @keyframes drift { from { translate: 0 -3px; } to { translate: 0 3px; } }
-@media print { .result-panel { display: block; break-inside: avoid; } .panel-close, .tile-more { display: none; } }
+@media print { .result-panel { display: block; break-inside: avoid; } .panel-body, .panel-page { display: block; } .panel-close, .tile-more { display: none; } }
 
 /* The two figures of Ringmin (src/partials/ringmin.mjs): the certified configurations and the chart. */
 .rm-grid { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px 4px; width: 100%; }
@@ -137,7 +188,7 @@
 .rm-trend { fill: none; stroke: var(--stroke); stroke-width: 1; opacity: .45; }
 .rm-dot { fill: var(--stroke); stroke: var(--stroke); stroke-width: 1.2; }
 .rm-dot.rm-open { fill: var(--well); }
-@media (max-width: 599px) { .rm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; } }
+@media (max-width: 599px) { .rm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .rm-cell svg { width: auto; max-width: 100%; height: clamp(40px, 8svh, 76px); } }
 @media (min-width: 600px) { .rm-cell { font-size: 13px; } .panel-drawing > .rm-grid { max-width: 640px; } .panel-drawing > .rm-chart { max-width: 440px; } }
 @media (forced-colors: active) {
   .rm-circle, .rm-floating, .rm-centre, .rm-arc, .rm-axis, .rm-grid-line, .rm-trend, .rm-dot { stroke: CanvasText; }

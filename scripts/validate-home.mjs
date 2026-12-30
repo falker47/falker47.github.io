@@ -205,7 +205,7 @@ function checkResearch(source) {
   const markup = panel(source, 'research');
   checkTiles(markup, 'Research', 2);
   // V5: the papers are project cards in a rail, like Software and Modding: the scene as the cover,
-  // the title, the field and the arXiv number in the card's meta line, the result as the summary. The published OEIS contributions follow as the same cards.
+  // the title, the field and the arXiv number in the card's meta line, the result in three lines (its `…Card` text) as the summary. The published OEIS contributions follow as the same cards.
   assert.match(markup, /<div class="rail rail-papers">\s*<ul class="rail-track">\s*<li class="card paper-card">/, 'The papers sit in a rail');
   assert.ok(!/paper-cards|paper-highlight|card-label|<article/.test(markup), 'No separate paper layout');
   const papers = [...markup.matchAll(/<li class="card paper-card">([^]*?)<\/li>/g)].map(match => match[1]);
@@ -213,12 +213,12 @@ function checkResearch(source) {
   assert.equal(papers.length, items.length);
   for (const [index, card] of papers.entries()) {
     const paper = items[index];
-    const [kind, source] = paper.arxiv ? [paper.field.it, `arXiv ${paper.arxiv}`] : [italianCopy.oeisKind + ' (On-Line Encyclopedia of Integer Sequences)', paper.id];
+    const [kind, source] = paper.arxiv ? [paper.field.it, `arXiv ${paper.arxiv}`] : [italianCopy.oeisKind, paper.id];
     assert.match(card, /^<div class="card-cover"><img /, source + ' drawing as the cover');
     assert.equal(text(card.match(/<span class="card-kind">([^]*?)<\/span>(?=<span class="card-stack">)/)[1]), kind);
     assert.equal(text(card.match(/<span class="card-stack">([^]*?)<\/span><\/p>/)[1]), source);
     assert.equal(text(card.match(/<h4>([^]*?)<\/h4>/)[1]), paper.heading.it);
-    assert.equal(text(card.match(/<p class="card-summary">([^]*?)<\/p>/)[1]), paper.highlight.it);
+    assert.equal(text(card.match(/<p class="card-summary">([^]*?)<\/p>/)[1]), italianCopy[(paper.arxiv ? 'paper' : 'sequence') + paper.id + 'Card']);
     // The code of a paper that keeps its programs on arXiv is linked from the research page only.
     assert.deepEqual(hrefs(card), [paper.url, ...(paper.repository.startsWith('https://github.com/') ? [paper.repository] : [])]);
     checkCard(card.match(/<p class="card-links">([^]*?)<\/p>/)[1], source);
@@ -241,10 +241,12 @@ function checkResearch(source) {
   assert.ok(source.includes(`<span class="teaser-oeis"> · ${research.sequences.length} OEIS</span>`), 'The line of the closed section counts them too');
 }
 
+const monthYear = (date, lang) => new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date + '-15'));
+
 function checkLessons(source) {
   const markup = panel(source, 'teaching');
   // 29/12/2026: like the other places. The title and the text, the ratings of the portals as the counts, the way to the
-  // lessons, then the students' reviews, each in its bubble.
+  // lessons, then the students' reviews in a rail, each in its bubble with the mark of its portal, and a dot every four.
   checkTiles(markup, 'Lessons', 2);
   const ratings = [...markup.matchAll(/<a class="result" href="([^"]+)">([^]*?)<\/a>/g)];
   assert.deepEqual(ratings.map(match => decode(match[1])), tutoring.ratings.map(rating => rating.url));
@@ -260,11 +262,12 @@ function checkLessons(source) {
   assert.equal(text(intro[1]), 'Lezioni di matematica e fisica');
   assert.match(text(intro[2]), /^La passione per la scienza mi ha portato a volerla anche insegnare, e dal 2023 seguo studenti/);
   assert.match(markup, new RegExp('<a class="primary-cta" href="' + tutoring.portal + '"><span data-i18n="lessonsCta">Scopri le lezioni</span><svg class="icon"[^>]*><use href="#icon-arrow-right"/>'), 'CTA');
-  const reviews = markup.match(/<ul class="praise" aria-label="([^"]+)" data-label="reviewsLabel">([^]*?)<\/ul>/);
+  const reviews = markup.match(/<div class="rail rail-praise">\s*<ul class="rail-track" aria-label="([^"]+)" data-label="reviewsLabel">([^]*?)<\/ul>\s*<p class="rail-steps">[^]*?<\/p><p class="reviews-bar" aria-hidden="true">([^]*?)<\/p>/);
   assert.ok(reviews && decode(reviews[1]) === italianCopy.reviewsLabel, 'The reviews close the tab');
-  assert.deepEqual([...reviews[2].matchAll(/<li><blockquote lang="it"><p>([^<]+)<\/p><\/blockquote><p class="review-by"><strong>([^<]+)<\/strong>/g)].map(([, quote, name]) => [decode(quote), decode(name)]),
-    tutoring.reviews.map(review => [review.text, review.name]), 'One bubble per review');
-  const order = ['lessons-title', 'results-row picker-head rating-head', 'primary-cta', 'praise'].map(name => markup.indexOf('class="' + name));
+  assert.deepEqual([...reviews[2].matchAll(/<li><blockquote lang="it"><p>([^<]+)<\/p><\/blockquote><p class="review-by"><strong>([^<]+)<\/strong>(?: · <span data-text-key="\d+">([^<]+)<\/span>)?<img src="\/assets\/images\/(\w+)\.png" alt="(\w+)"/g)].map(([, quote, name, when, logo, source]) => [decode(quote), decode(name), when ?? null, logo, source]),
+    tutoring.reviews.map(review => [review.text, review.name, review.date ? monthYear(review.date, 'it') : null, review.source.toLowerCase(), review.source]), 'One bubble per review');
+  assert.equal(reviews[3], '<i class="on"></i>' + '<i></i>'.repeat(Math.ceil(tutoring.reviews.length / 4) - 1), 'One dot every four reviews');
+  const order = ['lessons-title', 'results-row picker-head rating-head', 'primary-cta', 'rail rail-praise'].map(name => markup.indexOf('class="' + name));
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'Text, ratings, action, reviews');
 }
 
@@ -313,17 +316,17 @@ function checkAbout(source) {
   assert.deepEqual(figures(lessons.more), [['#panel-teaching', formatScore(rating.score, 'it') + ' ' + italianCopy.ratingOutOf,
     italianCopy[rating.count === 1 ? 'ratingReviewsOne' : 'ratingReviewsOther'].replace('{count}', rating.count), 'tutoring', 'zaino']], 'Facts from data');
   assert.deepEqual([studies, path, work].map(row => figures(row.more).length), [0, 0, 0], 'Facts from data');
-  // The students' reviews from the data, quoted in Italian: each excerpt signed with the student's name, month
+  // The students' reviews that have a shorter excerpt for this strip, quoted in Italian: each signed with the student's name, month
   // and year in the reader's language, a dot for each and the portal.
+  const excerpts = tutoring.reviews.filter(review => review.short);
   const strip = lessons.more.match(/^<div class="reviews" role="group" aria-label="([^"]+)" data-label="reviewsLabel"><div class="reviews-head">[^]*?<span class="reviews-stars" aria-hidden="true">((?:<svg class="icon"[^>]*><use href="#icon-star"\/><\/svg>){5})<\/span><\/div><ul class="reviews-track" tabindex="0">([^]*?)<\/ul><p class="reviews-foot"><span class="reviews-bar" aria-hidden="true">([^]*?)<\/span><img src="\/assets\/images\/letuelezioni\.png"[^>]*><span>([^<]+)<\/span><\/p><\/div>$/);
-  assert.ok(strip && decode(strip[1]) === italianCopy.reviewsLabel && strip[5] === tutoring.reviews[0].source, 'The reviews follow the lessons');
-  const monthYear = (date, lang) => new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date + '-15'));
+  assert.ok(strip && decode(strip[1]) === italianCopy.reviewsLabel && excerpts.every(review => review.source === strip[5]), 'The reviews follow the lessons');
   // The build moves the English month into the page catalogue (data-text-key).
   const english = JSON.parse(source.match(/<script type="application\/json" id="catalogue-en">([^]*?)<\/script>/)[1]);
   assert.deepEqual([...strip[3].matchAll(/<li class="review"><blockquote lang="it"><p>([^<]+)<\/p><\/blockquote><p class="review-by"><strong>([^<]+)<\/strong> · <span data-text-key="(\d+)">([^<]+)<\/span><\/p><\/li>/g)]
     .map(([, quote, name, key, when]) => [decode(quote), decode(name), decode(when), english[key] ?? english.text?.[key] ?? null]),
-    tutoring.reviews.map(review => [review.text, review.name, monthYear(review.date, 'it'), monthYear(review.date, 'en')]), 'Reviews from data');
-  assert.equal(strip[4], '<i class="on"></i>' + '<i></i>'.repeat(tutoring.reviews.length - 1), 'One dot per review');
+    excerpts.map(review => [review.short, review.name, monthYear(review.date, 'it'), monthYear(review.date, 'en')]), 'Reviews from data');
+  assert.equal(strip[4], '<i class="on"></i>' + '<i></i>'.repeat(excerpts.length - 1), 'One dot per review');
   // The certificates stand in a ring on the stage of their islet, the first in front; beside the words, their
   // count and the button that enlarges the one in front.
   assert.match(path.figure, new RegExp('<div class="islet-float islet-on"><section class="credentials" id="certificazioni" aria-labelledby="credentials-title">[^]*?<ul class="deck-ring" style="--all:' + certificates.length + '"'), 'The certificates stand on their islet');

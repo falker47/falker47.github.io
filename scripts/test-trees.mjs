@@ -100,5 +100,6 @@ test('the I3322 scene has two laboratories with three measurements and two outco
   assert.equal([...scene.matchAll(/<circle cx="-34" cy="[-\d.]+" r="3.7"/g)].length, 2, 'two lamps');
   assert.equal([...scene.matchAll(/<use href="#lab-3322"/g)].length, 1, 'the second laboratory mirrors the first');
   const paper = research.papers.find(item => item.id === 'I3322');
-  for (const lang of ['it', 'en']) assert.match(paper.line[lang], /\b7\b.*\b12\b/);
+  assert.match(paper.title, /up to local dimension eleven is 1\/4$/);
+  for (const [lang, numbers] of [['it', /1\/4 fino a dimensione locale undici .* almeno dodici/], ['en', /1\/4 up to local dimension eleven .* at least twelve/]]) assert.match(paper.line[lang], numbers);
 });
