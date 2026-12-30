@@ -7,9 +7,10 @@ import tutoring from '../../../data/tutoring.json' with { type: 'json' };
 import { html, raw } from '../../lib/html.mjs';
 import { img } from '../../lib/media.mjs';
 import { aggregateRating, formatScore } from '../../lib/rating.mjs';
-import { actionLink, label, localized, newTab, oeisKind, primaryCta } from '../../partials/components.mjs';
-import { brand, icon } from '../../partials/icons.mjs';
+import { actionLink, label, localized, newTab, primaryCta } from '../../partials/components.mjs';
+import { brand, brandFor, icon } from '../../partials/icons.mjs';
 import { sceneFile, sceneKeys } from '../../partials/scenes.mjs';
+import { results } from '../research.mjs';
 import { reviewQuote } from './about.mjs';
 
 // "I miei progetti": every project lives here. All groups are rendered at build
@@ -113,26 +114,23 @@ function nexusTotal(t) {
 }
 
 // V5: a paper is a project card: its scene as the cover, its field and the arXiv number in the meta
-// line, the result in the words of a summary as long as the others, arXiv and GitHub at the foot. A published OEIS contribution is the
-// same card with its sequence number.
-function resultCard(ctx, item, { key, kind, source, platform }) {
-  const { t, copy } = ctx, alt = sceneKeys[item.id];
-  // The code has its button when it is on GitHub; the programs of a paper that keeps them on arXiv are on its page.
-  const links = [actionLink(item.url, platform, { title: source })];
-  if (item.repository.startsWith('https://github.com/')) links.push(actionLink(item.repository, 'GitHub', { title: source, compact: true }));
+// line, the result in the words of a summary as long as the others. A published OEIS contribution is the same card with its
+// sequence number. The first key opens the result on /research/ (30/12/2026), then the marks of arXiv or the OEIS and GitHub.
+function resultCard({ t, copy }, item) {
+  const { source } = item, alt = sceneKeys[item.id];
+  const links = [actionLink('/research/#' + item.anchor, label(t, 'panelDetails'), { title: source }), actionLink(item.url, item.arxiv ? 'arXiv' : 'OEIS', { title: source, compact: true })];
+  // The code has its button when it is on GitHub; the programs of a paper that keeps them on arXiv are in its panel.
+  if (brandFor(item.repository) === 'github') links.push(actionLink(item.repository, 'GitHub', { title: source, compact: true }));
   return html`<li class="card paper-card"><div class="card-cover"><img loading="lazy" src="${sceneFile(item.id)}" width="320" height="180" alt="${copy.it[alt]}" data-alt-it="${copy.it[alt]}" data-alt-en="${copy.en[alt]}" decoding="async"></div>
-<div class="card-body"><h4>${label(t, key + item.id + 'Title')}</h4>
-<p class="card-meta"><span class="card-kind">${kind}</span><span class="card-stack">${source}</span></p>
-<p class="card-summary">${label(t, key + item.id + 'Card')}</p>
+<div class="card-body"><h4>${label(t, item.home + 'Title')}</h4>
+<p class="card-meta"><span class="card-kind">${item.kind(t, true)}</span><span class="card-stack">${source}</span></p>
+<p class="card-summary">${label(t, item.home + 'Card')}</p>
 <p class="card-links">${join(links)}</p></div></li>`;
 }
 
-const paperCard = (ctx, paper) => resultCard(ctx, paper, { key: 'paper', platform: 'arXiv', kind: localized(paper.field), source: 'arXiv ' + paper.arxiv });
-const sequenceCard = (ctx, sequence) => resultCard(ctx, sequence, { key: 'sequence', platform: 'OEIS', kind: oeisKind(ctx.t, true), source: sequence.id });
-
 // Before the rail, how many papers and how many OEIS contributions, counted from data/research.json. The first key opens
 // the research page; the second opens there the contribution, while it is the only one.
-export const sequencesHref = '/research/' + (research.sequences.length === 1 ? '#oeis-' + research.sequences[0].id.toLowerCase() : '');
+export const sequencesHref = '/research/' + (research.sequences.length === 1 ? '#' + results.find(item => !item.arxiv).anchor : '');
 function researchCounts(t) {
   const key = (href, mark, value, text) => html`<a class="result" href="${href}">${brand(mark)}<span class="result-body"><strong class="result-value">${value}</strong><span class="result-label">${label(t, text)}</span></span><span class="result-arrow" aria-hidden="true">→</span></a>`;
   return html`<div class="results-row picker-head research-head">${raw(key('/research/', 'arxivmark', research.papers.length, 'papersLabel'))}${raw(key(sequencesHref, 'oeis', research.sequences.length, research.sequences.length === 1 ? 'sequencesLabelOne' : 'sequencesLabelOther'))}</div>`;
@@ -188,7 +186,7 @@ ${raw(body)}
 ${raw(panel('software', 'softwareTitle', 'softwareIntro', picker(ctx, 'software', categories, 'softwareCategories', projectCard)))}
 ${raw(panel('modding', 'moddingTitle', 'moddingIntro', picker(ctx, 'modding', modGroups, 'moddingCategories', modCard, ' rail-mods', nexusTotal(t))))}
 ${raw(panel('research', 'researchTitle', 'researchIntro', html`${raw(researchCounts(t))}
-${raw(rail(copy, [...research.papers.map(paper => paperCard(ctx, paper)), ...research.sequences.map(sequence => sequenceCard(ctx, sequence))], ' rail-papers'))}
+${raw(rail(copy, results.map(item => resultCard(ctx, item)), ' rail-papers'))}
 <p class="research-foot">${label(t, 'researchAlso')} ${raw(actionLink(power, 'Power-Ringmin'))} <span aria-hidden="true">·</span> ${raw(actionLink(research.zenodo.url, 'Zenodo'))}</p>`))}
 ${raw(panel('teaching', 'teachingTitle', 'lessonsText', html`<div class="results-row picker-head rating-head">${join(ratings.map(rating => ratingKey(ctx, rating)))}
 ${raw(primaryCta(t, 'lessonsCta', tutoring.portal))}</div>

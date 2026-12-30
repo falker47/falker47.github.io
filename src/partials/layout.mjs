@@ -26,7 +26,7 @@ ${linked.includes('="new-tab"') ? raw(html`<span id="new-tab" hidden data-i18n="
   const keys = new Set(Array.from(content.matchAll(/\bdata-(?:i18n|label|meta-i18n)="([^"]+)"/g), match => match[1]));
   const scripts = [];
   if (/\bdata-(?:alt|text)-it="/.test(content)) scripts.push('/scripts/catalogue.js');
-  scripts.push('/scripts/i18n.js', '/scripts/components.js', '/scripts/animated-disclosures.js');
+  scripts.push(...route.scripts ?? [], '/scripts/i18n.js', '/scripts/components.js', '/scripts/animated-disclosures.js');
   if (route.qaScript) scripts.push(route.qaScript);
   if (route.path === '/') scripts.push('/scripts/nexus-downloads.mjs');
   const translations = {};

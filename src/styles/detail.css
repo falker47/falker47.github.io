@@ -82,9 +82,6 @@
   display: flex; align-items: center; gap: 8px; color: var(--muted); font: var(--label)/1.5 var(--sans);
 }
 .detail-meta .icon { width: 16px; height: 16px; }
-.detail-source { margin-block: 8px 4px; }
-.detail-source a { display: inline-block; padding-block: 10px; color: var(--blue); line-height: 1.5; text-decoration-color: var(--stroke); }
-.detail-source a:is(:hover, [data-preview="hover"]) { color: var(--paper); }
 
 @media (min-width: 600px) {
   .detail-top { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 28px; padding: 18px; }

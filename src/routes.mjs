@@ -32,7 +32,7 @@ function detailRoute(page) {
   const titleKey = 'title.' + page.path;
   return {
     path: page.path, titleKey, title: it[titleKey], headingKey: page.titleKey, descriptionKey: page.descriptionKey,
-    styles: page.styles ?? ['/styles/detail.css'], image: page.image, imageCard: page.imageCard, render: page.render, accent: page.accent,
+    styles: page.styles ?? ['/styles/detail.css'], scripts: page.scripts, image: page.image, imageCard: page.imageCard, render: page.render, accent: page.accent,
     graph: pageGraph(page.path, { type: page.type, name: it[page.titleKey], descriptionKey: page.descriptionKey, entities: page.entities }),
   };
 }
@@ -42,7 +42,7 @@ export const routes = [
     path: '/',
     title: it['title./'],
     descriptionKey: 'intro',
-    styles: ['/styles/home.css', '/styles/sections.css', '/styles/about.css'],
+    styles: ['/styles/home.css', '/styles/sections.css', '/styles/about.css'], scripts: ['/scripts/about.js'],
     image: '/assets/images/maurizio-falconi-native.webp',
     graph,
     render,

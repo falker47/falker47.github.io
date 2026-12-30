@@ -10,7 +10,7 @@ import { icon, iconNames } from '../partials/icons.mjs';
 export const styleguide = {
   path: '/styleguide/', title: 'Components · Styleguide', noindex: true,
   descriptionKey: 'guideDescription', image: '/assets/images/falkerlogo.png',
-  styles: ['/styles/detail.css', '/styleguide/guide.css'], qaScript: '/styleguide/guide.js', render,
+  styles: ['/styles/detail.css', '/styleguide/guide.css'], scripts: ['/scripts/about.js'], qaScript: '/styleguide/guide.js', render,
 };
 
 

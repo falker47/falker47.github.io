@@ -233,6 +233,11 @@ async function checkPickers(page) {
     return { seen: seen.length, rows: new Set(seen.map(item => Math.round(item.getBoundingClientRect().top))).size, dots: dots.length, all: Math.round(track.scrollWidth / track.clientWidth), whole: [...track.querySelectorAll('blockquote')].every(quote => { const bubble = quote.getBoundingClientRect(), words = quote.firstElementChild.getBoundingClientRect(); return words.top >= bubble.top && words.bottom <= bubble.bottom; }) };
   });
   assert.deepEqual(pages, { seen: 4, rows: 2, dots: Math.ceil(tutoring.reviews.length / 4), all: Math.ceil(tutoring.reviews.length / 4), whole: true }, 'The reviews stand two by two');
+  // Their arrows are small keys (30/12/2026) with a target of 48 px around them.
+  if (page.viewportSize().width >= 600) assert.deepEqual(await praise.locator('.rail-step').last().evaluate(node => {
+    const { width, height } = node.getBoundingClientRect(), target = getComputedStyle(node, '::after');
+    return [width, height, parseFloat(target.width), parseFloat(target.height)];
+  }), [34, 30, 48, 48], 'The arrows of the reviews');
   await page.locator('#tab-software').click();
 }
 
@@ -619,9 +624,9 @@ async function home(page, origin, lang) {
   await checkLiveNexus(page, origin, lang);
 }
 
-// Research: the tiles fill their rows, each opening its own panel under the header; one panel at a time, closed
-// by its link or by the browser's back, with the earlier addresses still working. It is all links and CSS,
-// so it works without scripts too.
+// Research: the tiles fill their rows, each opening its own panel in place of them; one panel at a time, whole on the
+// screen, closed by its link or by the browser's back, with the earlier addresses still working. It is all links and
+// CSS, so it works without scripts too; with scripts the tile grows into its panel and three names change its text.
 async function researchPage(page, origin, lang) {
   // The check of the menu ends with a click on the page, which may have opened a tile.
   await page.goto('about:blank');
@@ -650,8 +655,12 @@ async function researchPage(page, origin, lang) {
     assert.ok(top >= 64 && bottom <= page.viewportSize().height, id + ': its title is in view under the header (' + Math.round(top) + ' px)');
     const drawing = await page.locator('#' + id + ' .panel-drawing').evaluate(node => { const { width, height } = node.firstElementChild.getBoundingClientRect(); return { width, height }; });
     assert.ok(drawing.width > 200 && drawing.height > 100, id + ': its figure is drawn');
+    assert.equal(await page.locator('.result-tiles').isVisible(), false, 'The panel takes the place of the tiles');
+    assert.equal(await active(page.locator('#' + id + '-title')), true, id + ': the focus is on its title');
+    await resultParts(page, id);
     await page.locator('#' + id + ' .panel-close').click();
     assert.deepEqual(await open(), [], 'The link closes the panel');
+    assert.equal(await active(links.nth(index)), true, 'and the focus goes back to its tile');
     assert.ok(await page.locator('.result-tile').first().evaluate(node => node.getBoundingClientRect().top) >= 64, 'and goes back to the tiles');
   }
   await links.first().focus();
@@ -663,6 +672,9 @@ async function researchPage(page, origin, lang) {
     await page.goto('about:blank'); // else only the fragment changes, with no new load
     await visit(page, origin, '/research/' + hash, lang);
     assert.deepEqual(await open(), [id], hash + ' opens its result');
+    assert.equal(await page.locator('.result-tiles').isVisible(), false, hash + ': in place of the tiles');
+    await page.locator('#' + id + ' .panel-close').click();
+    assert.equal(await active(page.locator('.result-tile a[href="#' + id + '"]')), true, hash + ': and closes on its tile');
   }
   const context = await page.context().browser().newContext({ viewport: page.viewportSize(), javaScriptEnabled: false, serviceWorkers: 'block' });
   try {
@@ -670,7 +682,60 @@ async function researchPage(page, origin, lang) {
     await still.goto(origin + '/research/');
     await still.locator('.result-tile h2 a').nth(2).click();
     assert.deepEqual(await still.locator('.result-panel:visible').count(), 1, 'A result opens without scripts');
+    assert.equal(await still.locator('.result-panel:visible .panel-page > p:visible').count(), 4, 'with all its texts');
   } finally { await context.close(); }
+}
+
+// With motion the card, its title and its picture travel to the panel and back; a second click on the way does no harm.
+async function checkResultMotion(browser, origin, viewport) {
+  const moving = await browser.newContext({ viewport, reducedMotion: 'no-preference', serviceWorkers: 'block' });
+  try {
+    const live = await moving.newPage(), errors = [];
+    live.on('pageerror', error => errors.push(error.message));
+    await live.goto(origin + '/research/');
+    await live.evaluate(() => {
+      const start = document.startViewTransition.bind(document);
+      window.flights = [];
+      document.startViewTransition = change => {
+        const flight = start(change);
+        window.flights.push(flight.ready.then(() => [...new Set(document.getAnimations().map(item => item.effect.pseudoElement).filter(name => name?.startsWith('::view-transition-group(')))].sort()));
+        return flight;
+      };
+    });
+    const travellers = ['result', 'result-scene', 'result-title', 'root'].map(name => '::view-transition-group(' + name + ')').sort();
+    for (const [step, selector, count] of [[0, '.result-tile h2 a', 1], [1, '.result-panel:visible .panel-close', 0]]) {
+      await live.locator(selector).first().click({ clickCount: 2, delay: 20 });
+      await live.waitForFunction(count => document.querySelectorAll('.result-panel:is(:target, :has(:target))').length === count, count);
+      assert.deepEqual(await live.evaluate(step => window.flights[step], step), travellers, 'What travels');
+      await live.waitForFunction(() => !document.getAnimations().some(item => item.effect.pseudoElement?.startsWith('::view-transition')));
+      assert.equal(await live.locator('.result-panel:visible').count(), count);
+    }
+    assert.deepEqual(errors, [], 'The movement raises no error');
+  } finally { await moving.close(); }
+}
+
+// The three parts of an open result: their names change the text (or, on a small screen, bring in its page), while the
+// figure from 600 px and the keys always stay; everything is whole on the screen.
+async function resultParts(page, id) {
+  const panel = page.locator('#' + id), names = panel.locator('.panel-nav button');
+  assert.equal(await names.count(), 3);
+  for (const index of [1, 2, 0]) {
+    await names.nth(index).click();
+    await page.waitForFunction(([id, index]) => document.querySelector('#' + id + ' .panel-body').dataset.page === String(index), [id, index]);
+    assert.equal(await names.nth(index).getAttribute('aria-current'), 'true');
+    const seen = await panel.evaluate(node => {
+      const box = node.getBoundingClientRect(), inside = item => { const { left, right, top, bottom } = item.getBoundingClientRect(); return left >= box.left && right <= box.right && top >= box.top && bottom <= box.bottom && bottom <= innerHeight; };
+      return {
+        texts: [...node.querySelectorAll('.panel-page')].map(item => item.querySelector('p')).map(item => item.checkVisibility({ visibilityProperty: true }) && inside(item)),
+        figure: inside(node.querySelector('.panel-drawing')), keys: [...node.querySelectorAll('.detail-link')].every(inside),
+        named: [...node.querySelectorAll('.detail-link')].every(item => item.textContent.trim().length > 2),
+        rows: new Set([...node.querySelectorAll('.detail-links > a')].map(item => item.getBoundingClientRect()).map(({ top, bottom }) => Math.round((top + bottom) / 2))).size,
+      };
+    });
+    assert.deepEqual(seen.texts, [0, 1, 2].map(item => item === index), id + ': one text at a time, whole');
+    if (page.viewportSize().width >= 600 || index === 0) assert.ok(seen.figure, id + ': its figure stays');
+    assert.ok(seen.keys && seen.named && seen.rows === 1, id + ': its keys stay in view, in one row');
+  }
 }
 
 async function guide(page) {
@@ -729,7 +794,10 @@ await withBrowser(async (browser, origin) => {
           if (viewport.width >= 600) await checkReviewsMotion(browser, origin, viewport);
           if (viewport.width < 600) await checkOpening(browser, origin, { width: 390, height: 664 });
         }
-      } else if (route === '/research/') await researchPage(page, origin, lang);
+      } else if (route === '/research/') {
+        await researchPage(page, origin, lang);
+        if (lang === 'it') await checkResultMotion(browser, origin, viewport);
+      }
       else if (route === '/styleguide/') await guide(page);
       verifyNetwork();
       assert.deepEqual(errors, []);

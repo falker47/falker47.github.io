@@ -220,8 +220,8 @@ function checkResearch(source) {
     assert.equal(text(card.match(/<span class="card-stack">([^]*?)<\/span><\/p>/)[1]), source);
     assert.equal(text(card.match(/<h4>([^]*?)<\/h4>/)[1]), paper.heading.it);
     assert.equal(text(card.match(/<p class="card-summary">([^]*?)<\/p>/)[1]), italianCopy[(paper.arxiv ? 'paper' : 'sequence') + paper.id + 'Card']);
-    // The code of a paper that keeps its programs on arXiv is linked from the research page only.
-    assert.deepEqual(hrefs(card), [paper.url, ...(paper.repository.startsWith('https://github.com/') ? [paper.repository] : [])]);
+    // The first key opens the result on /research/. The code of a paper that keeps its programs on arXiv is linked there only.
+    assert.deepEqual(hrefs(card), ['/research/#' + (paper.arxiv ? 'paper-' : 'oeis-') + paper.id.toLowerCase(), paper.url, ...(paper.repository.startsWith('https://github.com/') ? [paper.repository] : [])]);
     checkCard(card.match(/<p class="card-links">([^]*?)<\/p>/)[1], source);
     const picture = tags(card).find(node => node.name === 'img').attrs;
     assert.deepEqual([picture.src, picture.loading, decode(picture.alt)], [sceneFile(paper.id), 'lazy', italianCopy[sceneKeys[paper.id]]], source + ' describes its scene');

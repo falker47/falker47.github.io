@@ -123,6 +123,8 @@ await withBrowser(async (browser, origin) => {
   const longByNature = new Map([
     ['/projects/social-viewer/privacy/', { when: () => true, inView: '.policy-editions a' }],
     ['/uses/', { when: viewport => viewport.width < 600, inView: '.detail-pick a' }],
+    // An open result fills a phone down to its keys, all of them in view, the footer under them.
+    ...resultStates.map(path => [path, { when: viewport => viewport.width < 600, inView: '.panel-close, .panel-nav button, .result-panel .detail-links a', all: true }]),
   ]);
   const tester = '/projects/social-viewer/test/';
   const firstScreens = [...routes.filter(route => !route.stub && route.path !== '/styleguide/').map(route => route.path),
@@ -132,27 +134,31 @@ await withBrowser(async (browser, origin) => {
     try {
       const network = await isolateNetwork(page.context(), origin);
       await visit(page, origin, path, lang);
-      const long = longByNature.get(path);
-      const measured = await page.evaluate(inView => {
-        const shown = node => node.checkVisibility({ visibilityProperty: true });
-        const below = [...document.querySelectorAll('a[href], button, summary, input, select, textarea')]
-          .filter(node => shown(node) && node.getBoundingClientRect().bottom > innerHeight + .5)
-          .map(node => (node.textContent.trim() || node.getAttribute('aria-label') || node.tagName).replace(/\s+/g, ' ').slice(0, 30));
-        const first = inView && [...document.querySelectorAll(inView)].find(shown);
-        return {
-          overflow: Math.max(0, document.documentElement.scrollHeight - innerHeight),
-          footerBottom: Math.round(document.querySelector('.site-footer').getBoundingClientRect().bottom),
-          below, firstActionBottom: first ? Math.round(first.getBoundingClientRect().bottom) : null,
-        };
-      }, long?.inView);
-      const row = { path: path + ' first screen', lang, width: viewport.width, height: viewport.height, ...measured };
-      if (long?.when(viewport)) {
-        row.longByNature = true;
-        if (!(measured.firstActionBottom <= viewport.height)) row.error = 'Its first action (' + long.inView + ') is below the first screen';
-      } else if (measured.overflow || measured.below.length) {
-        row.error = 'Scrolls ' + measured.overflow + ' px past the first screen; below its edge: ' + (measured.below.join(', ') || 'no control');
+      // The results of the research open in the page itself.
+      for (const state of path === '/research/' ? [path, ...resultStates] : [path]) {
+        if (state !== path) await page.evaluate(hash => { location.hash = hash; }, new URL(state, origin).hash);
+        const long = longByNature.get(state);
+        const measured = await page.evaluate(({ inView, all }) => {
+          const shown = node => node.checkVisibility({ visibilityProperty: true });
+          const below = [...document.querySelectorAll('a[href], button, summary, input, select, textarea')]
+            .filter(node => shown(node) && node.getBoundingClientRect().bottom > innerHeight + .5)
+            .map(node => (node.textContent.trim() || node.getAttribute('aria-label') || node.tagName).replace(/\s+/g, ' ').slice(0, 30));
+          const actions = inView ? [...document.querySelectorAll(inView)].filter(shown).slice(0, all ? undefined : 1) : [];
+          return {
+            overflow: Math.max(0, document.documentElement.scrollHeight - innerHeight),
+            footerBottom: Math.round(document.querySelector('.site-footer').getBoundingClientRect().bottom),
+            below, actionsBottom: actions.length ? Math.round(Math.max(...actions.map(node => node.getBoundingClientRect().bottom))) : null,
+          };
+        }, { inView: long?.inView, all: long?.all });
+        const row = { path: state + ' first screen', lang, width: viewport.width, height: viewport.height, ...measured };
+        if (long?.when(viewport)) {
+          row.longByNature = true;
+          if (measured.actionsBottom === null || measured.actionsBottom > viewport.height) row.error = 'Its first actions (' + long.inView + ') are below the first screen';
+        } else if (measured.overflow || measured.below.length) {
+          row.error = 'Scrolls ' + measured.overflow + ' px past the first screen; below its edge: ' + (measured.below.join(', ') || 'no control');
+        }
+        rows.push(row);
       }
-      rows.push(row);
       network();
     } finally { await page.close(); }
   }

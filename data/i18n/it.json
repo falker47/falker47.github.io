@@ -82,8 +82,8 @@
   "researchPageTitle": "Ricerca e pubblicazioni",
   "researchPageLead": "Articoli su arXiv e contributi all’OEIS (On‑Line Encyclopedia of Integer Sequences), con il codice per ricontrollare ogni risultato.",
   "researchShareAlt": "Isolotti nella notte: due osservatori uniti da un’onda a due colori e, sotto, un cristallo, un cerchio dorato circondato da altri cerchi e un albero con i nodi di due colori.",
-  "researchRepoLink": "Codice di Ringmin su GitHub",
-  "researchZenodoLink": "Archivio di Ringmin su Zenodo",
+  "researchPdfLink": "Leggi il PDF",
+  "researchPageLink": "Pagina arXiv",
   "geckoPageTitle": "Prof. Gecko",
   "geckoPageLead": "Un Pokédex e un assistente per il gioco Pokémon che hai scelto.",
   "geckoOverviewTitle": "Che cos’è",
@@ -246,7 +246,7 @@
   "sequenceA290667Highlight": "Quanti alberi hanno metà dei vertici di un colore, metà dell’altro e nessuna simmetria? L’OEIS si fermava a 26 vertici, con la formula che ho pubblicato si arriva a 200.",
   "sequenceA290667Card": "Quanti sono? L’OEIS si fermava a 26 vertici, con la formula che ho pubblicato si arriva a 200.",
   "sequenceA290667Line": "L’albero disegnato è uno dei 4.890.747 con 28 vertici, il primo dei 14 termini che ho aggiunto alla voce. Con 200 vertici il numero ha già 74 cifre.",
-  "researchCodeLink": "Codice e verifiche su GitHub",
+  "researchEntryLink": "Apri la voce OEIS",
   "oeisKind": "Contributi all’OEIS",
   "newTab": "Si apre in una nuova scheda",
   "i3322SceneLabel": "Due laboratori su due isole lontane misurano una coppia entangled, disegnata come due fili intrecciati. Ognuno ha un quadrante con tre misure e due luci, una per esito.",
@@ -267,5 +267,5 @@
   "paperNCCard": "Ho trovato tutti i test che separano classico e quantistico con cinque coppie di stati, sono 1.607.322.",
   "paperNCLine": "Il cristallo disegnato è il caso di due coppie. I dati classici stanno tutti dentro, ogni faccia è un test e la stella è un punto quantistico che ne supera uno, CHSH. Fino a cinque coppie nessun test resiste al rumore meglio di CHSH, da venti in su qualcuno ci riesce.",
   "crystalSceneLabel": "Un cristallo a otto facce sopra un’isola: i dati classici stanno tutti al suo interno. Una stella, un punto quantistico, è appena fuori da una faccia, il test CHSH.",
-  "researchFilesLink": "Programmi e dati su arXiv"
+  "researchFilesLink": "Programmi e dati"
 }

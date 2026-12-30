@@ -82,8 +82,8 @@
   "researchPageTitle": "Research and publications",
   "researchPageLead": "Papers on arXiv and contributions to the OEIS (On‑Line Encyclopedia of Integer Sequences), with the code to check every result.",
   "researchShareAlt": "Small islands in the night: two observatories joined by a wave of two colours and, below, a crystal, a golden circle surrounded by other circles and a tree with nodes of two colours.",
-  "researchRepoLink": "Ringmin code on GitHub",
-  "researchZenodoLink": "Ringmin archive on Zenodo",
+  "researchPdfLink": "Read the PDF",
+  "researchPageLink": "arXiv page",
   "geckoPageTitle": "Prof. Gecko",
   "geckoPageLead": "A Pokédex and an assistant for the Pokémon game you’re playing.",
   "geckoOverviewTitle": "About the app",
@@ -246,7 +246,7 @@
   "sequenceA290667Highlight": "How many trees have half their vertices in one colour, half in the other and no symmetry? The OEIS stopped at 26 vertices. The formula I published there takes the table to 200.",
   "sequenceA290667Card": "How many are there? The OEIS stopped at 26 vertices. The formula I published there takes it to 200.",
   "sequenceA290667Line": "The tree in the drawing is one of the 4,890,747 with 28 vertices, the first of the 14 terms I added to the entry. With 200 vertices the number already has 74 digits.",
-  "researchCodeLink": "Code and checks on GitHub",
+  "researchEntryLink": "Open the OEIS entry",
   "oeisKind": "OEIS contributions",
   "newTab": "Opens in a new tab",
   "i3322SceneLabel": "Two laboratories on two distant islands measure an entangled pair, drawn as two braided strands. Each has a dial with three measurements and two lamps, one for each outcome.",
@@ -267,5 +267,5 @@
   "paperNCCard": "I found all the tests that separate classical from quantum with five pairs of states, 1,607,322 of them.",
   "paperNCLine": "The crystal in the drawing is the case of two pairs. All the classical data lie inside it, each face is a test and the star is a quantum point that breaks one of them, CHSH. Up to five pairs no test withstands noise better than CHSH, while from twenty on some do.",
   "crystalSceneLabel": "A crystal with eight faces above an island: all the classical data lie inside it. A star, a quantum point, is just outside one face, the CHSH test.",
-  "researchFilesLink": "Programs and data on arXiv"
+  "researchFilesLink": "Programs and data"
 }

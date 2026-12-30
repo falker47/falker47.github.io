@@ -98,19 +98,22 @@ test('the research page gives every result the same tile and a panel of its own'
   const well = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8').match(/--well:\s*(#[\da-f]{6});/i)[1];
   for (const { id } of items) assert.equal(readFileSync(new URL('..' + sceneFile(id), import.meta.url), 'utf8'), sceneSource(id, well), id + ': run make-images.mjs again');
   assert.ok(!elements.some(el => el.name === 'img' && /ringmin/.test(el.attrs.src)), 'no result gives the page its cover');
-  // The panels: named by their heading, with the way back to the tiles, the source and the code.
+  // The panels: named by their heading, with the way back to the tiles, the paper first among the keys, then its page and the code.
   const panels = [...source.matchAll(/<section class="result-panel" id="([\w-]+)" aria-labelledby="\1-title">([^]*?)<\/section>/g)];
   assert.deepEqual(panels.map(match => match[1]), ['paper-i3322', 'paper-nc', 'paper-i', 'paper-ii', 'oeis-a290667']);
   for (const [index, [, id, markup]] of panels.entries()) {
     const item = items[index], links = [...markup.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]);
-    assert.deepEqual(links, ['#risultati', item.url, item.repository, ...(item.number ? [research.zenodo.url] : [])], id + ' links');
+    assert.deepEqual(links, ['#risultati', ...(item.arxiv ? ['https://arxiv.org/pdf/' + item.arxiv] : []), item.url, item.repository, ...(item.number ? [research.zenodo.url] : [])], id + ' links');
+    assert.match(markup, item.arxiv ? /<div class="detail-links"[^>]*><a (?:(?!<\/a>).)*Leggi il PDF/ : /<div class="detail-links"[^>]*><a (?:(?!<\/a>).)*Apri la voce OEIS/, id + ': the paper is the first key');
+    assert.ok(markup.includes('<p class="panel-source" lang="en"><span'), id + ': its title is text, not a link');
     assert.match(markup, /<figure class="panel-figure"><div class="panel-drawing"><(?:svg|div) [^>]*role="img"[^>]* aria-label="[^"]+"/, id + ' figure');
   }
   // Addresses of the earlier page still open a panel.
   for (const id of ['ringmin', 'riproducibilita']) assert.ok(panels.find(match => match[1] === 'paper-i')[2].includes(' id="' + id + '"'), '#' + id);
   const css = readFileSync(new URL('../src/styles/research.css', import.meta.url), 'utf8');
   assert.match(css, /\.result-panel \{ display: none;/);
-  assert.match(css, /\.result-panel:is\(:target, :has\(:target\)\) \{ display: block; \}/);
+  assert.match(css, /\.result-panel:is\(:target, :has\(:target\)\) \{ display: flex; \}/);
+  assert.match(css, /main:has\(\.result-panel:target, \.result-panel :target\) :is\(\.result-tiles, [^)]*\) \{ display: none; \}/);
   // The picture of a shared link is wide, with its size and its words; a new picture takes a new name, or the networks keep the old one.
   const meta = name => elements.find(el => el.name === 'meta' && (el.attrs.property ?? el.attrs.name) === name)?.attrs.content;
   assert.equal(meta('og:image'), origin + '/assets/research/research-share-1200.png');

@@ -172,9 +172,9 @@ a.result {--logo:42px;justify-content:flex-start;padding:0 16px 0 10px}
 .rail-praise .review-by strong {font-weight:600;color:var(--paper)}
 .rail-praise .review-by img {width:16px;height:16px;margin-left:6px;border-radius:4px;vertical-align:-3px}
 /* Its arrows are a little lower than the space between two rows of bubbles, where they stand. */
-.work .rail-praise .rail-step {top:calc(50% - 41px);left:-16px;width:42px;height:36px;min-height:0;font-size:18px}
-.work .rail-praise .rail-step[data-step="1"] {left:auto;right:-16px}
-.rail-praise .rail-step::after {content:'';position:absolute;inset:-4px -4px -8px}
+.work .rail-praise .rail-step {top:calc(50% - 38px);left:-12px;width:34px;height:30px;min-height:0;border-radius:var(--radius-small);font-size:16px}
+.work .rail-praise .rail-step[data-step="1"] {left:auto;right:-12px}
+.rail-praise .rail-step::after {content:'';position:absolute;inset:-7px -7px -11px}
 .rating-head .primary-cta {justify-content:center;min-height:60px}
 :where(.about,.work) :is(a, button) {min-height:var(--target)}
 
@@ -270,6 +270,10 @@ a.result {--logo:42px;justify-content:flex-start;padding:0 16px 0 10px}
 .card-links {gap:6px}
 .card-links a {width:44px}
 .card-links a:first-child {gap:6px;padding:0 6px}
+}
+/* Where the cards are narrowest the first of three keys has room for its name alone. */
+@media(max-width:349px),(min-width:600px) and (max-width:659px),(min-width:1000px) and (max-width:1059px) {
+.card-links>:first-child:nth-last-child(3)>.icon {display:none}
 }
 @media(min-width:1000px) and (max-height:740px) {
 :is(.about,.work)>summary {min-height:46px}

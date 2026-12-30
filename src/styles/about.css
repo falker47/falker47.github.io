@@ -1,6 +1,6 @@
 /* "Su di me" (29/12/2026): a journey through six islets in the night of the site. Who I am stays above; the open
    islet is whole beside its words (under it on a phone), the next ones wait smaller in the distance, and a
-   sandy path at the foot names the stops. The script (components.js) moves the camera; without it the stops
+   sandy path at the foot names the stops. The script (about.js) moves the camera; without it the stops
    stay in a column, each islet beside its words. */
 .about-content {display:flex;flex-direction:column;gap:8px;padding:10px 0 4px}
 .about-content :is(p,h3) {margin:0}

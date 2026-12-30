@@ -41,6 +41,15 @@ export async function runReflow(pages, langs) {
           });
           assert.deepEqual(problems, { small: [], overflow: false, running: 0 }, route + ' ' + lang + ' ' + width + ' ' + JSON.stringify(problems));
         }
+        // Where the cards are narrowest their keys still fit the row.
+        if (tabs.length && scale === 1) for (const narrow of [320, 600, 1000]) {
+          await page.setViewportSize({ width: narrow, height });
+          for (const tab of tabs) {
+            await tab.click();
+            const spilled = await page.locator('.card-links').evaluateAll(rows => rows.filter(row => row.scrollWidth > row.clientWidth).map(row => row.closest('.card').querySelector('h4').textContent.trim()));
+            assert.deepEqual(spilled, [], route + ' ' + lang + ' ' + narrow + ': the keys of a card fit their row');
+          }
+        }
         verify();
         results.push({ route, lang, width, height, deviceScaleFactor: scale, skip: 'focused main', targets: '44×44', reducedMotion: 'no running animations', result: 'pass' });
       } finally { await page.close(); }

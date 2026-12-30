@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { options } from './browser.mjs';
+import { options, resultStates } from './browser.mjs';
 import { auditRoutes } from './audit-routes.mjs';
 import { gates, runLighthouse } from './lighthouse.mjs';
 import { runAxe } from './axe.mjs';
@@ -15,10 +15,12 @@ try {
   // Run serially so the accessibility browser never competes with a performance trace.
   report.lighthouse = await runLighthouse(report.routes, languages);
   await save('lighthouse', report.lighthouse);
-  report.axe = await runAxe(report.routes, languages);
+  // An open result of the research takes the place of the tiles, so it is a page of its own for axe.
+  const views = [...report.routes, ...resultStates.map(path => ({ path }))];
+  report.axe = await runAxe(views, languages);
   await save('axe', report.axe);
-  const expected = report.routes.length * languages.length * 2;
-  report.pass = expected > 0 && [report.lighthouse, report.axe].every(rows => rows.length === expected && rows.every(row => row.pass));
+  const passed = (rows, pages) => pages.length > 0 && rows.length === pages.length * languages.length * 2 && rows.every(row => row.pass);
+  report.pass = passed(report.lighthouse, report.routes) && passed(report.axe, views);
 } catch (error) { report.error = error.message; }
 await save('audit', report);
 console.log(report.pass ? 'PASS' : 'FAIL', 'release audit:', report.routes.map(route => route.path).join(', '), report.error || '');
