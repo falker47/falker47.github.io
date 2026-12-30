@@ -216,7 +216,7 @@
   "paperICard": "Il cerchio più piccolo che n cerchi di raggio da 1 a n possono circondare, certificato per n da 3 a 14.",
   "paperILine": "Ogni raggio minimo è racchiuso tra due limiti razionali distanti 10⁻¹¹. Il metodo vale per qualsiasi lista di almeno tre raggi interi distinti e certifica anche i quadrati 1², …, n², sempre per n da 3 a 14.",
   "paperIITitle": "Il cerchio centrale verso l’infinito",
-  "paperIIHighlight": "Con sempre più cerchi attorno, il raggio minimo cresce come C* n². Il paper dimostra che la costante C* esiste e ne trova sette decimali, 0,1408619.",
+  "paperIIHighlight": "Con sempre più cerchi attorno, il raggio minimo cresce come C* n². Il paper dimostra che la costante C* esiste e ne trova sette decimali, 0,1408619.",
   "paperIICard": "Con sempre più cerchi il raggio minimo cresce come C* n². Il paper dimostra che C* esiste e ne trova sette decimali.",
   "paperIILine": "Con i cerchi in ordine di grandezza il coefficiente sarebbe circa 0,159, il 13% in più. Il paper costruisce un ordine molto migliore e dimostra che resta pochissimo da guadagnare, perché 0,14086186 < C* < 0,14086194.",
   "papersLabel": "articoli su arXiv",

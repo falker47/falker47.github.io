@@ -216,7 +216,7 @@
   "paperICard": "The smallest circle that n circles with radii from 1 to n can surround, certified for n from 3 to 14.",
   "paperILine": "Each minimum radius lies between two rational bounds 10⁻¹¹ apart. The method works for any list of at least three distinct integer radii and also certifies the squares 1², …, n², again for n from 3 to 14.",
   "paperIITitle": "The central circle towards infinity",
-  "paperIIHighlight": "With more and more circles around it, the smallest radius grows like C* n². The paper proves that the constant C* exists and finds seven of its decimals, 0.1408619.",
+  "paperIIHighlight": "With more and more circles around it, the smallest radius grows like C* n². The paper proves that the constant C* exists and finds seven of its decimals, 0.1408619.",
   "paperIICard": "With more and more circles the smallest radius grows like C* n². The paper proves that C* exists and finds seven of its decimals.",
   "paperIILine": "With the circles in order of size the coefficient would be about 0.159, 13% more. The paper builds a much better order and proves that very little is left to gain, because 0.14086186 < C* < 0.14086194.",
   "papersLabel": "papers on arXiv",

@@ -2,28 +2,23 @@
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // A result of the research: the names of its three parts change the text beside the figure. On a small screen the
-  // parts are pages side by side: the names bring them in and follow the finger. A closed result starts again.
+  // A result of the research on a small screen: its three parts are pages side by side, and their names bring them in
+  // and follow the finger. A closed result starts again. On a wider screen the parts are all there (research.css).
   for (const names of document.querySelectorAll('.panel-nav')) {
     const pages = names.nextElementSibling, keys = Array.from(names.children);
     const left = i => pages.children[i].offsetLeft - pages.children[0].offsetLeft;
+    let now;
     const mark = at => {
-      pages.dataset.page = at;
-      keys.forEach((key, i) => {
-        pages.children[i].classList.toggle('on', i === at);
-        if (i === at) key.setAttribute('aria-current', 'true'); else key.removeAttribute('aria-current');
-      });
+      if (at === now) return;
+      now = at;
+      keys.forEach((key, i) => { if (i === at) key.setAttribute('aria-current', 'true'); else key.removeAttribute('aria-current'); });
     };
-    keys.forEach((key, i) => key.addEventListener('click', () => {
-      if (left(1)) pages.scrollTo({ left: left(i), behavior: reduced.matches ? 'auto' : 'smooth' });
-      else mark(i);
-    }));
-    pages.addEventListener('scroll', () => { if (left(1)) mark(Math.round(pages.scrollLeft / left(1))); }, { passive: true });
+    keys.forEach((key, i) => key.addEventListener('click', () => pages.scrollTo({ left: left(i), behavior: reduced.matches ? 'auto' : 'smooth' })));
+    pages.addEventListener('scroll', () => { const step = left(1); if (step) mark(Math.round(pages.scrollLeft / step)); }, { passive: true });
     if ('ResizeObserver' in window) new ResizeObserver(() => {
-      if (!pages.clientWidth) mark(0);
-      else if (left(1)) pages.scrollLeft = left(Number(pages.dataset.page));
       // Side by side, they turn with the arrow keys too.
-      if (left(1)) pages.tabIndex = 0; else pages.removeAttribute('tabindex');
+      if (left(1)) { pages.tabIndex = 0; pages.scrollLeft = left(now); }
+      else { pages.removeAttribute('tabindex'); if (!pages.clientWidth) mark(0); }
     }).observe(pages);
     names.hidden = false;
     mark(0);

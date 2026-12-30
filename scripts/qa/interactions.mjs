@@ -626,7 +626,7 @@ async function home(page, origin, lang) {
 
 // Research: the tiles fill their rows, each opening its own panel in place of them; one panel at a time, whole on the
 // screen, closed by its link or by the browser's back, with the earlier addresses still working. It is all links and
-// CSS, so it works without scripts too; with scripts the tile grows into its panel and three names change its text.
+// CSS, so it works without scripts too; with scripts the tile grows into its panel and, on a phone, three names turn its parts.
 async function researchPage(page, origin, lang) {
   // The check of the menu ends with a click on the page, which may have opened a tile.
   await page.goto('about:blank');
@@ -714,27 +714,29 @@ async function checkResultMotion(browser, origin, viewport) {
   } finally { await moving.close(); }
 }
 
-// The three parts of an open result: their names change the text (or, on a small screen, bring in its page), while the
-// figure from 600 px and the keys always stay; everything is whole on the screen.
+// The three parts of an open result: all in view with the figure from 600 px, without a menu (30/12/2026); on a phone
+// one at a time, brought in by its name. The keys always stay; everything is whole on the screen.
 async function resultParts(page, id) {
-  const panel = page.locator('#' + id), names = panel.locator('.panel-nav button');
+  const panel = page.locator('#' + id), names = panel.locator('.panel-nav button'), paged = await names.first().isVisible();
   assert.equal(await names.count(), 3);
-  for (const index of [1, 2, 0]) {
-    await names.nth(index).click();
-    await page.waitForFunction(([id, index]) => document.querySelector('#' + id + ' .panel-body').dataset.page === String(index), [id, index]);
-    assert.equal(await names.nth(index).getAttribute('aria-current'), 'true');
+  assert.equal(paged, page.viewportSize().width < 600, id + ': the menu of its parts is for the phone');
+  const check = async (texts, figure) => {
     const seen = await panel.evaluate(node => {
       const box = node.getBoundingClientRect(), inside = item => { const { left, right, top, bottom } = item.getBoundingClientRect(); return left >= box.left && right <= box.right && top >= box.top && bottom <= box.bottom && bottom <= innerHeight; };
+      const keys = [...node.querySelectorAll('.detail-link')];
       return {
-        texts: [...node.querySelectorAll('.panel-page')].map(item => item.querySelector('p')).map(item => item.checkVisibility({ visibilityProperty: true }) && inside(item)),
-        figure: inside(node.querySelector('.panel-drawing')), keys: [...node.querySelectorAll('.detail-link')].every(inside),
-        named: [...node.querySelectorAll('.detail-link')].every(item => item.textContent.trim().length > 2),
+        texts: [...node.querySelectorAll('.panel-page > p:first-child')].map(inside), figure: inside(node.querySelector('.panel-drawing')),
+        keys: keys.every(inside), named: keys.every(item => item.textContent.trim().length > 2),
         rows: new Set([...node.querySelectorAll('.detail-links > a')].map(item => item.getBoundingClientRect()).map(({ top, bottom }) => Math.round((top + bottom) / 2))).size,
       };
     });
-    assert.deepEqual(seen.texts, [0, 1, 2].map(item => item === index), id + ': one text at a time, whole');
-    if (page.viewportSize().width >= 600 || index === 0) assert.ok(seen.figure, id + ': its figure stays');
-    assert.ok(seen.keys && seen.named && seen.rows === 1, id + ': its keys stay in view, in one row');
+    assert.deepEqual(seen, { texts, figure, keys: true, named: true, rows: 1 }, id + ': its texts and its figure are whole, its keys in view in one row');
+  };
+  if (!paged) return check([true, true, true], true);
+  for (const index of [1, 2, 0]) {
+    await names.nth(index).click();
+    await page.waitForFunction(([id, index]) => document.querySelectorAll('#' + id + ' .panel-nav button')[index].hasAttribute('aria-current'), [id, index]);
+    await check([0, 1, 2].map(item => item === index), index === 0);
   }
 }
 

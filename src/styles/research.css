@@ -41,7 +41,7 @@
 }
 
 /* One result in full, shown only while the address points at it or at something inside it, in place of the board
-   (30/12/2026). It fills the same screen: the names of its three parts, the text beside its figure, the keys. */
+   (30/12/2026). It fills the same screen: its texts, the figure beside them, the keys. */
 main:has(.result-panel:target, .result-panel :target) :is(.result-tiles, .research-top img, .research-top .detail-lead) { display: none; }
 /* The title of the page stays, for screen readers. */
 main:has(.result-panel:target, .result-panel :target) .research-board { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
@@ -61,17 +61,18 @@ main:has(.result-panel:target, .result-panel :target) .research-board { position
 }
 .panel-head .panel-close:is(:hover, [data-preview="hover"]) { --face: var(--close-hover); }
 .panel-close::after { content: ''; position: absolute; inset: -6px; }
-.panel-nav { display: flex; gap: 4px; margin-top: 6px; border-bottom: 1px solid var(--rule); }
+.panel-nav { display: none; gap: 4px; margin-top: 6px; border-bottom: 1px solid var(--rule); }
 .panel-nav button { min-height: 44px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--secondary); font: 15px/1 var(--sans); transition: color .16s, border-color .16s; }
 .panel-nav button:hover { color: var(--paper); }
 .panel-nav button[aria-current] { border-color: var(--accent); color: var(--paper); }
-.panel-body { display: grid; flex: 1; min-height: 0; margin-top: 14px; }
+/* The three texts are all there, the title of the paper after them and the figure last, or beside them on a wider screen. */
+.panel-body { display: grid; flex: 1; grid-template-rows: repeat(4, auto) 1fr; min-height: 0; margin-top: 14px; font-size: 15px; line-height: 1.5; }
 .panel-page { display: contents; }
-.panel-page > p { max-width: 68ch; color: var(--secondary); overflow-wrap: anywhere; }
-.panel-page > .panel-result { color: var(--paper); font-size: 16px; line-height: 1.5; }
-.panel-page > .panel-source { color: var(--muted); font-size: 14px; line-height: 1.45; text-wrap: pretty; }
+.panel-page > p { color: var(--secondary); overflow-wrap: anywhere; text-wrap: pretty; }
+.panel-page > .panel-result { color: var(--paper); line-height: 1.5; }
+.panel-page > .panel-source { order: 1; color: var(--muted); font-size: 14px; line-height: 1.45; }
 /* The figure takes the room that is left, and its drawing the largest size that fits there. */
-.panel-figure { display: flex; flex-direction: column; min-height: 0; }
+.panel-figure { display: flex; flex: 1; flex-direction: column; order: 2; min-height: 0; }
 .panel-drawing { display: grid; flex: 1; place-items: center; container-type: size; min-height: 120px; padding: 10px; overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--well); }
 .panel-drawing:has(.scene) { padding: 0; }
 .panel-drawing .scene { width: min(100cqw, 100cqh * 16 / 9); }
@@ -93,9 +94,9 @@ main:has(.result-panel:target, .result-panel :target) .research-board { position
   .tile-meta { font-size: 13px; }
   .result-panel { --side-room: 24px; --top-room: 20px; min-height: min(100svh - 197px, 860px); margin-top: 0; }
   .panel-head h2 { font-size: 28px; }
-  .panel-body { gap: 14px 36px; }
-  .panel-figure { min-height: 240px; }
-  .panel-page > .panel-result { font-size: 20px; }
+  .panel-body { gap: 12px 36px; }
+  .panel-figure { min-height: 180px; }
+  .panel-page > .panel-result { font-size: 18px; }
   .panel-page > .panel-source { font-size: 15px; }
 }
 @media (min-width: 600px) and (max-width: 1199px) and (min-height: 1100px) { .tile-scene { flex-basis: 36%; } }
@@ -103,33 +104,22 @@ main:has(.result-panel:target, .result-panel :target) .research-board { position
   .research-top h1 { font-size: 36px; }
   .result-tiles { gap: 10px; }
   .tile-scene { flex-basis: 160px; }
-  .panel-page > .panel-result { font-size: 23px; }
+  .panel-page > .panel-result { font-size: 20px; }
 }
-/* With scripts one text shows at a time, and the place of all three is as tall as the longest: nothing moves. */
-@media screen and (min-width: 1000px), screen and (min-width: 600px) and (max-height: 599px), screen and (min-width: 600px) and (min-height: 901px) {
-  .panel-body[data-page] > .panel-page > p:not(.panel-source) { grid-area: 1 / 1; visibility: hidden; opacity: 0; translate: 0 6px; transition: opacity .16s, translate .16s, visibility 0s .16s; }
-  .panel-body[data-page] > .panel-page.on > p:not(.panel-source) { visibility: visible; opacity: 1; translate: none; transition: opacity .26s .08s, translate .26s .08s var(--motion); }
-}
-/* On an upright tablet the figure is under the text. */
-@media (min-width: 600px) and (max-width: 999px) and (min-height: 901px) {
-  .panel-body[data-page] { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); }
-  .panel-body[data-page] .panel-source { grid-row: 2; }
-  .panel-body[data-page] .panel-figure { grid-row: 3; }
-}
-/* On a wider screen it stands beside it. */
 @media (min-width: 1000px), (min-width: 600px) and (max-height: 599px) {
-  .panel-body { grid-template: minmax(0, 1fr) auto / minmax(0, 5fr) minmax(0, 6fr); }
-  .panel-page > p { grid-column: 1; }
-  .panel-page > .panel-figure { grid-area: 1 / 2 / span 2; min-height: 200px; }
-  .panel-body:not([data-page]) { grid-template-rows: none; }
-  .panel-body:not([data-page]) .panel-figure { grid-row-end: span 4; }
+  .panel-body { grid-template: auto auto 1fr auto / repeat(2, minmax(0, 1fr)); }
+  .panel-figure { grid-area: 1 / 2 / -1; }
+}
+@media (min-width: 1000px) and (min-height: 761px) {
+  .panel-body { font-size: var(--body); line-height: 1.6; }
+  .panel-page > p { max-width: 68ch; }
 }
 @media (min-width: 1000px) and (max-height: 760px) {
   .result-panel { --side-room: 20px; --top-room: 12px; }
   .panel-head h2 { font-size: 24px; }
-  .panel-head .tile-meta, .panel-nav { margin-top: 0; }
-  .panel-body { margin-top: 10px; font-size: 15px; line-height: 1.5; }
-  .panel-page > .panel-result { font-size: 19px; }
+  .panel-head .tile-meta { margin-top: 0; }
+  .panel-body { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); row-gap: 8px; margin-top: 10px; line-height: 1.45; }
+  .panel-page > .panel-result { font-size: 17px; }
   .result-panel > .detail-links { margin-top: 10px; }
 }
 /* On a phone, and in a small window, the three parts are pages side by side, and the way back is "Chiudi". */
@@ -138,11 +128,11 @@ main:has(.result-panel:target, .result-panel :target) .research-board { position
   .result-panel { --side-room: 14px; --top-room: 12px; min-height: 0; height: clamp(440px, var(--room) - 20px, 640px); }
   .panel-head h2 { font-size: 22px; }
   .panel-head .tile-meta { margin-top: 2px; }
-  .panel-body { grid: minmax(0, 1fr) / auto-flow 100%; gap: 20px; margin-top: 10px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; font-size: 15px; line-height: 1.5; }
+  .panel-nav { display: flex; }
+  .panel-body { grid: minmax(0, 1fr) / auto-flow 100%; gap: 20px; margin-top: 10px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
   .panel-body::-webkit-scrollbar { display: none; }
   .panel-page { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; overflow-y: auto; scroll-snap-align: start; }
   .panel-page > .panel-result { font-size: 16px; line-height: 1.45; }
-  .panel-page > .panel-figure { flex: 1; }
   .panel-figure figcaption { margin-top: 6px; font-size: 12.5px; line-height: 1.4; }
 }
 /* On a phone the keys share a row, like those of the cards: the paper has its name and the room there is, the others

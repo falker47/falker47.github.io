@@ -75,9 +75,9 @@ function keys(t, item, ringmin) {
 }
 
 // One result in full. research.css shows a panel only while the address points at it or inside it, in place of
-// the board, so it opens without scripts, can be linked and closes with the browser's back. With scripts the names
-// of its three parts change the text beside the figure; on a small screen the parts are pages side by side, which a
-// finger turns too. The keys stay in view under them. Two addresses of the earlier page, #ringmin and
+// the board, so it opens without scripts, can be linked and closes with the browser's back. Its three
+// parts are all in view, the figure beside them; on a small screen they are pages side by side, which their names and a
+// finger turn. The keys stay in view under them. Two addresses of the earlier page, #ringmin and
 // #riproducibilita, open the first paper of the series.
 function panel(ctx, item) {
   const { t } = ctx, figure = figures[item.id];

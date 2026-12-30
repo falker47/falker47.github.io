@@ -34,8 +34,8 @@ that says where it comes from, and its first key is the paper.
    Check: `checkResearch` in `scripts/validate-home.mjs`.
 3. **Panel.** `panel` in `src/pages/research.mjs`: the title of the paper as text; `.detail-links` with the keys, always in
    view: "Leggi il PDF" (`arxiv.org/pdf/<id>`), "Pagina arXiv", then GitHub and Zenodo or "Programmi e dati";
-   for the OEIS "Apri la voce OEIS" and GitHub. The names of the three pages show at every width with scripts;
-   from 600 px they change the text beside the figure, which stays. Check: `scripts/test-detail-pages.mjs`.
+   for the OEIS "Apri la voce OEIS" and GitHub. The names of the three pages show on a phone alone (Maurizio,
+   30/12/2026); from 600 px the three texts are all in view with the figure. Check: `scripts/test-detail-pages.mjs`.
 4. **Opening.** `src/styles/research.css` and `src/client/components.js`: the board gives its place to the open result;
    card, picture and title carry a `view-transition-name`. Check: `researchPage` in `scripts/qa/interactions.mjs`
    with motion on, plus the first screen of every open result in `scripts/qa/release-layout.mjs`.

@@ -100,8 +100,8 @@
         "en": "The central circle towards infinity"
       },
       "highlight": {
-        "it": "Con sempre più cerchi attorno, il raggio minimo cresce come C* n². Il paper dimostra che la costante C* esiste e ne trova sette decimali, 0,1408619.",
-        "en": "With more and more circles around it, the smallest radius grows like C* n². The paper proves that the constant C* exists and finds seven of its decimals, 0.1408619."
+        "it": "Con sempre più cerchi attorno, il raggio minimo cresce come C* n². Il paper dimostra che la costante C* esiste e ne trova sette decimali, 0,1408619.",
+        "en": "With more and more circles around it, the smallest radius grows like C* n². The paper proves that the constant C* exists and finds seven of its decimals, 0.1408619."
       },
       "line": {
         "it": "Con i cerchi in ordine di grandezza il coefficiente sarebbe circa 0,159, il 13% in più. Il paper costruisce un ordine molto migliore e dimostra che resta pochissimo da guadagnare, perché 0,14086186 < C* < 0,14086194.",

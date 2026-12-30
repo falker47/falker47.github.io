@@ -143,11 +143,12 @@ await withBrowser(async (browser, origin) => {
           const below = [...document.querySelectorAll('a[href], button, summary, input, select, textarea')]
             .filter(node => shown(node) && node.getBoundingClientRect().bottom > innerHeight + .5)
             .map(node => (node.textContent.trim() || node.getAttribute('aria-label') || node.tagName).replace(/\s+/g, ' ').slice(0, 30));
+          const figure = document.querySelector('.result-panel:is(:target, :has(:target)) .panel-drawing > *')?.getBoundingClientRect();
           const actions = inView ? [...document.querySelectorAll(inView)].filter(shown).slice(0, all ? undefined : 1) : [];
           return {
             overflow: Math.max(0, document.documentElement.scrollHeight - innerHeight),
             footerBottom: Math.round(document.querySelector('.site-footer').getBoundingClientRect().bottom),
-            below, actionsBottom: actions.length ? Math.round(Math.max(...actions.map(node => node.getBoundingClientRect().bottom))) : null,
+            below, figure: figure && [Math.round(figure.width), Math.round(figure.height)], actionsBottom: actions.length ? Math.round(Math.max(...actions.map(node => node.getBoundingClientRect().bottom))) : null,
           };
         }, { inView: long?.inView, all: long?.all });
         const row = { path: state + ' first screen', lang, width: viewport.width, height: viewport.height, ...measured };
@@ -157,6 +158,7 @@ await withBrowser(async (browser, origin) => {
         } else if (measured.overflow || measured.below.length) {
           row.error = 'Scrolls ' + measured.overflow + ' px past the first screen; below its edge: ' + (measured.below.join(', ') || 'no control');
         }
+        if (measured.figure && (measured.figure[0] < 200 || measured.figure[1] < 100)) row.error = 'Its figure is drawn at ' + measured.figure.join('×') + ' px';
         rows.push(row);
       }
       network();
