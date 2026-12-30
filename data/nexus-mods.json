@@ -1,6 +1,6 @@
 {
   "username": "falker47",
-  "checkedOn": "2026-12-29",
+  "checkedOn": "2026-12-30",
   "source": "Nexus Mods GraphQL mods(filter: uploaderId)",
   "totalCount": 27,
   "mods": [
@@ -10,7 +10,7 @@
       "kind": "mod",
       "game": "Hogwarts Legacy",
       "category": "Tools and Utilities",
-      "downloads": 11621,
+      "downloads": 11691,
       "endorsements": 174,
       "url": "https://www.nexusmods.com/hogwartslegacy/mods/2414",
       "image": null
@@ -37,7 +37,7 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Immersion",
-      "downloads": 463,
+      "downloads": 464,
       "endorsements": 9,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192394",
       "image": {
@@ -53,8 +53,8 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Patches",
-      "downloads": 444,
-      "endorsements": 10,
+      "downloads": 448,
+      "endorsements": 11,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/192204",
       "image": {
         "src": "/assets/nexus/192204.webp",
@@ -69,8 +69,8 @@
       "kind": "mod",
       "game": "Skyrim Special Edition",
       "category": "Magic - Gameplay",
-      "downloads": 295,
-      "endorsements": 7,
+      "downloads": 300,
+      "endorsements": 8,
       "url": "https://www.nexusmods.com/skyrimspecialedition/mods/197145",
       "image": {
         "src": "/assets/nexus/197145.webp",
