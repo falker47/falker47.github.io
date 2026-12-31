@@ -101,6 +101,12 @@ function checkStructure(source) {
   assert.deepEqual([...source.matchAll(/<button id="tab-([\w-]+)" [^>]*><img loading="lazy" src="\/assets\/about\/(\w+)-640\.webp"[^>]* alt=""><span data-i18n="\w+">/g)].map(match => match.slice(1)),
     [['software', 'progetti'], ['modding', 'modding'], ['research', 'ricerca'], ['teaching', 'lezioni']], 'Each tab is an islet');
   assert.match(source, /<div class="work-tabs" role="tablist"[^>]* hidden><svg class="tabs-way"[^>]* aria-hidden="true">[^]*?<span class="tabs-walker" aria-hidden="true">/, 'The path and the little man of the tabs');
+  // 31/12/2026: every place opens with its title and what it is, before its counts.
+  for (const [id, title, words] of [['software', 'softwareHeading', 'softwareIntro'], ['modding', 'moddingHeading', 'moddingIntro'], ['research', 'researchHeading', 'researchIntro'], ['teaching', 'lessonsTitle', 'lessonsText']]) {
+    const intro = panel(source, id).match(/<\/h3><p class="category-intro"><strong class="intro-title">([^]*?)<\/strong> ([^]*?)<\/p>/);
+    assert.ok(intro, id + ': the title opens the text');
+    assert.deepEqual([text(intro[1]), text(intro[2])], [italianCopy[title], italianCopy[words]], id + ' title and text');
+  }
   assert.match(panel(source, 'research'), /<h3 class="panel-heading" id="ricerca">/, '#ricerca is the Research tab');
   assert.match(panel(source, 'teaching'), /<h3 class="panel-heading" id="lezioni">/, '#lezioni is the Lessons tab');
   assert.match(source, /<footer class="site-footer wrap"><a class="footer-home" href="\/"><span><span class="footer-name">Maurizio Falconi<\/span> <span class="footer-handle">falker47<\/span><\/span><\/a>/, 'The signature links to the home, on one line');
@@ -226,9 +232,8 @@ function checkResearch(source) {
     const picture = tags(card).find(node => node.name === 'img').attrs;
     assert.deepEqual([picture.src, picture.loading, decode(picture.alt)], [sceneFile(paper.id), 'lazy', italianCopy[sceneKeys[paper.id]]], source + ' describes its scene');
   }
-  const foot = markup.match(/<p class="research-foot">[^]*?<\/p>/)[0];
-  assert.deepEqual(hrefs(foot), [research.repositories.find(item => item.project === 'power-ringmin').url, research.zenodo.url]);
-  checkButtons(foot, 'Research foot');
+  // 31/12/2026: no line of other links under the cards. Power-Ringmin has no paper yet and Zenodo is in the Ringmin panels.
+  assert.doesNotMatch(markup, /ringmin-squared|zenodo/, 'Only results with a page of their own');
   const tile = markup.match(/<a class="result" href="\/research\/">([^]*?)<\/a>/);
   assert.ok(tile, 'The paper count opens the research page');
   // V5: with the arXiv logomark, as the paper figure of "Su di me".
@@ -258,17 +263,13 @@ function checkLessons(source) {
     assert.equal(text(key.match(/<span class="result-label">([^]*?)<\/span><\/span>/)[1]), italianCopy[rating.ratings === 1 ? 'ratingOne' : 'ratingOther'].replace('{count}', rating.ratings).replace('{source}', rating.source), rating.source + ' ratings');
     assert.equal(key.match(/<use href="#icon-star"/g)?.length, rating.scale, rating.source + ' stars');
   }
-  const intro = markup.match(/<p class="category-intro"><strong class="lessons-title">([^]*?)<\/strong> ([^]*?)<\/p>/);
-  assert.ok(intro, 'The title opens the text of the lessons');
-  assert.equal(text(intro[1]), 'Lezioni di matematica e fisica');
-  assert.match(text(intro[2]), /^La passione per la scienza mi ha portato a volerla anche insegnare, e dal 2023 seguo studenti/);
   assert.match(markup, new RegExp('<a class="primary-cta" href="' + tutoring.portal + '"><span data-i18n="lessonsCta">Scopri le lezioni</span><svg class="icon"[^>]*><use href="#icon-arrow-right"/>'), 'CTA');
   const reviews = markup.match(/<div class="rail rail-praise">\s*<ul class="rail-track" aria-label="([^"]+)" data-label="reviewsLabel">([^]*?)<\/ul>\s*<p class="rail-steps">[^]*?<\/p><p class="reviews-bar" aria-hidden="true">([^]*?)<\/p>/);
   assert.ok(reviews && decode(reviews[1]) === italianCopy.reviewsLabel, 'The reviews close the tab');
   assert.deepEqual([...reviews[2].matchAll(/<li><blockquote lang="it"><p>([^<]+)<\/p><\/blockquote><p class="review-by"><strong>([^<]+)<\/strong>(?: · <span data-text-key="\d+">([^<]+)<\/span>)?<img src="\/assets\/images\/(\w+)\.png" alt="(\w+)"/g)].map(([, quote, name, when, logo, source]) => [decode(quote), decode(name), when ?? null, logo, source]),
     tutoring.reviews.map(review => [review.text, review.name, review.date ? monthYear(review.date, 'it') : null, review.source.toLowerCase(), review.source]), 'One bubble per review');
   assert.equal(reviews[3], '<i class="on"></i>' + '<i></i>'.repeat(Math.ceil(tutoring.reviews.length / 4) - 1), 'One dot every four reviews');
-  const order = ['lessons-title', 'results-row picker-head rating-head', 'primary-cta', 'rail rail-praise'].map(name => markup.indexOf('class="' + name));
+  const order = ['intro-title', 'results-row picker-head rating-head', 'primary-cta', 'rail rail-praise'].map(name => markup.indexOf('class="' + name));
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'Text, ratings, action, reviews');
 }
 

@@ -175,21 +175,19 @@ const anchors = { research: 'ricerca', teaching: 'lezioni' };
 export function workSection(ctx) {
   const { t, copy } = ctx;
   const tab = ([id, key, islet], index) => html`<button id="tab-${id}" role="tab" type="button" aria-selected="${index === 0}" aria-controls="panel-${id}" tabindex="${index === 0 ? 0 : -1}" data-panel="${id}">${raw(isle(islet + '-640', 640, 560))}${label(t, key)}</button>`;
-  const panel = (id, key, intro, body, title) => html`<section class="work-panel" id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" tabindex="0">
-<h3 class="panel-heading"${raw(anchors[id] ? html` id="${anchors[id]}"` : '')}>${label(t, key)}</h3><p class="category-intro">${title ? raw(html`<strong class="lessons-title">${label(t, title)}</strong> `) : ''}${label(t, intro)}</p>
+  const panel = (id, key, title, intro, body) => html`<section class="work-panel" id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" tabindex="0">
+<h3 class="panel-heading"${raw(anchors[id] ? html` id="${anchors[id]}"` : '')}>${label(t, key)}</h3><p class="category-intro"><strong class="intro-title">${label(t, title)}</strong> ${label(t, intro)}</p>
 ${raw(body)}
 </section>`;
-  const power = research.repositories.find(item => item.project === 'power-ringmin').url;
   return html`<details class="work" id="progetti"><summary><h2 id="work-title">${label(t, 'myProjects')}</h2><span class="section-teaser">${raw(workTeaser())}</span></summary>
 <div class="work-content"><div class="work-tabs" role="tablist" aria-label="${copy.it.workAreas}" data-label="workAreas" hidden>${raw(path)}${join(tabs.map(tab))}</div>
 <div class="work-panels">
-${raw(panel('software', 'softwareTitle', 'softwareIntro', picker(ctx, 'software', categories, 'softwareCategories', projectCard)))}
-${raw(panel('modding', 'moddingTitle', 'moddingIntro', picker(ctx, 'modding', modGroups, 'moddingCategories', modCard, ' rail-mods', nexusTotal(t))))}
-${raw(panel('research', 'researchTitle', 'researchIntro', html`${raw(researchCounts(t))}
-${raw(rail(copy, results.map(item => resultCard(ctx, item)), ' rail-papers'))}
-<p class="research-foot">${label(t, 'researchAlso')} ${raw(actionLink(power, 'Power-Ringmin'))} <span aria-hidden="true">·</span> ${raw(actionLink(research.zenodo.url, 'Zenodo'))}</p>`))}
-${raw(panel('teaching', 'teachingTitle', 'lessonsText', html`<div class="results-row picker-head rating-head">${join(ratings.map(rating => ratingKey(ctx, rating)))}
+${raw(panel('software', 'softwareTitle', 'softwareHeading', 'softwareIntro', picker(ctx, 'software', categories, 'softwareCategories', projectCard)))}
+${raw(panel('modding', 'moddingTitle', 'moddingHeading', 'moddingIntro', picker(ctx, 'modding', modGroups, 'moddingCategories', modCard, ' rail-mods', nexusTotal(t))))}
+${raw(panel('research', 'researchTitle', 'researchHeading', 'researchIntro', html`${raw(researchCounts(t))}
+${raw(rail(copy, results.map(item => resultCard(ctx, item)), ' rail-papers'))}`))}
+${raw(panel('teaching', 'teachingTitle', 'lessonsTitle', 'lessonsText', html`<div class="results-row picker-head rating-head">${join(ratings.map(rating => ratingKey(ctx, rating)))}
 ${raw(primaryCta(t, 'lessonsCta', tutoring.portal))}</div>
-${raw(rail(copy, tutoring.reviews.map(praise), ' rail-praise', html` aria-label="${copy.it.reviewsLabel}" data-label="reviewsLabel"`, html`<p class="reviews-bar" aria-hidden="true">${raw(dots)}</p>`))}`, 'lessonsTitle'))}
+${raw(rail(copy, tutoring.reviews.map(praise), ' rail-praise', html` aria-label="${copy.it.reviewsLabel}" data-label="reviewsLabel"`, html`<p class="reviews-bar" aria-hidden="true">${raw(dots)}</p>`))}`))}
 </div></div></details>`;
 }

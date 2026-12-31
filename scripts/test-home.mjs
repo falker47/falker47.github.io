@@ -58,7 +58,7 @@ test('every count is the same tile: object or mark, number, label, and an arrow 
 });
 
 test('the Lessons tab has the text, the ratings of the portals, the action and the reviews', () => {
-  assert.throws(() => validateHomeCatalogue(home.replace('<strong class="lessons-title">', '<strong>')), /title opens the text/);
+  assert.throws(() => validateHomeCatalogue(home.replace('<strong class="intro-title">', '<strong>')), /title opens the text/);
   assert.throws(() => validateHomeCatalogue(home.replace('/assets/images/superprof.png', '/assets/images/letuelezioni.png')), /Superprof logo/);
   assert.throws(() => validateHomeCatalogue(home.replace('<div class="rail rail-praise">', '<div class="rail">')), /reviews close the tab/);
   const praise = home.match(/<div class="rail rail-praise">[^]*?<\/ul>/)[0];
