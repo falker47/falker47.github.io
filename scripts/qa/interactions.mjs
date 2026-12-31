@@ -224,7 +224,7 @@ async function checkPickers(page) {
   const portals = await page.locator('#panel-teaching .rating-head .result').evaluateAll(cards => cards.map(card => ({ top: card.getBoundingClientRect().top, whole: card.scrollWidth <= card.clientWidth + 1 })));
   assert.ok(portals.length === 2 && Math.abs(portals[0].top - portals[1].top) < 1, 'The two portals sit side by side');
   assert.ok(portals.every(card => card.whole), 'Their words are whole');
-  // The reviews, four at a time, two by two: every fourth starts a page, with a dot of its own.
+  // The reviews, four at a time, one under the other on a phone, else two by two: every fourth starts a page, with a dot of its own.
   const praise = page.locator('#panel-teaching .rail-praise');
   assert.equal(await praise.locator('li').count(), tutoring.reviews.length, 'Every review is in the tab');
   const pages = await praise.evaluate(node => {
@@ -232,7 +232,12 @@ async function checkPickers(page) {
     const seen = [...track.children].filter(item => { const { left, right } = item.getBoundingClientRect(); return left >= box.left - 1 && right <= box.right + 1; });
     return { seen: seen.length, rows: new Set(seen.map(item => Math.round(item.getBoundingClientRect().top))).size, dots: dots.length, all: Math.round(track.scrollWidth / track.clientWidth), whole: [...track.querySelectorAll('blockquote')].every(quote => { const bubble = quote.getBoundingClientRect(), words = quote.firstElementChild.getBoundingClientRect(); return words.top >= bubble.top && words.bottom <= bubble.bottom; }) };
   });
-  assert.deepEqual(pages, { seen: 4, rows: 2, dots: Math.ceil(tutoring.reviews.length / 4), all: Math.ceil(tutoring.reviews.length / 4), whole: true }, 'The reviews stand two by two');
+  assert.deepEqual(pages, { seen: 4, rows: page.viewportSize().width < 600 ? 4 : 2, dots: Math.ceil(tutoring.reviews.length / 4), all: Math.ceil(tutoring.reviews.length / 4), whole: true }, 'The reviews stand four at a time');
+  // The quotation mark is inside the bubble, on the first line of the words, and the logo comes before the name.
+  assert.deepEqual(await praise.locator('li').evaluateAll(items => items.map(item => {
+    const words = item.querySelector('blockquote p'), mark = getComputedStyle(words, '::before'), name = item.querySelector('strong').getBoundingClientRect();
+    return parseFloat(mark.left) >= 0 && parseFloat(mark.top) >= 0 && item.querySelector('.review-by img').getBoundingClientRect().right < name.left && Math.abs(name.left - words.getBoundingClientRect().left - parseFloat(getComputedStyle(words).paddingLeft)) < 1;
+  }).filter(ok => !ok).length), 0, 'Quotation mark and logo at the left, words and name on one line');
   // Their arrows are small keys (30/12/2026) with a target of 48 px around them.
   if (page.viewportSize().width >= 600) assert.deepEqual(await praise.locator('.rail-step').last().evaluate(node => {
     const { width, height } = node.getBoundingClientRect(), target = getComputedStyle(node, '::after');

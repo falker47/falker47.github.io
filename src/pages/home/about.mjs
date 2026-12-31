@@ -74,9 +74,9 @@ function certificateFacts({ t }) {
 // The students' reviews: the mean rating with its five stars, then one short excerpt at a time, quoted in
 // Italian as written on Letuelezioni and signed with the student's name, month and year (in the reader's
 // language), the portal and the dots that mark the open one. The script advances them, a reader can swipe.
-const month = (date, lang) => new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date + '-15'));
+const month = (date, lang) => new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(date + '-15'));
 // A recommendation of Superprof carries no date.
-export const reviewQuote = (review, mark = '') => html`<blockquote lang="it"><p>${review.text}</p></blockquote><p class="review-by"><strong>${review.name}</strong>${raw(review.date ? html` · ${localized({ it: month(review.date, 'it'), en: month(review.date, 'en') })}` : '')}${raw(mark)}</p>`;
+export const reviewQuote = (review, mark = '') => html`<blockquote lang="it"><p>${review.text}</p></blockquote><p class="review-by">${raw(mark)}<strong>${review.name}</strong>${raw(review.date ? html` · ${localized({ it: month(review.date, 'it'), en: month(review.date, 'en') })}` : '')}</p>`;
 // "Su di me" has room for two lines: the reviews with a shorter excerpt.
 export const shortReviews = tutoring.reviews.filter(review => review.short).map(review => ({ ...review, text: review.short }));
 function reviewStrip(ctx) {

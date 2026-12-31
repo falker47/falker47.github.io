@@ -153,22 +153,23 @@ a.result {--logo:42px;justify-content:flex-start;padding:0 16px 0 10px}
 .rating-head .result-value {display:flex;align-items:center;gap:8px;font-variant-numeric:lining-nums}
 .rating-stars {display:flex;gap:2px;color:var(--star)}
 .rating-stars .icon {width:14px;height:14px;fill:currentColor;stroke:none}
-/* Four reviews at a time, two by two: the arrows and the finger bring in the next four. The tab is as tall as the ones
+/* Four reviews at a time, one under the other on a phone, two by two from 600 px: the arrows and the finger bring in the next four. The tab is as tall as the ones
    with the cards: --card is the height of a card there, its cover and what is under it. */
-.rail-praise {container-type:inline-size}
+.rail-praise {--text:16px;--in:14px;container-type:inline-size}
 .rail-praise .reviews-bar {position:absolute;bottom:0;left:50%;margin:0;translate:-50% 0}
-.rail-praise .rail-track.rail-track {scrollbar-width:none;--gap:10px;padding-top:8px;grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-columns:calc((100% - var(--gap))/2);gap:var(--gap);min-height:var(--card,0px)}
+.rail-praise .rail-track.rail-track {scrollbar-width:none;--gap:8px;padding-top:4px;grid-template-rows:repeat(4,auto);grid-auto-columns:100%;gap:var(--gap);min-height:var(--card,0px)}
 .rail-praise li {display:flex;flex-direction:column;min-width:0}
 .rail-praise li:nth-child(4n+1) {scroll-snap-align:start}
-.rail-praise blockquote {position:relative;flex:1;display:flex;align-items:center;margin:0 0 12px;padding:16px 8px 9px 12px;border:1px solid var(--rule);border-radius:16px;background:var(--surface)}
-.rail-praise blockquote::before {content:'\201c';position:absolute;left:10px;top:-7px;font:700 40px/1 Georgia,serif;color:color-mix(in srgb,var(--star) 60%,var(--surface))}
+.rail-praise blockquote {position:relative;flex:1;display:flex;align-items:center;margin:0 0 9px;padding:9px var(--in) 10px;border:1px solid var(--rule);border-radius:16px;background:var(--surface)}
 /* The tail of the bubble: a corner of its own ground, turned towards the name. */
-.rail-praise blockquote::after {content:'';position:absolute;left:22px;bottom:-8px;width:14px;height:14px;border:solid var(--rule);border-width:0 1px 1px 0;background:var(--surface);transform:skewX(20deg) rotate(45deg)}
+.rail-praise blockquote::after {content:'';position:absolute;left:calc(var(--in) + 4px);bottom:-8px;width:14px;height:14px;border:solid var(--rule);border-width:0 1px 1px 0;background:var(--surface);transform:skewX(20deg) rotate(45deg)}
 .rail-praise p {margin:0}
-.rail-praise blockquote p {font:italic 14px/1.3 var(--serif);color:var(--paper);text-wrap:pretty}
-.rail-praise .review-by {margin-left:12px;font:12px/18px var(--sans);color:var(--muted)}
+.rail-praise blockquote p {position:relative;padding-left:1.6em;font-family:var(--serif);font-style:italic;font-size:var(--text);line-height:1.3;color:var(--paper);text-wrap:pretty}
+/* The quotation mark stands on the first line of the words, the logo under it and the name under the words. */
+.rail-praise blockquote p::before {content:'\201c';position:absolute;left:0;top:.06em;font:400 2.9em/1 var(--serif);color:color-mix(in srgb,var(--star) 60%,var(--surface))}
+.rail-praise .review-by {display:flex;align-items:center;margin-left:calc(var(--in) + 1px);font:13px/24px var(--sans);white-space:pre;color:var(--muted)}
 .rail-praise .review-by strong {font-weight:600;color:var(--paper)}
-.rail-praise .review-by img {width:16px;height:16px;margin-left:6px;border-radius:4px;vertical-align:-3px}
+.rail-praise .review-by img {width:calc(var(--text)*1.06);height:calc(var(--text)*1.06);margin-right:calc(var(--text)*.54);border-radius:4px}
 /* Its arrows are a little lower than the space between two rows of bubbles, where they stand. */
 .work .rail-praise .rail-step {top:calc(50% - 38px);left:-12px;width:34px;height:30px;min-height:0;border-radius:var(--radius-small);font-size:16px}
 .work .rail-praise .rail-step[data-step="1"] {left:auto;right:-12px}
@@ -180,12 +181,9 @@ a.result {--logo:42px;justify-content:flex-start;padding:0 16px 0 10px}
 .rail-track {grid-auto-columns:calc((100% - 24px)/2.25);gap:12px}
 .rail-mods .rail-track {grid-auto-columns:min(calc((100% - 24px)/2.25),386px)}
 .rail-steps {display:flex}
-.rail-praise .rail-track.rail-track {--gap:16px;--card:calc((100cqw - 24px)/2.25*.5625 + 204px);padding-top:4px}
-.rail-praise blockquote {margin-bottom:14px;padding:14px 20px 14px 58px}
-.rail-praise blockquote::before {left:16px;top:8px;font-size:60px}
-.rail-praise blockquote::after {left:52px}
-.rail-praise blockquote p {font-size:18px}
-.rail-praise .review-by {margin-left:42px;font-size:13px}
+.rail-praise .rail-track.rail-track {--gap:16px;--card:calc((100cqw - 24px)/2.25*.5625 + 204px);grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-columns:calc((100% - var(--gap))/2);row-gap:11px}
+.rail-praise {--text:18px;--in:20px}
+.rail-praise blockquote {margin-bottom:13px;padding-block:12px}
 }
 @media(max-width:699px) {
 /* On a phone three keys share the row, the Nexus total too, and the two of Ricerca theirs. */
@@ -256,9 +254,7 @@ a.result {--logo:42px;justify-content:flex-start;padding:0 16px 0 10px}
 .rail-track {grid-auto-columns:calc((100% - 48px)/4);gap:16px}
 .rail-track:has(>:nth-child(5)) {grid-auto-columns:calc((100% - 48px)/4.2)}
 .rail-praise .rail-track.rail-track {--card:calc((100cqw - 48px)/4.2*.5625 + var(--words,220px))}
-.rail-praise blockquote {padding:18px 32px 18px 78px}
-.rail-praise blockquote::before {left:24px;top:14px;font-size:72px}
-.rail-praise blockquote p {font-size:22px}
+.rail-praise {--text:22px;--in:26px}
 }
 @media(min-width:1000px) and (max-height:860px) {
 .work-panel>.category-intro.category-intro {margin:2px 0 6px}
@@ -273,7 +269,7 @@ a.result {--logo:42px;justify-content:flex-start;padding:0 16px 0 10px}
 /* Three keys beside the text of Lezioni need a wide row. */
 @media(min-width:1000px) and (max-width:1199px) {
 #panel-teaching>:is(.category-intro,.rating-head) {grid-column:1/-1}
-.rail-praise blockquote p {font-size:19px}
+.rail-praise {--text:19px}
 }
 /* Four cards in a narrow row: three keys still fit side by side. */
 @media(min-width:1000px) and (max-width:1199px) {
@@ -345,8 +341,7 @@ a.result {--logo:42px;justify-content:flex-start;padding:0 16px 0 10px}
 .card-body>:has(+.card-links) {margin-bottom:8px}
 .mod-stats {padding-top:2px}
 .mod-stat {padding-block:2px 3px}
-.rail-praise {--words:190px}
-.rail-praise blockquote p {font-size:20px}
+.rail-praise {--words:190px;--text:20px}
 }
 /* A phone. */
 @media(max-width:699px) and (max-height:859px) {
