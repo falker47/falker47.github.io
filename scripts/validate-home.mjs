@@ -264,7 +264,7 @@ function checkLessons(source) {
     assert.equal(key.match(/<use href="#icon-star"/g)?.length, rating.scale, rating.source + ' stars');
   }
   assert.match(markup, new RegExp('<a class="primary-cta" href="' + tutoring.portal + '"><span data-i18n="lessonsCta">Scopri le lezioni</span><svg class="icon"[^>]*><use href="#icon-arrow-right"/>'), 'CTA');
-  const reviews = markup.match(/<div class="rail rail-praise">\s*<ul class="rail-track" aria-label="([^"]+)" data-label="reviewsLabel">([^]*?)<\/ul>\s*<p class="rail-steps">[^]*?<\/p><p class="reviews-bar" aria-hidden="true">([^]*?)<\/p>/);
+  const reviews = markup.match(/<div class="rail rail-praise">\s*<ul class="rail-track" tabindex="0" aria-label="([^"]+)" data-label="reviewsLabel">([^]*?)<\/ul>\s*<p class="rail-steps">[^]*?<\/p><p class="reviews-bar" aria-hidden="true">([^]*?)<\/p>/);
   assert.ok(reviews && decode(reviews[1]) === italianCopy.reviewsLabel, 'The reviews close the tab');
   assert.deepEqual([...reviews[2].matchAll(/<li><blockquote lang="it"><p>([^<]+)<\/p><\/blockquote><p class="review-by"><strong>([^<]+)<\/strong>(?: · <span data-text-key="\d+">([^<]+)<\/span>)?<img src="\/assets\/images\/(\w+)\.png" alt="(\w+)"/g)].map(([, quote, name, when, logo, source]) => [decode(quote), decode(name), when ?? null, logo, source]),
     tutoring.reviews.map(review => [review.text, review.name, review.date ? monthYear(review.date, 'it') : null, review.source.toLowerCase(), review.source]), 'One bubble per review');

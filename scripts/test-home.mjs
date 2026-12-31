@@ -61,6 +61,7 @@ test('the Lessons tab has the text, the ratings of the portals, the action and t
   assert.throws(() => validateHomeCatalogue(home.replace('<strong class="intro-title">', '<strong>')), /title opens the text/);
   assert.throws(() => validateHomeCatalogue(home.replace('/assets/images/superprof.png', '/assets/images/letuelezioni.png')), /Superprof logo/);
   assert.throws(() => validateHomeCatalogue(home.replace('<div class="rail rail-praise">', '<div class="rail">')), /reviews close the tab/);
+  assert.throws(() => validateHomeCatalogue(home.replace('<ul class="rail-track" tabindex="0"', '<ul class="rail-track"')), /reviews close the tab/);
   const praise = home.match(/<div class="rail rail-praise">[^]*?<\/ul>/)[0];
   assert.throws(() => validateHomeCatalogue(home.replace(praise, praise.replace(/<li>[^]*?<\/li>/, ''))), /One bubble per review/);
 });

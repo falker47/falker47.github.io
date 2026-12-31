@@ -145,6 +145,7 @@ function ratingKey({ t, copy }, rating) {
 }
 
 // The reviews of the students, four at a time, each with the mark of the portal where it was written; a dot for every four.
+// There is no link in them, so the list itself takes the focus and the arrow keys turn it.
 const dots = tutoring.reviews.filter((review, index) => index % 4 === 0).map((review, index) => index ? '<i></i>' : '<i class="on"></i>').join('');
 const praise = review => html`<li>${raw(reviewQuote(review, html`<img src="/assets/images/${review.source.toLowerCase()}.png" alt="${review.source}" width="48" height="48" loading="lazy">`))}</li>`;
 
@@ -188,6 +189,6 @@ ${raw(panel('research', 'researchTitle', 'researchHeading', 'researchIntro', htm
 ${raw(rail(copy, results.map(item => resultCard(ctx, item)), ' rail-papers'))}`))}
 ${raw(panel('teaching', 'teachingTitle', 'lessonsTitle', 'lessonsText', html`<div class="results-row picker-head rating-head">${join(ratings.map(rating => ratingKey(ctx, rating)))}
 ${raw(primaryCta(t, 'lessonsCta', tutoring.portal))}</div>
-${raw(rail(copy, tutoring.reviews.map(praise), ' rail-praise', html` aria-label="${copy.it.reviewsLabel}" data-label="reviewsLabel"`, html`<p class="reviews-bar" aria-hidden="true">${raw(dots)}</p>`))}`))}
+${raw(rail(copy, tutoring.reviews.map(praise), ' rail-praise', html` tabindex="0" aria-label="${copy.it.reviewsLabel}" data-label="reviewsLabel"`, html`<p class="reviews-bar" aria-hidden="true">${raw(dots)}</p>`))}`))}
 </div></div></details>`;
 }

@@ -118,14 +118,21 @@
         track.scrollBy({ left: Number(step.dataset.step) * width, behavior: reduced.matches ? 'auto' : 'smooth' });
       });
     });
+    // The reviews hold no link: the list takes the focus and the arrow keys do what the arrows do.
+    if (dots.length) track.addEventListener('keydown', event => {
+      const step = steps[['ArrowLeft', 'ArrowRight'].indexOf(event.key)];
+      if (!step || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      step.click();
+    });
     track.addEventListener('scroll', update, { passive: true });
     if ('ResizeObserver' in window) new ResizeObserver(update).observe(track);
     // The reviews go on by themselves every ten seconds while they are in view and nobody is on them, then start again.
-    // An arrow or a swipe stops them for good.
+    // An arrow, on the page or on the keyboard, or a swipe stops them for good.
     if (dots.length && !reduced.matches && 'IntersectionObserver' in window) {
       let timer, over = false, from = 0;
       const next = () => {
-        if (over) return;
+        if (over || rail.querySelector(':focus-visible')) return;
         const last = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
         track.scrollTo({ left: last ? 0 : track.scrollLeft + track.clientWidth, behavior: 'smooth' });
       };
@@ -135,8 +142,8 @@
       }, { threshold: .5 });
       const stop = () => { seen.disconnect(); clearInterval(timer); };
       seen.observe(track);
-      ['pointerenter', 'focusin'].forEach(type => rail.addEventListener(type, () => { over = true; }));
-      ['pointerleave', 'focusout'].forEach(type => rail.addEventListener(type, () => { over = false; }));
+      rail.addEventListener('pointerenter', () => { over = true; });
+      rail.addEventListener('pointerleave', () => { over = false; });
       steps.forEach(step => step.addEventListener('click', stop));
       track.addEventListener('touchstart', () => { from = track.scrollLeft; }, { passive: true });
       ['touchend', 'touchcancel'].forEach(type => track.addEventListener(type, () => { if (Math.abs(track.scrollLeft - from) > 8) stop(); }));

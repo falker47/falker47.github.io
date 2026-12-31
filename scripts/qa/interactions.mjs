@@ -493,6 +493,39 @@ async function checkReviewsMotion(browser, origin, viewport) {
   } finally { await context.close(); }
 }
 
+// From the keyboard (31/12/2026): Tab reaches the reviews, they wait while the focus is on them, wherever the mouse goes, and the
+// arrow keys turn four at a time and stop them for good.
+async function checkReviewsKeys(browser, origin, viewport) {
+  const context = await browser.newContext({ viewport, locale: 'it', reducedMotion: 'no-preference', serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    await visit(page, origin, '/#panel-teaching', 'it');
+    const track = page.locator('.rail-praise .rail-track');
+    // A page is as wide as the list and the space after it.
+    const at = () => track.evaluate(node => Math.round(node.scrollLeft / (node.clientWidth + parseFloat(getComputedStyle(node).columnGap)) * 100) / 100);
+    const turned = async (key, to) => {
+      await page.keyboard.press(key);
+      await page.waitForFunction(to => { const node = document.querySelector('.rail-praise .rail-track'); return Math.abs(node.scrollLeft / (node.clientWidth + parseFloat(getComputedStyle(node).columnGap)) - to) < .005; }, to, { timeout: 3000 })
+        .catch(async () => assert.fail(key + ' brings the reviews to ' + await at() + ' instead of ' + to));
+    };
+    await page.locator('#panel-teaching .primary-cta').focus();
+    await page.keyboard.press('Tab');
+    assert.ok(await track.evaluate(node => node === document.activeElement && node.tabIndex === 0), 'Tab goes from the button of the lessons to the reviews');
+    const ring = await track.evaluate(node => { const style = getComputedStyle(node); return [style.outlineStyle, parseFloat(style.outlineWidth)]; });
+    assert.ok(ring[0] === 'solid' && ring[1] >= 2, 'The focus on the reviews can be seen: ' + ring);
+    await track.hover();
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(11500);
+    assert.equal(await at(), 0, 'The reviews wait while the focus is on them');
+    await turned('ArrowRight', 1);
+    await turned('ArrowLeft', 0);
+    await turned('ArrowRight', 1);
+    await track.evaluate(node => node.blur());
+    await page.waitForTimeout(11500);
+    assert.equal(await at(), 1, 'After an arrow key they stay where the reader left them');
+  } finally { await context.close(); }
+}
+
 // A section opened from its title row comes into view once its opening animation has ended: "Su di
 // me" with its title, its whole journey and the path, "I miei progetti" with its title at the top, unless the page ends first.
 async function checkOpening(browser, origin, viewport) {
@@ -793,7 +826,7 @@ await withBrowser(async (browser, origin) => {
           await checkNoScript(browser, origin, viewport);
           await checkCarouselMotion(browser, origin, viewport);
           await checkOpening(browser, origin, viewport);
-          if (viewport.width >= 600) await checkReviewsMotion(browser, origin, viewport);
+          await Promise.all([checkReviewsKeys(browser, origin, viewport), viewport.width >= 600 && checkReviewsMotion(browser, origin, viewport)]);
           if (viewport.width < 600) await checkOpening(browser, origin, { width: 390, height: 664 });
         }
       } else if (route === '/research/') {
