@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { chromePath, options, qaRequire } from './browser.mjs';
+import { chromePath, options, qaRequire, editionUrl } from './browser.mjs';
 import { startServer } from './serve.mjs';
 import { auditRoutes } from './audit-routes.mjs';
 import { checkDeferred, checkLoad, isCertificateThumbnail, snapshotUrl } from '../budgets.mjs';
@@ -29,14 +29,13 @@ export async function runLighthouse(pages, langs, thresholds = gates, root) {
         let chrome;
         try {
           chrome = await launch({ chromePath: executable, chromeFlags: ['--headless=new', '--no-sandbox', ...extraFlags] });
-          const url = new URL(route, server.origin);
-          if (lang) url.searchParams.set('lang', lang);
+          const url = editionUrl(route, server.origin, lang);
           const { lhr } = await lighthouse(url.href, {
             port: chrome.port, output: 'json', logLevel: 'error',
             onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
           }, device === 'desktop' ? desktopConfig : undefined);
           if (lhr.runtimeError) throw Error(lhr.runtimeError.message);
-          if (new URL(lhr.finalDisplayedUrl).pathname !== route) throw Error('Audited another document: ' + lhr.finalDisplayedUrl);
+          if (new URL(lhr.finalDisplayedUrl).pathname !== url.pathname) throw Error('Audited another document: ' + lhr.finalDisplayedUrl);
           row.scores = {};
           for (const key of ['performance', 'accessibility', 'best-practices', 'seo']) {
             const score = lhr.categories[key]?.score;

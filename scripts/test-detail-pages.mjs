@@ -3,17 +3,21 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import research from '../data/research.json' with { type: 'json' };
 import projects from '../data/projects.json' with { type: 'json' };
-import { origin, routes } from '../src/routes.mjs';
+import it from '../data/i18n/it.json' with { type: 'json' };
+import en from '../data/i18n/en.json' with { type: 'json' };
+import { address } from '../src/lib/language.mjs';
+import { editions, origin, routes } from '../src/routes.mjs';
 import { results } from '../src/pages/research.mjs';
 import { footerLinks } from '../src/partials/footer.mjs';
 import { tallDesktop } from '../src/partials/detail-page.mjs';
 import { sceneFile, sceneSource } from '../src/partials/scenes.mjs';
-import { tags } from './qa/site.mjs';
+import { decode, tags } from './qa/site.mjs';
 
-function pageAt(path) {
+const copy = { it, en };
+function pageAt(path, lang = 'it') {
   const route = routes.find(item => item.path === path);
   assert.ok(route, path);
-  const source = readFileSync(new URL('../_site' + path + 'index.html', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../_site' + address(path, lang) + 'index.html', import.meta.url), 'utf8');
   const elements = tags(source);
   const graph = JSON.parse(elements.find(el => el.attrs.type === 'application/ld+json').body)['@graph'];
   return { source, elements, graph };
@@ -28,7 +32,7 @@ test('detail pages publish a priority picture, a canonical author and working re
     assert.match(source, /<picture><source [^>]+srcset="[^"]+"[^>]*><img [^>]+fetchpriority="high">/);
     const person = graph.find(item => item['@type'] === 'Person');
     assert.equal(person['@id'], origin + '/#person');
-    assert.equal(person.jobTitle, 'AI Engineer');
+    assert.deepEqual(person.jobTitle, ['AI Engineer', 'Ricercatore indipendente']);
     assert.equal(graph.find(item => item.url === origin + path).author['@id'], person['@id']);
     // "← I miei progetti" for project pages, "← Home" for the recommendations.
     const crumb = source.match(/<nav class="detail-crumbs"[^>]*><a href="([^"]+)">/);
@@ -43,7 +47,9 @@ test('detail pages publish a priority picture, a canonical author and working re
 
 test('the research articles and sequences preserve their identifiers, summaries and authorship', () => {
   const { elements, graph } = pageAt('/research/');
-  const copy = JSON.parse(elements.find(el => el.attrs.id === 'page-i18n').body);
+  const page = { it: pageAt('/research/').source, en: pageAt('/research/', 'en').source };
+  // The texts of a result as each edition writes them, read by their key.
+  const words = (lang, key) => decode(page[lang].match(new RegExp('data-i18n="' + key + '"[^>]*>([^<]*)<'))?.[1] ?? '');
   const articles = graph.filter(item => item['@type'] === 'ScholarlyArticle');
   const collection = graph.find(item => item['@type'] === 'CollectionPage');
   const code = graph.find(item => item['@type'] === 'SoftwareSourceCode');
@@ -60,18 +66,18 @@ test('the research articles and sequences preserve their identifiers, summaries 
     assert.equal(article.author['@id'], origin + '/#person');
     const key = 'researchPaper' + paper.id, home = 'paper' + paper.id;
     for (const lang of ['it', 'en']) {
-      assert.equal(copy[lang][key + 'Title'], paper.title);
-      assert.equal(copy[lang][key + 'Summary'], paper.summary[lang]);
+      assert.equal(words(lang, key + 'Title'), paper.title);
+      assert.equal(words(lang, key + 'Summary'), paper.summary[lang]);
       // The same three texts as the Research tab of the home.
-      assert.equal(copy[lang][home + 'Title'], paper.heading[lang]);
-      assert.equal(copy[lang][home + 'Highlight'], paper.highlight[lang]);
-      assert.equal(copy[lang][home + 'Line'], paper.line[lang]);
+      assert.equal(words(lang, home + 'Title'), paper.heading[lang]);
+      assert.equal(words(lang, home + 'Highlight'), paper.highlight[lang]);
+      assert.equal(words(lang, home + 'Line'), paper.line[lang]);
       assert.doesNotMatch(paper.summary[lang], /euristic|heuristic/i);
     }
   }
   for (const sequence of research.sequences) for (const lang of ['it', 'en']) {
     const key = 'researchSequence' + sequence.id, home = 'sequence' + sequence.id;
-    assert.deepEqual([copy[lang][key + 'Title'], copy[lang][key + 'Summary'], copy[lang][home + 'Title'], copy[lang][home + 'Highlight'], copy[lang][home + 'Line']],
+    assert.deepEqual([key + 'Title', key + 'Summary', home + 'Title', home + 'Highlight', home + 'Line'].map(name => words(lang, name)),
       [sequence.title, sequence.summary[lang], sequence.heading[lang], sequence.highlight[lang], sequence.line[lang]]);
   }
   const links = elements.filter(el => el.name === 'a').map(el => el.attrs.href);
@@ -121,7 +127,7 @@ test('the research page gives every result the same tile and a panel of its own'
   assert.equal(meta('twitter:card'), 'summary_large_image');
   const png = readFileSync(new URL('../assets/research/research-share-1200.png', import.meta.url));
   assert.deepEqual([meta('og:image:width'), meta('og:image:height')], [png.readUInt32BE(16), png.readUInt32BE(20)].map(String));
-  assert.equal(meta('og:image:alt'), JSON.parse(elements.find(el => el.attrs.id === 'page-i18n').body).it.researchShareAlt);
+  assert.equal(meta('og:image:alt'), it.researchShareAlt);
 });
 
 test('project covers and public app links match the source catalogue', () => {
@@ -129,7 +135,8 @@ test('project covers and public app links match the source catalogue', () => {
     const project = projects.find(item => item.id === id);
     const { elements } = pageAt(project.page);
     const image = elements.find(el => el.attrs.fetchpriority === 'high');
-    for (const lang of ['it', 'en']) assert.equal(image.attrs['data-alt-' + lang], project.cover.alt[lang]);
+    assert.equal(image.attrs.alt, project.cover.alt.it);
+    assert.equal(pageAt(project.page, 'en').elements.find(el => el.attrs.fetchpriority === 'high').attrs.alt, project.cover.alt.en);
     const external = elements.filter(el => el.name === 'a').map(el => el.attrs.href);
     for (const link of project.links) assert.ok(external.includes(link.url), link.url);
     if (id === 'prof-gecko') assert.ok(!external.some(href => /github\.com\/[^/]+\/prof-gecko/i.test(href)));
@@ -138,13 +145,30 @@ test('project covers and public app links match the source catalogue', () => {
 
 test('indexable subpages name the author in the document title, not in the heading', () => {
   for (const path of ['/research/', '/projects/prof-gecko/', '/projects/camaleonte/', '/uses/', '/projects/social-viewer/', '/projects/social-viewer/privacy/']) {
-    const { source, elements } = pageAt(path);
-    const title = source.match(/<title[^>]*>([^<]*)<\/title>/)[1];
-    assert.match(title, /^[^|—–]+ - Maurizio Falconi$/, path + ' title');
-    assert.equal(elements.find(el => el.attrs.property === 'og:title').attrs.content, title, path + ' og:title');
-    const language = elements.find(el => el.attrs.id === 'site-language').attrs;
-    for (const lang of ['it', 'en']) assert.match(language['data-title-' + lang], /^[^|—–]+ - Maurizio Falconi$/, path + ' ' + lang);
-    assert.doesNotMatch(source.match(/<h1\b[^>]*>([^]*?)<\/h1>/)[1], /Maurizio Falconi/, path + ' heading');
+    for (const lang of ['it', 'en']) {
+      const { source, elements } = pageAt(path, lang);
+      const title = decode(source.match(/<title[^>]*>([^<]*)<\/title>/)[1]);
+      assert.match(title, /^[^|—–]+ - Maurizio Falconi(?: \(falker47\))?$/, path + ' ' + lang + ' title');
+      assert.equal(title, copy[lang]['title.' + path], path + ' ' + lang + ' title');
+      assert.equal(elements.find(el => el.attrs.property === 'og:title').attrs.content, title, path + ' og:title');
+      assert.doesNotMatch(source.match(/<h1\b[^>]*>([^]*?)<\/h1>/)[1], /Maurizio Falconi/, path + ' heading');
+    }
+  }
+});
+
+test('every page describes the same person, the researcher beside the engineer', () => {
+  for (const lang of ['it', 'en']) for (const route of routes.filter(item => item.graph)) {
+    const { graph } = pageAt(route.path, lang);
+    const people = graph.filter(item => item['@type'] === 'Person');
+    assert.equal(people.length, 1, route.path);
+    const [person] = people;
+    assert.deepEqual([person['@id'], person.url], [origin + '/#person', origin + '/'], route.path + ': one person for every page and language');
+    assert.deepEqual(person.jobTitle, ['AI Engineer', copy[lang].researcherRole]);
+    for (const subject of ['Mathematics', 'Physics']) assert.ok(person.knowsAbout.includes(subject), route.path + ': ' + subject);
+    for (const profile of ['orcid.org', 'scholar.google.com', 'oeis.org', 'github.com']) assert.ok(person.sameAs.some(url => url.includes(profile)), route.path + ': ' + profile);
+    assert.equal(person.subjectOf.url, origin + address('/research/', lang), route.path + ': the research page');
+    const page = graph.find(item => /Page$/.test(item['@type']) && item.url === origin + address(route.path, lang));
+    assert.equal(page.inLanguage, lang, route.path + ': language of the page');
   }
 });
 
@@ -177,29 +201,29 @@ test('the pictures and the sheet switch to the tall desktop layout together', ()
 });
 
 test('recommendations preserve the approved affiliate URLs and both original disclosures', () => {
-  const { elements } = pageAt('/uses/');
+  const { source, elements } = pageAt('/uses/');
   const links = elements.filter(el => el.name === 'a' && el.attrs.href.startsWith('https://link.amazon/'));
   assert.deepEqual(links.map(el => el.attrs.href.split('/').at(-1)), ['B01Um942w','B0cuqIZyw','B04ikrTOS','B0h5EUEl1']);
   for (const { attrs } of links) assert.equal(attrs.rel, 'sponsored noopener');
-  const translations = JSON.parse(elements.find(el => el.attrs.id === 'page-i18n').body);
-  assert.equal(translations.it.usesDisclosure, 'In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei.');
-  assert.equal(translations.en.usesDisclosure, 'As an Amazon Associate I earn from qualifying purchases.');
+  assert.ok(source.includes('>In qualità di Affiliato Amazon io ricevo un guadagno dagli acquisti idonei.<'));
+  assert.ok(pageAt('/uses/', 'en').source.includes('>As an Amazon Associate I earn from qualifying purchases.<'));
 });
 
 test('every page links its signature to the home and lists "Cosa uso" last in the header', () => {
-  for (const route of routes) {
-    const file = route.path.endsWith('/') ? route.path + 'index.html' : route.path;
+  for (const route of routes) for (const lang of editions(route)) {
+    const at = path => address(path, lang);
+    const file = at(route.path.endsWith('/') ? route.path + 'index.html' : route.path);
     const source = readFileSync(new URL('../_site' + file, import.meta.url), 'utf8');
     const nav = source.match(/<nav class="site-nav"[^]*?<\/nav>/)?.[0];
     assert.ok(nav, route.path + ': header navigation');
     const links = tags(nav).filter(node => node.name === 'a');
-    assert.equal(links.at(-1).attrs.href, '/uses/', route.path + ': "Cosa uso" comes last');
-    assert.match(nav, /<a href="\/uses\/"[^>]*><span data-i18n="navUses">Cosa uso<\/span><\/a>/, route.path);
-    assert.deepEqual(links.filter(node => node.attrs['aria-current'] === 'page').map(node => node.attrs.href), ['/research/', '/uses/'].includes(route.path) ? [route.path] : [], route.path + ': current item');
+    assert.equal(links.at(-1).attrs.href, at('/uses/'), route.path + ': "Cosa uso" comes last');
+    assert.ok(nav.includes('<span data-i18n="navUses">' + copy[lang ?? 'it'].navUses + '</span></a>'), route.path);
+    assert.deepEqual(links.filter(node => node.attrs['aria-current'] === 'page').map(node => node.attrs.href), ['/research/', '/uses/'].includes(route.path) ? [at(route.path)] : [], route.path + ': current item');
     // The Social Viewer privacy text keeps its own policy footer; the site footer follows it. One
     // footer on every page: the signature, then the same links, "Cosa uso" last.
     const footer = source.match(/<footer class="site-footer(?: wrap)?"[^]*?<\/footer>/)?.[0];
-    assert.ok(footer && /<a class="footer-home" href="\/">/.test(footer), route.path + ': the signature links to the home');
-    assert.deepEqual(tags(footer).filter(node => node.name === 'a').map(node => node.attrs.href).slice(1), footerLinks.map(([, href]) => href), route.path + ': footer links');
+    assert.ok(footer && footer.includes('<a class="footer-home" href="' + at('/') + '">'), route.path + ': the signature links to the home');
+    assert.deepEqual(tags(footer).filter(node => node.name === 'a').map(node => node.attrs.href).slice(1), footerLinks.map(([, href]) => href.startsWith('/') ? at(href) : href), route.path + ': footer links');
   }
 });

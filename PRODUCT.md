@@ -24,7 +24,7 @@ Sito statico su GitHub Pages, costruito con Node 22 senza dipendenze (`node scri
 
 ## Capabilities and Constraints
 
-- Italiano lingua principale, leggibile senza JavaScript; inglese completo sulla stessa URL (`?lang=en`), stringhe accoppiate in `data/i18n/`.
+- Italiano lingua principale agli indirizzi di sempre, inglese completo agli stessi indirizzi sotto `/en/`, entrambi leggibili senza JavaScript; i vecchi `?lang=en` portano all'edizione inglese. Stringhe accoppiate in `data/i18n/`.
 - Soglie QA: Accessibility 100, zero violazioni axe, Performance ≥90 mobile e ≥95 desktop, Best Practices ≥95; budget di byte e richieste in AGENTS.md.
 - Nessuna CDN e nessuna richiesta di terze parti.
 - Gli URL legacy elencati in `data/redirects.json` e `legacy/sha256.json` non si rimuovono.

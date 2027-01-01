@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { stat } from 'node:fs/promises';
 import { html, raw } from './html.mjs';
-import { origin } from '../routes.mjs';
+import { editions, origin } from '../routes.mjs';
+import { address } from './language.mjs';
 import profile from '../../data/profile.json' with { type: 'json' };
 
 export function indexable(route) {
@@ -20,13 +21,13 @@ export async function contentDate(root) {
 }
 
 export function sitemap(template, routes, lastmod) {
-  const records = routes.filter(indexable).map(route => html`  <url>
-    <loc>${new URL(route.path, origin).href}</loc>
+  const records = routes.filter(indexable).flatMap(route => editions(route).map(lang => html`  <url>
+    <loc>${new URL(address(route.path, lang), origin).href}</loc>
     <lastmod>${route.lastmod ?? lastmod}</lastmod>${route.path === '/' ? raw(html`
     <image:image>
       <image:loc>${new URL(profile.photo.variants.at(-1).src, origin).href}</image:loc>
       <image:title>${profile.name} (${profile.handle})</image:title>
     </image:image>`) : ''}
-  </url>`);
+  </url>`));
   return template.replace('  <!-- canonical routes -->', records.join('\n'));
 }

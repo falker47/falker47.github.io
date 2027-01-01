@@ -56,7 +56,8 @@
     },
     {
       "from": "/Nexus-portfolio/socialviewer-privacy.html",
-      "to": "/projects/social-viewer/privacy/"
+      "to": "/projects/social-viewer/privacy/",
+      "readerLanguage": true
     },
     {
       "from": "/projects/",

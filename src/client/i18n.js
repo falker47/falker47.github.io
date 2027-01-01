@@ -89,6 +89,10 @@
     for (const node of document.querySelectorAll('[data-i18n]')) setText(node, copy[node.dataset.i18n]);
     for (const node of document.querySelectorAll('[data-label]')) node.setAttribute('aria-label', copy[node.dataset.label]);
     setMetadata(lang, copy);
+    // The pages have an edition for each language: the links of this one lead to those of the language in use.
+    for (const link of document.querySelectorAll('a[href^="/"]:not([lang])')) {
+      link.setAttribute('href', link.getAttribute('href').replace(/^\/(?:en\/)?/, lang === 'en' ? '/en/' : '/'));
+    }
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === lang)));
     // Storage is optional (private windows); a line comment lets the build minify the rest of the file.
     try { localStorage.setItem('nexus-language', lang); } catch { }

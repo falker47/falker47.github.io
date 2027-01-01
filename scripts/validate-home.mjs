@@ -18,7 +18,8 @@ import { sceneFile, sceneKeys } from '../src/partials/scenes.mjs';
 // published mod and paper is rendered inside the page and read back from the data here.
 const text = markup => decode(markup.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
 const visible = projects.filter(item => !item.hidden).sort((a, b) => a.order - b.order);
-const pages = new Set(routes.map(route => route.path));
+// The Italian home links the pages in Italian and, from its flag, the English home.
+const pages = new Set([...routes.map(route => route.path), '/en/']);
 const italian = value => new Intl.NumberFormat('it-IT').format(value);
 const hrefs = markup => tags(markup).filter(node => node.name === 'a').map(node => node.attrs.href);
 const panel = (source, id) => {
@@ -79,7 +80,7 @@ function checkStructure(source) {
   const header = source.match(/<header class="site-header">[^]*?<\/header>/)?.[0];
   assert.ok(header, 'The header bar opens the home');
   assert.deepEqual(hrefs(header.match(/<nav class="site-nav"[^]*?<\/nav>/)[0]), ['#progetti', '/research/', '#chi-sono', '/uses/'], 'Header links: the two home sections and the research page, then /uses/');
-  assert.ok(!header.includes('aria-current'), 'No header link is current on the home');
+  assert.ok(!header.includes('aria-current="page"'), 'No header link is current on the home');
   assert.match(header, /<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav"/, 'Phone menu button');
   // The first screen (26/12/2026): the motto, then the approved island, whose four places open their tab.
   const hero = source.match(/<section class="hero wrap" [^]*?<\/section>/)[0];
@@ -266,7 +267,7 @@ function checkLessons(source) {
   assert.match(markup, new RegExp('<a class="primary-cta" href="' + tutoring.portal + '"><span data-i18n="lessonsCta">Scopri le lezioni</span><svg class="icon"[^>]*><use href="#icon-arrow-right"/>'), 'CTA');
   const reviews = markup.match(/<div class="rail rail-praise">\s*<ul class="rail-track" tabindex="0" aria-label="([^"]+)" data-label="reviewsLabel">([^]*?)<\/ul>\s*<p class="rail-steps">[^]*?<\/p><p class="reviews-bar" aria-hidden="true">([^]*?)<\/p>/);
   assert.ok(reviews && decode(reviews[1]) === italianCopy.reviewsLabel, 'The reviews close the tab');
-  assert.deepEqual([...reviews[2].matchAll(/<li><blockquote lang="it"><p>([^<]+)<\/p><\/blockquote><p class="review-by"><img src="\/assets\/images\/(\w+)\.png" alt="(\w+)"[^>]*><strong>([^<]+)<\/strong>(?: · <span data-text-key="\d+">([^<]+)<\/span>)?<\/p>/g)].map(([, quote, logo, source, name, when]) => [decode(quote), decode(name), when ?? null, logo, source]),
+  assert.deepEqual([...reviews[2].matchAll(/<li><blockquote lang="it"><p>([^<]+)<\/p><\/blockquote><p class="review-by"><img src="\/assets\/images\/(\w+)\.png" alt="(\w+)"[^>]*><strong>([^<]+)<\/strong>(?: · <span>([^<]+)<\/span>)?<\/p>/g)].map(([, quote, logo, source, name, when]) => [decode(quote), decode(name), when ?? null, logo, source]),
     tutoring.reviews.map(review => [review.text, review.name, review.date ? monthYear(review.date, 'it') : null, review.source.toLowerCase(), review.source]), 'One bubble per review');
   assert.equal(reviews[3], '<i class="on"></i>' + '<i></i>'.repeat(Math.ceil(tutoring.reviews.length / 4) - 1), 'One dot every four reviews');
   const order = ['intro-title', 'results-row picker-head rating-head', 'primary-cta', 'rail rail-praise'].map(name => markup.indexOf('class="' + name));
@@ -323,11 +324,9 @@ function checkAbout(source) {
   const excerpts = tutoring.reviews.filter(review => review.short);
   const strip = lessons.more.match(/^<div class="reviews" role="group" aria-label="([^"]+)" data-label="reviewsLabel"><div class="reviews-head">[^]*?<span class="reviews-stars" aria-hidden="true">((?:<svg class="icon"[^>]*><use href="#icon-star"\/><\/svg>){5})<\/span><\/div><ul class="reviews-track" tabindex="0">([^]*?)<\/ul><p class="reviews-foot"><span class="reviews-bar" aria-hidden="true">([^]*?)<\/span><img src="\/assets\/images\/letuelezioni\.png"[^>]*><span>([^<]+)<\/span><\/p><\/div>$/);
   assert.ok(strip && decode(strip[1]) === italianCopy.reviewsLabel && excerpts.every(review => review.source === strip[5]), 'The reviews follow the lessons');
-  // The build moves the English month into the page catalogue (data-text-key).
-  const english = JSON.parse(source.match(/<script type="application\/json" id="catalogue-en">([^]*?)<\/script>/)[1]);
-  assert.deepEqual([...strip[3].matchAll(/<li class="review"><blockquote lang="it"><p>([^<]+)<\/p><\/blockquote><p class="review-by"><strong>([^<]+)<\/strong> · <span data-text-key="(\d+)">([^<]+)<\/span><\/p><\/li>/g)]
-    .map(([, quote, name, key, when]) => [decode(quote), decode(name), decode(when), english[key] ?? english.text?.[key] ?? null]),
-    excerpts.map(review => [review.short, review.name, monthYear(review.date, 'it'), monthYear(review.date, 'en')]), 'Reviews from data');
+  assert.deepEqual([...strip[3].matchAll(/<li class="review"><blockquote lang="it"><p>([^<]+)<\/p><\/blockquote><p class="review-by"><strong>([^<]+)<\/strong> · <span>([^<]+)<\/span><\/p><\/li>/g)]
+    .map(([, quote, name, when]) => [decode(quote), decode(name), decode(when)]),
+    excerpts.map(review => [review.short, review.name, monthYear(review.date, 'it')]), 'Reviews from data');
   assert.equal(strip[4], '<i class="on"></i>' + '<i></i>'.repeat(excerpts.length - 1), 'One dot per review');
   // The certificates stand in a ring on the stage of their islet, the first in front; beside the words, their
   // count and the button that enlarges the one in front.

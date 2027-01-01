@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { origin, routes } from '../src/routes.mjs';
+import { editions, origin, routes } from '../src/routes.mjs';
+import { address } from '../src/lib/language.mjs';
 import { indexable } from '../src/lib/sitemap.mjs';
 import { decode } from './qa/site.mjs';
 
@@ -45,8 +46,8 @@ export async function validateSitemap(site, xml, declared = routes) {
     listed.push(url.pathname);
   }
   assert.equal([...content.matchAll(/<loc\b/g)].length, listed.length, 'Page locations must belong to a sitemap record');
-  assert.deepEqual(listed.sort(), declared.filter(indexable).map(route => route.path).sort(),
-    'Sitemap must contain each indexable route exactly once');
+  assert.deepEqual(listed.sort(), declared.filter(indexable).flatMap(route => editions(route).map(lang => address(route.path, lang))).sort(),
+    'Sitemap must contain each edition of an indexable route exactly once');
 }
 
 export async function validateMigration(site) {

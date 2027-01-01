@@ -35,19 +35,19 @@ function renderProduct(ctx) {
 }
 
 const shared = { styles: ['/styles/detail.css', '/styles/social-viewer.css'], image: cover.src };
-// `title` names the document (from the dictionaries), `name` the page in its structured data.
+// `title` names the document, from the dictionaries; its part before the author names the page in the structured data.
 const titled = route => ({ ...shared, ...route, title: it['title.' + route.path] });
 export const socialViewerRoutes = [
-  titled({ path: project.page, name: project.title,
+  titled({ path: project.page,
     descriptionKey: 'svDescription', render: renderProduct,
-    entities: (url, author) => [{
+    entities: (url, author, lang) => [{
       '@type': 'MobileApplication', '@id': url + '#app', name: project.title, url: link('store'),
       applicationCategory: 'UtilitiesApplication', operatingSystem: 'Android',
-      image: new URL(cover.src, url).href, description: project.description.it, author,
+      image: new URL(cover.src, url).href, description: project.description[lang], author,
     }] }),
-  titled({ path: link('test'), name: 'Diventa tester di Social Viewer',
+  titled({ path: link('test'),
     descriptionKey: 'svTestDescription', robots: 'noindex,follow', render: ctx => renderTest(ctx, link('store')) }),
   titled({ path: project.page + 'privacy/',
-    name: 'Informativa sulla privacy di Social Viewer', descriptionKey: 'svPolicyDescription',
+    descriptionKey: 'svPolicyDescription',
     render: ctx => crumb(ctx, { href: '../', text: 'Social Viewer' }) + privacy }),
 ];

@@ -2,7 +2,8 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'no
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildAssets, minifyHtml, minifyJs } from './build-assets.mjs';
-import { routes } from '../src/routes.mjs';
+import { address } from '../src/lib/language.mjs';
+import { editions, localizedPaths, routes } from '../src/routes.mjs';
 import { redirectPage } from '../src/pages/redirect.mjs';
 import { contentDate, sitemap } from '../src/lib/sitemap.mjs';
 import { layout } from '../src/partials/layout.mjs';
@@ -57,14 +58,15 @@ try {
     await mkdir(guide);
     await copyScript('src/styleguide/guide.js', 'styleguide/guide.js');
   }
-  for (const route of buildRoutes) {
-    const page = pageFile(next, route.path);
-    if (pages.has(page)) throw Error(`Duplicate route ${route.path}`);
+  const paths = localizedPaths(buildRoutes);
+  for (const route of buildRoutes) for (const lang of editions(route)) {
+    const page = pageFile(next, address(route.path, lang));
+    if (pages.has(page)) throw Error(`Duplicate route ${address(route.path, lang)}`);
     pages.add(page);
     await mkdir(dirname(page), { recursive: true });
     const t = key => copy.it[key];
     const styles = await assets.styles(route);
-    const document = await layout({ route, copy, t, styles, favicon }, assets.scripts);
+    const document = await layout({ route, copy, t, styles, favicon, lang, paths }, assets.scripts);
     await writeFile(page, minifyHtml(document));
   }
   const stubs = new Map();

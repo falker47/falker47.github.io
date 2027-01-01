@@ -6,7 +6,8 @@ import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 import { validateCanonical, validateMigration } from './validate-migration.mjs';
-import { limits, pageBudget } from './budgets.mjs';
+import { isHome, limits, pageBudget } from './budgets.mjs';
+import { validateEdition } from './validate-editions.mjs';
 import { checkText, designChecks } from './design-checks.mjs';
 import { validateHomeCatalogue } from './validate-home.mjs';
 import { decode, openSite, origin, references, siteRoot, walk } from './qa/site.mjs';
@@ -46,12 +47,14 @@ for await (const file of walk(siteRoot)) {
     assert.ok(Buffer.byteLength(match[0]) <= 2048, `${route}: data URI exceeds 2 KB`);
   }
 
+  // A page with an edition for each language is written in its own; any other carries both dictionaries.
+  const edition = await validateEdition(site, { source, elements, route }, dictionaries);
   const translations = JSON.parse(elements.find(e => e.name === 'script' && e.attrs.id === 'page-i18n')?.body || '{}');
   const visibleText = source.replace(/<!--[^]*?-->|<(script|style)\b[^>]*>[^]*?<\/\1>/gi, '').replace(/<(?:[^>"']|"[^"]*"|'[^']*')*>/g, ' ');
   checkText(decode(visibleText), route);
   for (const [lang, copy] of Object.entries(translations)) for (const [key, value] of Object.entries(copy)) checkText(value, route + ' ' + lang + ' ' + key);
   const preloads = elements.filter(e => e.name === 'link' && e.attrs.rel === 'preload' && e.attrs.as === 'font').map(e => e.attrs.href).sort();
-  assert.deepEqual(preloads, route === '/' ? ['/assets/fonts/gelasio-latin-400-italic.woff2', '/assets/fonts/gelasio-latin-400-normal.woff2'] : []);
+  assert.deepEqual(preloads, isHome(route) ? ['/assets/fonts/gelasio-latin-400-italic.woff2', '/assets/fonts/gelasio-latin-400-normal.woff2'] : []);
   if (route === '/styleguide/') assert.ok(elements.some(e => e.name === 'meta' && e.attrs.name === 'robots' && e.attrs.content.includes('noindex')), 'QA route must be noindex');
   const redirect = site.map.redirects.find(item => item.from === route);
   if (!redirect) {
@@ -93,7 +96,7 @@ for await (const file of walk(siteRoot)) {
       used.add(key);
       for (const lang of ['it','en']) {
         assert.equal(typeof dictionaries[lang][key], 'string', `${route}: missing ${lang} dictionary entry ${key}`);
-        assert.equal(typeof translations[lang]?.[key], 'string', `${route}: missing inline ${lang} translation ${key}`);
+        if (!edition) assert.equal(typeof translations[lang]?.[key], 'string', `${route}: missing inline ${lang} translation ${key}`);
       }
     }
     const resource = name === 'script' ? attrs.src : name === 'link' ? attrs.href : undefined;
@@ -111,7 +114,7 @@ for await (const file of walk(siteRoot)) {
     }
   }
   assert.ok(priority <= 1, route + ': more than one high priority image');
-  for (const lang of ['it','en']) assert.deepEqual(Object.keys(translations[lang] || {}).sort(), [...used].sort(), `${route}: page-scoped ${lang} copy`);
+  if (!edition) for (const lang of ['it','en']) assert.deepEqual(Object.keys(translations[lang] || {}).sort(), [...used].sort(), `${route}: page-scoped ${lang} copy`);
   // Every link that leaves the site opens in a new tab, and says so.
   if (!redirect) for (const { attrs } of elements.filter(e => e.name === 'a' && /^https?:/.test(e.attrs.href))) {
     assert.ok(attrs.target === '_blank' && attrs.rel.split(' ').includes('noopener') && attrs['aria-describedby'] === 'new-tab', `${route}: ${attrs.href} opens in a new tab`);
@@ -127,6 +130,7 @@ await validateMigration(site);
 
 const html = await readFile(join(siteRoot, 'index.html'), 'utf8');
 validateHomeCatalogue(html);
+const english = await readFile(join(siteRoot, 'en/index.html'), 'utf8');
 for (const [, tab] of html.matchAll(/role="tab"[^>]*data-panel="([\w-]+)"/g)) if (tab !== 'software') places.add(tab);
 assert.equal(places.size, 3, 'Modding, Research and Lessons have their accent');
 const tokens = await designChecks(siteRoot, inlineCss, places);
@@ -140,14 +144,14 @@ const i18n = await readFile(join(siteRoot, 'scripts/i18n.js'), 'utf8');
 // V5: 195 KB (approved by Maurizio), for the "Su di me" carousel, the original marks, the fifth slide,
 // the extra figures, the reviews and three more certificates; then 200 KB (approved). Since 30/11/2026
 // the limit also grows with the published mods (modAllowance in budgets.mjs).
-assert.ok(Buffer.byteLength(html) <= limits.homeHtmlBytes, 'Home HTML exceeds ' + limits.homeHtmlBytes + ' bytes');
+for (const markup of [html, english]) assert.ok(Buffer.byteLength(markup) <= limits.homeHtmlBytes, 'Home HTML exceeds ' + limits.homeHtmlBytes + ' bytes');
 assert.ok(!/<meta\b[^>]*name="robots"[^>]*content="[^"]*no(?:index|follow)/i.test(html), 'Production must be indexable');
 assert.match(html, /<link rel="canonical" href="https:\/\/falker47\.github\.io\/"/);
 assert.match(html, /<meta name="google-site-verification" content="[^"]+"/);
 assert.ok(!/<title>[^<]*(?:Blueprint|Preview)/i.test(html), 'Use the public site title');
 const structured = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
-assert.equal(structured['@graph'].find(item => item['@type'] === 'Person')?.jobTitle,
-  'AI Engineer', 'Person.jobTitle must match the public role');
+assert.deepEqual(structured['@graph'].find(item => item['@type'] === 'Person')?.jobTitle,
+  ['AI Engineer', 'Ricercatore indipendente'], 'Person.jobTitle must name both roles');
 assert.match(css, /prefers-reduced-motion:\s*reduce/);
 assert.doesNotMatch(html, /12k\+/, 'Do not ship stale 12k+ totals as the unique-download fallback');
 const nexusClient = await readFile(join(siteRoot, 'scripts/nexus-downloads.mjs'), 'utf8');

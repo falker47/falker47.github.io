@@ -1,4 +1,5 @@
 import { html, jsonScript, raw } from '../lib/html.mjs';
+import { inLanguage } from '../lib/language.mjs';
 import { newTab } from './components.mjs';
 import { head } from './head.mjs';
 import { header } from './header.mjs';
@@ -9,8 +10,10 @@ import { footer } from './footer.mjs';
 const outbound = markup => markup.replace(/<a (?=[^>]*\bhref="https?:)[^>]*>/g, tag =>
   tag.slice(0, -1) + (/ rel="/.test(tag) ? newTab.replace(' rel="noopener"', '') : newTab) + '>');
 
+// ctx.lang is the one language of the page, complete in its HTML; `paths` are the pages with an edition in each. Without
+// it the page carries both dictionaries and its script puts the chosen one in place.
 export async function layout(ctx, bundleScripts) {
-  const { route, copy, t } = ctx;
+  const { route, copy, t, lang, paths } = ctx;
   const page = html`<a class="skip" href="#main" data-i18n="skip">${t('skip')}</a>
 ${raw(header(ctx))}
 ${raw(route.path === '/'
@@ -23,39 +26,26 @@ ${raw(route.path === '/'
 ${raw(sprite(page))}
 ${raw(linked)}
 ${linked.includes('="new-tab"') ? raw(html`<span id="new-tab" hidden data-i18n="newTab">${t('newTab')}</span>`) : ''}`;
+  if (lang) content = inLanguage(content, { lang, copy, paths });
   const keys = new Set(Array.from(content.matchAll(/\bdata-(?:i18n|label|meta-i18n)="([^"]+)"/g), match => match[1]));
   const scripts = [];
   if (/\bdata-(?:alt|text)-it="/.test(content)) scripts.push('/scripts/catalogue.js');
-  scripts.push(...route.scripts ?? [], '/scripts/i18n.js', '/scripts/components.js', '/scripts/animated-disclosures.js');
+  scripts.push(...route.scripts ?? [], lang ? '/scripts/language.js' : '/scripts/i18n.js', '/scripts/components.js', '/scripts/animated-disclosures.js');
   if (route.qaScript) scripts.push(route.qaScript);
   if (route.path === '/') scripts.push('/scripts/nexus-downloads.mjs');
   const translations = {};
-  for (const [lang, dictionary] of Object.entries(copy)) {
-    translations[lang] = {};
+  for (const [language, dictionary] of Object.entries(copy)) {
+    translations[language] = {};
     for (const key of keys) {
-      if (typeof dictionary[key] !== 'string') throw Error(`Missing ${lang} translation: ${key}`);
-      translations[lang][key] = dictionary[key];
+      if (typeof dictionary[key] !== 'string') throw Error(`Missing ${language} translation: ${key}`);
+      translations[language][key] = dictionary[key];
     }
-  }
-  let catalogueEnglish;
-  if (route.path === '/') {
-    // The Italian text and alt attributes are already present in the static page.
-    // Store each alternate catalogue value once, alongside the bilingual dictionary.
-    const english = new Map();
-    content = content.replace(/data-(text|alt)-it="[^"]*" data-\1-en="([^"]*)"/g, (_, kind, value) => {
-      const text = value.replace(/&(amp|lt|gt|quot|#39);/g, entity =>
-        ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" })[entity]);
-      if (!english.has(text)) english.set(text, english.size);
-      return 'data-' + kind + '-key="' + english.get(text) + '"';
-    });
-    catalogueEnglish = [...english.keys()];
   }
   const bundle = await bundleScripts(scripts);
   return html`<!doctype html>
-<html lang="it">
+<html lang="${lang ?? 'it'}"${lang ? raw(html` data-lang="${lang}"`) : ''}>
 ${raw(content)}
-${catalogueEnglish ? raw(html`<script type="application/json" id="catalogue-en">${jsonScript(catalogueEnglish)}</script>`) : ''}
-<script type="application/json" id="page-i18n">${jsonScript(translations)}</script>
+${lang ? '' : raw(html`<script type="application/json" id="page-i18n">${jsonScript(translations)}</script>`)}
 <script type="module">${raw(bundle)}</script>
 </body>
 </html>

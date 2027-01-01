@@ -33,6 +33,9 @@ export function checkDeferred({ bytes, requests, urls }, label = '/') {
   assert.ok(requests <= limits.deferredRequests, label + ': ' + requests + ' prefetch requests exceed ' + limits.deferredRequests);
 }
 
+/** The home, in either language. */
+export const isHome = route => route === '/' || route === '/en/';
+
 export async function pageBudget(site, { route, source, elements }) {
   const page = new URL(route, origin);
   const code = new Set([page.href]);
@@ -68,9 +71,9 @@ export async function pageBudget(site, { route, source, elements }) {
     return bytes;
   }
   const bytes = await size(code);
-  const limit = route === '/' ? limits.homePageBytes : limits.pageBytes;
+  const limit = isHome(route) ? limits.homePageBytes : limits.pageBytes;
   assert.ok(bytes <= limit, route + ': ' + bytes + ' HTML+CSS+JS bytes exceed ' + limit);
-  if (route !== '/') return { bytes, styles };
+  if (!isHome(route)) return { bytes, styles };
   for (const href of code) first.add(href);
   first.add(snapshotUrl);
   // Count all declared priorities plus images in the masthead and hero, including
@@ -94,6 +97,6 @@ export async function pageBudget(site, { route, source, elements }) {
     }
   }
   const load = { bytes: await size(first), requests: first.size };
-  checkLoad(load);
+  checkLoad(load, route);
   return { bytes, styles, load };
 }

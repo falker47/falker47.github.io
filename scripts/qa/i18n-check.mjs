@@ -56,7 +56,7 @@ async function scan(page, route, lang, row) {
   assert.equal(await page.title(), title);
   assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), title);
   for (const selector of ['meta[name="description"]', 'meta[property="og:description"]']) {
-    assert.equal(await page.locator(selector).getAttribute('content'), copy[lang][route.descriptionKey]);
+    assert.equal(await page.locator(selector).getAttribute('content'), copy[lang][route.metaKey ?? route.descriptionKey]);
   }
   assert.equal(await page.locator('html').getAttribute('data-lang'), lang);
 }
@@ -123,8 +123,8 @@ async function checkBindings(browser, origin) {
     }
     await page.locator('#internal').click();
     await page.waitForFunction(() => document.documentElement.dataset.lang === 'en' &&
-      document.querySelector('button[data-lang="en"]')?.getAttribute('aria-pressed') === 'true');
-    assert.equal(new URL(page.url()).pathname, '/');
+      document.querySelector('.language a[lang="en"]')?.getAttribute('aria-current') === 'true');
+    assert.equal(new URL(page.url()).pathname, '/en/', 'A page that speaks both languages links the edition in use');
     verifyNetwork();
   } finally { await context.close(); }
 }

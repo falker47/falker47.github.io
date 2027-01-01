@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { runOffline, runReflow } from './shared-a11y.mjs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { options, viewports, visit, withBrowser } from './browser.mjs';
+import { options, viewports, visit, withBrowser, switchLanguage } from './browser.mjs';
+import { address } from '../../src/lib/language.mjs';
 import { isolateNetwork } from './network.mjs';
 import snapshot from '../../data/nexus-downloads.json' with { type: 'json' };
 import certificates from '../../data/certifications.json' with { type: 'json' };
@@ -361,7 +362,7 @@ async function checkFragments(page, origin, lang) {
     assert.equal(await page.locator('#tab-' + id).getAttribute('aria-selected'), 'true', 'The island opens ' + id);
     await arrived('#progetti', 'island ' + id);
     assert.equal(new URL(page.url()).hash, '#panel-' + id);
-    assert.equal(new URL(page.url()).searchParams.get('lang'), lang, 'The language stays in the address');
+    assert.equal(new URL(page.url()).pathname, address('/', lang), 'The language stays in the address');
   }
   // With the section already open, a place changes its tab and brings the title back to its stop.
   await page.locator('.place-modding').click();
@@ -414,7 +415,7 @@ async function checkLiveNexus(page, origin, lang) {
   await openWork(page);
   await page.locator('#tab-modding').click();
   for (const language of [lang, lang === 'it' ? 'en' : 'it']) {
-    await page.locator(`button[data-lang="${language}"]`).click();
+    await switchLanguage(page, language);
     // V4: the live total shows in the Modding tile and in the "Chi sono" figure.
     await page.waitForFunction(({ downloads }) => [...document.querySelectorAll('[data-i18n="moddingNumber"]')].every(node => node.textContent === downloads),
       { downloads: new Intl.NumberFormat(language).format(stats.uniqueModDownloads) });
@@ -465,7 +466,7 @@ async function checkCarouselMotion(browser, origin, viewport) {
     assert.equal(focus.scroll, 0, 'The track keeps its scroll at 0');
     state = await toggle();
     assert.equal(state.open, false);
-    await page.locator('button[data-lang="en"]').click();
+    await switchLanguage(page, 'en');
     state = await toggle();
     assert.ok(state.open && (state.end === null || Math.abs(state.end - state.final) <= 1), `After a language switch the opening ends at ${state.end} px and settles at ${state.final} px`);
   } finally { await context.close(); }
@@ -595,7 +596,7 @@ async function home(page, origin, lang) {
   const header = await page.locator('.site-header').evaluate(el => ({ position: getComputedStyle(el).position, height: el.getBoundingClientRect().height }));
   assert.deepEqual(header, { position: 'sticky', height: 64 }, 'The header bar is sticky and keeps its 64 px');
   assert.equal(await page.locator('.masthead, .register-row, .filter-chips, .register-tabs, .tavola').count(), 0);
-  assert.deepEqual(await page.locator('.site-nav a').evaluateAll(links => links.map(a => a.getAttribute('href'))), headerLinks);
+  assert.deepEqual(await page.locator('.site-nav a').evaluateAll(links => links.map(a => a.getAttribute('href'))), headerLinks.map(target => target.startsWith('/') ? address(target, lang) : target));
   for (const details of await page.locator('details.about, details.work').all()) assert.equal(await details.evaluate(el => el.open), false);
   // The places do not overlap one another, and each is at least a finger wide.
   const boxes = await page.locator('.place').evaluateAll(links => links.map(link => { const box = link.getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top, bottom: box.bottom }; }));
@@ -609,8 +610,8 @@ async function home(page, origin, lang) {
   await page.locator('#chi-sono > summary').click();
   await settled(page, '#chi-sono');
   // The profile links live in the footer of every page.
-  assert.equal(await page.locator('#chi-sono a[href="/research/"]').count(), 0);
-  assert.equal(await page.locator('.site-footer a[href="/research/"]').count(), 1);
+  assert.equal(await page.locator('#chi-sono a[href="' + address('/research/', lang) + '"]').count(), 0);
+  assert.equal(await page.locator('.site-footer a[href="' + address('/research/', lang) + '"]').count(), 1);
   // "Su di me" is a journey (29/12/2026): six stops on one path. A stop shows its words beside its islet (over
   // them on a phone) and the whole section fits the screen under the header, so nothing moves but the islets.
   const nav = page.locator('.about-nav');
@@ -812,19 +813,18 @@ await withBrowser(async (browser, origin) => {
         const header = await page.locator('.site-header').evaluate(el => getComputedStyle(el).position);
         assert.equal(header, 'sticky', 'The same header bar on every page');
         const nav = await page.locator('.site-nav a').evaluateAll(links => links.map(a => a.getAttribute('href')));
-        assert.deepEqual(nav, headerLinks.map(target => target.startsWith('/') ? target : '/' + target));
+        assert.deepEqual(nav, headerLinks.map(target => address(target.startsWith('/') ? target : '/' + target, lang)));
         // "Ricerca" and "Cosa uso" are marked current on their own page only.
-        assert.deepEqual(await page.locator('.site-nav a[aria-current="page"]').evaluateAll(links => links.map(a => a.getAttribute('href'))), ['/research/', '/uses/'].includes(route) ? [route] : []);
+        assert.deepEqual(await page.locator('.site-nav a[aria-current="page"]').evaluateAll(links => links.map(a => a.getAttribute('href'))), ['/research/', '/uses/'].includes(route) ? [address(route, lang)] : []);
         await checkMenu(page);
       }
       assert.ok(await minTargets(page) >= 44);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.ok(await page.locator('.primary-cta:visible').count() <= 1);
       const other = lang === 'en' ? 'it' : 'en';
-      await page.locator('button[data-lang="' + other + '"]').click();
-      assert.equal(await page.locator('html').getAttribute('lang'), other);
+      await switchLanguage(page, other);
       assert.equal(await page.evaluate(() => localStorage.getItem('nexus-language')), other);
-      await page.locator('button[data-lang="' + lang + '"]').click();
+      await switchLanguage(page, lang);
       if (route === '/') {
         await home(page, origin, lang);
         if (lang === 'it') {

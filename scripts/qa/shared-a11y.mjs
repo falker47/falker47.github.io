@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { formatStats } from '../nexus-downloads.mjs';
 import { snapshotUrl } from '../budgets.mjs';
-import { visit, withBrowser } from './browser.mjs';
+import { visit, withBrowser, switchLanguage } from './browser.mjs';
 import { isolateNetwork } from './network.mjs';
 
 export async function runReflow(pages, langs) {
@@ -79,12 +79,13 @@ export async function runOffline(langs) {
         page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
         await visit(page, origin, '/', lang);
         for (const language of [lang, lang === 'en' ? 'it' : 'en']) {
-          await page.locator('button[data-lang="' + language + '"]').click();
+          await switchLanguage(page, language);
           assert.equal(await page.locator('[data-i18n="moddingNumber"]').first().textContent(), formatStats(snapshot.uniqueModDownloads, language).counter);
         }
         assert.deepEqual(errors, []);
         if (offline) assert.deepEqual(consoleErrors, []);
-        assert.equal(snapshotAttempts, offline ? 0 : 1);
+        // One for each edition opened: the other language is another page.
+        assert.equal(snapshotAttempts, offline ? 0 : 2);
         results.push({ route: '/', lang, offline, snapshotAttempts, uncaughtErrors: errors, fallback: 'localized committed snapshot', result: 'pass' });
       } finally { await context.close(); }
     }

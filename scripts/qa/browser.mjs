@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import redirectMap from '../../data/redirects.json' with { type: 'json' };
+import { address } from '../../src/lib/language.mjs';
 import { results } from '../../src/pages/research.mjs';
+import { localizedPaths, routes } from '../../src/routes.mjs';
 import { startServer } from './serve.mjs';
 
 const qaDir = process.env.QA_TOOLS_DIR || join(homedir(), 'qa-tools');
@@ -39,9 +41,24 @@ export async function withBrowser(callback, serverOptions) {
   } finally { await server.close(); }
 }
 
-export async function visit(page, origin, route, lang, bilingualFallback = false) {
+const localized = localizedPaths(routes);
+/** Where a route is read in a language: its own edition or, for a page that speaks both, the ?lang= query. */
+export function editionUrl(route, origin, lang) {
   const url = new URL(route, origin);
-  url.searchParams.set('lang', lang);
+  if (localized.has(url.pathname)) url.pathname = address(url.pathname, lang);
+  else if (lang) url.searchParams.set('lang', lang);
+  return url;
+}
+
+/** Change language as a visitor does, with the flag in the header: a link to the other edition, or a button. */
+export async function switchLanguage(page, lang) {
+  await page.locator('.language [lang="' + lang + '"]').click();
+  await page.locator('html[lang="' + lang + '"]').waitFor({ state: 'attached' });
+  await page.waitForLoadState('networkidle');
+}
+
+export async function visit(page, origin, route, lang, bilingualFallback = false) {
+  const url = editionUrl(route, origin, lang);
   const response = await page.goto(url.href, { waitUntil: 'networkidle' });
   if (response?.status() !== 200) throw Error(`${url.pathname} HTTP ${response?.status()}`);
   await page.evaluate(() => document.fonts.ready);

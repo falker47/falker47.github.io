@@ -12,7 +12,7 @@ const project = projects.find(item => item.id === research.id);
 const repository = research.repositories.find(item => item.project === research.id).url;
 
 export const page = {
-  path: project.page, titleKey: 'researchPageTitle', descriptionKey: 'researchPageLead',
+  path: project.page, titleKey: 'researchPageTitle', descriptionKey: 'researchPageLead', metaKey: 'researchPageMeta',
   styles: ['/styles/detail.css', '/styles/research.css'], scripts: ['/scripts/research.js'],
   // The scenes of the results in one picture (scripts/tools/make-images.mjs).
   image: '/assets/research/research-share-1200.png', imageCard: { width: 1200, height: 630, altKey: 'researchShareAlt' }, type: 'CollectionPage', accent: 'research', render,

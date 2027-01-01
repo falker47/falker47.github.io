@@ -3,8 +3,10 @@ import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { options, viewports, visit, withBrowser } from './browser.mjs';
+import { options, viewports, switchLanguage, visit, withBrowser } from './browser.mjs';
 import { isolateNetwork } from './network.mjs';
+import projects from '../../data/projects.json' with { type: 'json' };
+import { address } from '../../src/lib/language.mjs';
 
 const { out, langs } = await options();
 const product = '/projects/social-viewer/';
@@ -15,6 +17,7 @@ const optIn = 'https://play.google.com/apps/testing/io.github.falker47.socialvie
 const group = 'https://groups.google.com/g/camaleonte-testing';
 const source = join(homedir(), 'sources', 'Nexus-portfolio', 'socialviewer-privacy.html');
 const legacy = existsSync(source) ? await readFile(source, 'utf8') : null;
+const app = projects.find(item => item.id === 'social-viewer');
 const results = [];
 
 async function checkPaths(page, lang, jsEnabled) {
@@ -49,11 +52,10 @@ async function checkPrivacy(page, origin, lang) {
   const selected = page.locator('.language-panel:visible');
   assert.equal(await selected.getAttribute('lang'), lang);
   const other = lang === 'it' ? 'en' : 'it';
-  const switcher = page.locator('.site-header .language');
-  await switcher.locator(`[data-lang="${other}"]`).click();
+  await switchLanguage(page, other);
   assert.equal(await selected.getAttribute('lang'), other);
-  assert.equal(new URL(page.url()).searchParams.get('lang'), other);
-  await switcher.locator(`[data-lang="${lang}"]`).click();
+  assert.equal(new URL(page.url()).pathname, address(privacy, other));
+  await switchLanguage(page, lang);
   const summaries = selected.locator('summary');
   assert.equal(await summaries.count(), 6);
   for (const summary of await summaries.all()) await summary.press('Enter');
@@ -85,13 +87,13 @@ await withBrowser(async (browser, origin) => {
       await visit(page, origin, product, lang);
       const cover = await page.locator('main picture img').evaluate(image => ({
         file: new URL(image.currentSrc).pathname, rendered: image.getBoundingClientRect().width, native: image.naturalWidth,
-        alt: image.alt, expectedAlt: image.getAttribute('data-alt-' + document.documentElement.lang),
+        alt: image.alt,
       }));
       assert.match(cover.file, /^\/assets\/projects\/social-viewer-(480|556)\.webp$/);
       assert.ok(cover.rendered <= cover.native && cover.rendered > 0);
       // The frame is the picture: no dark band beside it.
       assert.ok(await page.locator('main .detail-cover').evaluate(figure => Math.abs(figure.getBoundingClientRect().width - figure.querySelector('img').getBoundingClientRect().width) < 1));
-      assert.equal(cover.alt, cover.expectedAlt);
+      assert.equal(cover.alt, app.cover.alt[lang]);
       assert.equal(await page.locator('main a.primary-cta').getAttribute('href'), store);
       results.push({ page: product, lang, width: viewport.width, cover: cover.file, displayedWidth: cover.rendered });
       // The app is on Google Play: the product page no longer links the tester programme, which stays reachable.
@@ -108,9 +110,11 @@ await withBrowser(async (browser, origin) => {
     await page.goto(origin + tester);
     await checkPaths(page, 'it', false);
     await page.goto(origin + privacy);
-    assert.equal(await page.locator('.language-panel:visible').count(), 2);
-    await page.locator('a[href="?lang=en#policy-en"]').click();
-    assert.equal(new URL(page.url()).hash, '#policy-en');
+    // Without scripts each edition shows its own text, one link away from the other.
+    assert.equal(await page.locator('.language-panel:visible').getAttribute('lang'), 'it');
+    await page.locator('.policy-editions a[lang="en"]').click();
+    await page.waitForURL(origin + '/en' + privacy + '#policy-en');
+    assert.equal(await page.locator('.language-panel:visible').getAttribute('lang'), 'en');
     results.push({ page: privacy, jsEnabled: false, readableEditions: 2 });
   } finally { await mobile.close(); }
 });

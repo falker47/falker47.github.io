@@ -10,10 +10,10 @@ const link = type => project.links.find(item => item.type === type).url;
 export const page = {
   path: project.page, titleKey: 'camaPageTitle', descriptionKey: 'camaPageLead',
   image: project.cover.variants.at(-1).src, render,
-  entities: (url, author) => [{
+  entities: (url, author, lang) => [{
     '@type': 'SoftwareApplication', '@id': url + '#app', name: project.title, url: link('demo'), sameAs: [link('store')],
     applicationCategory: 'GameApplication', operatingSystem: 'Web, Android',
-    image: new URL(project.cover.variants.at(-1).src, url).href, description: project.description.it, author,
+    image: new URL(project.cover.variants.at(-1).src, url).href, description: project.description[lang], author,
   }],
 };
 

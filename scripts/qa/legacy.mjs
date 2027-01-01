@@ -7,6 +7,7 @@ import manifest from '../../legacy/sha256.json' with { type: 'json' };
 import { routes } from '../../src/routes.mjs';
 import { legacyTarget } from '../../src/pages/redirect.mjs';
 import { options, withBrowser } from './browser.mjs';
+import { address } from '../../src/lib/language.mjs';
 import { isolateNetwork } from './network.mjs';
 
 const { out } = await options();
@@ -37,12 +38,17 @@ await withBrowser(async (browser, origin) => {
       page.on('response', response => {
         if (response.request().isNavigationRequest() && response.frame() === page.mainFrame()) documents.push(response);
       });
+      // An old address in English reaches the English edition, with its other parameters and its fragment.
       const expected = new URL(to, origin);
-      const finalStatus = sourceStatus === 200 || declared.has(expected.pathname) ? 200 : 404;
+      if (declared.has(expected.pathname) && !noScript) {
+        if (expected.searchParams.get('lang') === 'en') expected.pathname = address(expected.pathname, 'en');
+        expected.searchParams.delete('lang');
+      }
+      const finalStatus = sourceStatus === 200 || declared.has(expected.pathname.replace(/^\/en\//, '/')) ? 200 : 404;
       await page.goto(origin + from, { waitUntil: 'commit' });
       await page.waitForURL(url => url.origin === origin && url.pathname === expected.pathname, { waitUntil: 'load' });
       const final = new URL(page.url());
-      // Some destination layouts record their selected language in an initially bare URL.
+      // The 404 records its language in an initially bare URL.
       if (!noScript && !expected.search && final.searchParams.has('lang')) expected.searchParams.set('lang', 'it');
       assert.equal(documents[0].status(), sourceStatus, from);
       assert.equal(documents.at(-1).status(), finalStatus, to);

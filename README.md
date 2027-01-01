@@ -1,6 +1,6 @@
 # Maurizio Falconi’s personal site
 
-This repository builds Maurizio Falconi’s unified portfolio for [falker47.github.io](https://falker47.github.io/). It brings together software, game mods, research and tutoring in one home: the master layout with the Nexus skin, where "I miei progetti" holds every project, published mod, paper and OEIS contribution. Italian is rendered in the HTML. The language switch and `?lang=en` open the English edition on the same route.
+This repository builds Maurizio Falconi’s unified portfolio for [falker47.github.io](https://falker47.github.io/). It brings together software, game mods, research and tutoring in one home: the master layout with the Nexus skin, where "I miei progetti" holds every project, published mod, paper and OEIS contribution. Every page has an Italian edition at its route and an English one at the same route under `/en/`, each complete in its HTML. The flags link the two, and `?lang=en` from earlier addresses leads to the English one.
 
 ## Repository layout
 

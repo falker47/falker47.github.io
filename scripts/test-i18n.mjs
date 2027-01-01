@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { routes } from '../src/routes.mjs';
+import { origin, routes } from '../src/routes.mjs';
 import { styleguide } from '../src/styleguide/page.mjs';
-import { initialLanguageScript } from '../src/partials/language-switch.mjs';
+import { addressLanguageScript, initialLanguageScript } from '../src/partials/language-switch.mjs';
 import { dataPairs, readTranslations, foreignPhrases, findForeignText } from './qa/i18n-data.mjs';
 import { routeFor, siteRoot, tags, walk } from './qa/site.mjs';
 
@@ -55,19 +55,48 @@ test('each route has localized document and sharing titles', () => {
   }
 });
 
-test('the head selects query, storage or browser language in that order, before styles and body', async () => {
-  const html = await readFile(new URL('../_site/index.html', import.meta.url), 'utf8');
+test('the address decides the language: only an earlier address or a saved choice changes edition', async () => {
+  const visit = (path, lang, { search = '', hash = '', saved = null, referrer = '' } = {}) => {
+    const moves = [];
+    runInNewContext(tags(addressLanguageScript({ path }, lang))[0].body, {
+      URLSearchParams, document: { referrer },
+      location: { origin, pathname: lang === 'en' ? '/en' + path : path, search, hash, replace(url) { moves.push('go ' + url); } },
+      history: { state: null, replaceState(state, title, url) { moves.push('clean ' + url); } },
+      localStorage: { getItem(key) { assert.equal(key, 'nexus-language'); if (saved instanceof Error) throw saved; return saved; } },
+      // No rule reads the browser's language: a search engine would be sent away from the Italian pages.
+      get navigator() { throw Error('The browser language must not decide'); },
+    });
+    return moves;
+  };
+  assert.deepEqual(visit('/', 'it'), []);
+  assert.deepEqual(visit('/', 'en'), []);
+  // Addresses of the earlier site keep their other parameters and their fragment.
+  assert.deepEqual(visit('/research/', 'it', { search: '?lang=en&x=a%2Bb', hash: '#paper-i' }), ['go /en/research/?x=a%2Bb#paper-i']);
+  assert.deepEqual(visit('/research/', 'en', { search: '?lang=it' }), ['go /research/']);
+  assert.deepEqual(visit('/uses/', 'it', { search: '?lang=it&x=1', saved: 'en' }), ['clean /uses/?x=1']);
+  assert.deepEqual(visit('/uses/', 'en', { search: '?lang=en' }), ['clean /en/uses/']);
+  // A reader who chose English goes on from a link of another site, not from the Italian flag.
+  assert.deepEqual(visit('/', 'it', { saved: 'en', hash: '#ricerca', referrer: 'https://orcid.org/' }), ['go /en/#ricerca']);
+  assert.deepEqual(visit('/', 'it', { saved: 'en', referrer: origin + '/en/' }), []);
+  assert.deepEqual(visit('/', 'it', { saved: 'it' }), []);
+  assert.deepEqual(visit('/', 'it', { saved: Error('storage denied') }), []);
+  assert.deepEqual(visit('/', 'en', { saved: 'it', referrer: 'https://orcid.org/' }), []);
+});
+
+test('a page without editions selects query, address, storage or browser language in that order, before styles and body', async () => {
+  const html = await readFile(new URL('../_site/404.html', import.meta.url), 'utf8');
   const head = tags(html.slice(0, html.indexOf('</head>')));
   const index = head.findIndex(({ attrs }) => attrs.id === 'site-language');
   assert.ok(index >= 0 && index < head.findIndex(({ attrs }) => attrs.rel === 'stylesheet'));
-  for (const [query, saved, browser, expected] of [
+  for (const [query, saved, browser, expected, pathname = '/missing'] of [
+    ['', 'it', 'it', 'en', '/en/missing'], ['it', null, 'en', 'it', '/en/missing'],
     ['en', 'it', 'it-IT', 'en'], ['it', 'en', 'en-US', 'it'], ['fr', 'en', 'it', 'en'],
     ['', 'it', 'en', 'it'], ['', 'fr', 'it-CH', 'it'], ['', null, 'de-DE', 'en'],
     ['', null, '', 'it'], ['', Error('storage denied'), 'en-GB', 'en'],
   ]) {
     const root = { lang: 'it', dataset: {} };
     runInNewContext(head[index].body, {
-      document: { documentElement: root }, URLSearchParams, location: { search: '?lang=' + query },
+      document: { documentElement: root }, URLSearchParams, location: { search: '?lang=' + query, pathname },
       localStorage: { getItem(key) { assert.equal(key, 'nexus-language'); if (saved instanceof Error) throw saved; return saved; } },
       navigator: { language: browser },
     });

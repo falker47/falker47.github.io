@@ -9,10 +9,10 @@ const live = project.links.find(link => link.type === 'demo').url;
 export const page = {
   path: project.page, titleKey: 'geckoPageTitle', descriptionKey: 'geckoPageLead',
   image: project.cover.variants.at(-1).src, render,
-  entities: (url, author) => [{
+  entities: (url, author, lang) => [{
     '@type': 'SoftwareApplication', '@id': url + '#app', name: project.title, url: live,
     applicationCategory: 'ReferenceApplication', operatingSystem: 'Web', inLanguage: ['it', 'en'],
-    image: new URL(project.cover.variants.at(-1).src, url).href, description: project.description.it, author,
+    image: new URL(project.cover.variants.at(-1).src, url).href, description: project.description[lang], author,
   }],
 };
 

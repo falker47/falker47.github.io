@@ -1,4 +1,5 @@
 import { html, jsonScript, raw } from '../lib/html.mjs';
+import { address } from '../lib/language.mjs';
 import { initialLanguageScript } from '../partials/language-switch.mjs';
 import { origin } from '../routes.mjs';
 
@@ -12,7 +13,11 @@ export function legacyTarget(to, fragments, search, hash) {
   return at === -1 ? mapped + search : mapped.slice(0, at) + search + mapped.slice(at);
 }
 
-export function redirectPage({ to, hashMap = {} }, copy, styles) {
+// The Social Viewer app links its privacy policy at the old address, in every country: `readerLanguage` sends whoever
+// does not read Italian to the English edition. Any other old address leads to the edition of its destination.
+const readerSearch = `/[?&]lang=/.test(location.search) || /^it\\b/i.test(navigator.language) ? location.search : (location.search ? location.search + '&' : '?') + 'lang=en'`;
+
+export function redirectPage({ to, hashMap = {}, readerLanguage }, copy, styles) {
   // The native refresh and the visible links carry the default fragment too.
   const fragment = hashMap[''] ?? '';
   return html`<!doctype html>
@@ -25,7 +30,7 @@ export function redirectPage({ to, hashMap = {} }, copy, styles) {
 <script>
   const target = ${jsonScript(to)};
   const fragments = ${jsonScript(hashMap)};
-  location.replace((${raw(legacyTarget.toString())})(target, fragments, location.search, location.hash));
+  location.replace((${raw(legacyTarget.toString())})(target, fragments, ${raw(readerLanguage ? readerSearch : 'location.search')}, location.hash));
 </script>
 <meta http-equiv="refresh" content="0; url=${to + fragment}">
 ${raw(initialLanguageScript({ titleKey: 'moved' }, copy))}
@@ -46,7 +51,7 @@ ${raw(styles)}
     <p class="status-path"><code>${to + fragment}</code></p>
     <div class="status-actions">
       <a href="${to + fragment}" lang="it">${copy.it.visitDestination}</a>
-      <a href="${to}?lang=en${fragment}" lang="en">${copy.en.visitDestination}</a>
+      <a href="${address(to, 'en') + fragment}" lang="en">${copy.en.visitDestination}</a>
     </div>
   </div>
 </main>

@@ -3,6 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { auditRoutes } from './audit-routes.mjs';
 import { homeStates, options, qaRequire, resultStates, viewports, visit, visitReviewState, withBrowser } from './browser.mjs';
+import { address } from '../../src/lib/language.mjs';
 import { isolateNetwork } from './network.mjs';
 import { localPath, siteRoot } from './serve.mjs';
 
@@ -79,10 +80,10 @@ async function verify(page, path, lang, width) {
   // Enlarging would blur a picture made of pixels; a vector one stays sharp at any size.
   for (const image of row.images.filter(image => !image.src.endsWith('.svg'))) assert.ok(image.scale <= 1.001, path + ' enlarged ' + JSON.stringify(image));
   if (path === '/' || path.startsWith('/#')) {
-    assert.deepEqual(await page.locator('.site-nav a').evaluateAll(links => links.map(a => a.getAttribute('href'))), ['#progetti', '/research/', '#chi-sono', '/uses/']);
+    assert.deepEqual(await page.locator('.site-nav a').evaluateAll(links => links.map(a => a.getAttribute('href'))), ['#progetti', address('/research/', lang), '#chi-sono', address('/uses/', lang)]);
     assert.equal(await page.locator('a[href="/projects/"]').count(), 0, 'The old projects page is not linked');
   } else if (!held.has(path)) {
-    assert.equal(await page.locator('.site-footer a[href="/uses/"]').count(), 1);
+    assert.equal(await page.locator('.site-footer a[href="' + address('/uses/', lang) + '"]').count(), 1);
   }
   const back = page.locator('.detail-crumbs a:visible').first();
   if (await back.count()) {

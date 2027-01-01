@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import profile from '../data/profile.json' with { type: 'json' };
 import manifest from '../legacy/sha256.json' with { type: 'json' };
 import { sitemap } from '../src/lib/sitemap.mjs';
+import { address } from '../src/lib/language.mjs';
 import { origin, routes } from '../src/routes.mjs';
 import { startServer } from './qa/serve.mjs';
 import { openSite, routeFor, siteRoot, tags, walk } from './qa/site.mjs';
@@ -51,12 +52,18 @@ test('each old URL replaces history, retaining query and remapping only its own 
     const script = elements.find(e => e.name === 'script').body;
     const links = elements.filter(e => e.name === 'a');
     for (const lang of ['it', 'en']) {
-      assert.ok(links.some(e => e.attrs.lang === lang && new URL(e.attrs.href, origin).pathname === redirect.to));
+      assert.ok(links.some(e => e.attrs.lang === lang && new URL(e.attrs.href, origin).pathname === address(redirect.to, lang)));
     }
     for (const mapped of Object.values(redirect.hashMap ?? {})) {
       const url = new URL(mapped.startsWith('/') ? mapped : redirect.to + mapped, origin);
       const destination = await site.document(await site.resolveFile(url));
       if (url.hash) assert.ok(destination.elements.some(e => e.attrs.id === url.hash.slice(1)), url.pathname + url.hash);
+    }
+    // The app links its privacy policy from every country: only that stub follows the reader's language.
+    for (const [language, search, expected] of [['it-IT', '', ''], ['de-DE', '', '?lang=en'], ['en-US', '?x=1', '?x=1&lang=en'], ['en-US', '?lang=it', '?lang=it']]) {
+      let actual;
+      vm.runInNewContext(script, { navigator: { language }, location: { search, hash: '#x', replace(url) { actual = url; } } });
+      assert.equal(actual, redirect.to + (redirect.from.endsWith('/socialviewer-privacy.html') ? expected : search) + '#x', redirect.from + ' ' + language);
     }
     const fragments = new Set(['', '#projects', '#certifications', '#contact', '#hero', '#other',
       ...Object.keys(redirect.hashMap ?? {})]);
@@ -121,6 +128,7 @@ test('sitemap reflects canonical indexable routes, dates and the new portrait', 
   const preview = sitemap('  <!-- canonical routes -->', [...routes, ...extra], '2026-11-20');
   assert.ok(preview.includes('<loc>' + origin + '/research/</loc>'));
   assert.ok(preview.includes('<lastmod>2026-10-01</lastmod>'));
+  assert.ok(preview.includes('<loc>' + origin + '/en/research/</loc>'), 'Both editions are listed');
   for (const { path } of extra.slice(1)) assert.ok(!preview.includes(origin + path));
 });
 
