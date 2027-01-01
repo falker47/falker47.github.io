@@ -3,6 +3,17 @@ import { stat } from 'node:fs/promises';
 import { html, raw } from './html.mjs';
 import { origin } from '../routes.mjs';
 import profile from '../../data/profile.json' with { type: 'json' };
+import projects from '../../data/projects.json' with { type: 'json' };
+import tutoring from '../../data/tutoring.json' with { type: 'json' };
+
+// Other repositories publish these sites under their own paths of this origin: the demo of each
+// shown project and the tutoring site. They share its robots.txt and Search Console property.
+export function projectSites(list = projects, portal = tutoring.portal) {
+  const demos = list.filter(project => !project.hidden)
+    .flatMap(project => project.links.filter(link => link.type === 'demo').map(link => link.url));
+  return [...new Set([...demos, portal])].filter(url => url.startsWith(origin + '/'))
+    .map(url => ({ path: new URL(url).pathname }));
+}
 
 export function indexable(route) {
   return !route.noindex && !['/projects/social-viewer/test/', '/styleguide/'].includes(route.path)
@@ -19,10 +30,11 @@ export async function contentDate(root) {
   return (await stat(new URL('../routes.mjs', import.meta.url))).mtime.toISOString().slice(0, 10);
 }
 
+// Without a date (the sites of other repositories) a record has no lastmod rather than a wrong one.
 export function sitemap(template, routes, lastmod) {
   const records = routes.filter(indexable).map(route => html`  <url>
-    <loc>${new URL(route.path, origin).href}</loc>
-    <lastmod>${route.lastmod ?? lastmod}</lastmod>${route.path === '/' ? raw(html`
+    <loc>${new URL(route.path, origin).href}</loc>${route.lastmod ?? lastmod ? raw(html`
+    <lastmod>${route.lastmod ?? lastmod}</lastmod>`) : ''}${route.path === '/' ? raw(html`
     <image:image>
       <image:loc>${new URL(profile.photo.variants.at(-1).src, origin).href}</image:loc>
       <image:title>${profile.name} (${profile.handle})</image:title>
