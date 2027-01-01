@@ -1,5 +1,5 @@
 /* Product colours stay inside these three routes. The shared chrome keeps its site palette. */
-body:has(.sv) .page { display: flex; flex-direction: column; min-height: calc(100svh - var(--header-height)); }
+body:has(.sv) .page { display: flex; flex-direction: column; min-height: calc(100svh - var(--header-height) - var(--offer, 0px)); }
 body:has(.sv) .site-footer { margin-top: auto; }
 .sv {
   --blue: var(--social-accent); --stroke: var(--social-accent);

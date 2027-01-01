@@ -3,7 +3,8 @@ import { address, languages } from '../lib/language.mjs';
 
 // The address names the language of a page. Two visits go on to the other edition before anything is drawn: an
 // address of the earlier site, with ?lang=, and the Italian page reached from outside by a reader who chose
-// English. A crawler has made no choice, so each edition stays where its address says.
+// English. A crawler has made no choice, so each edition stays where its address says. On an Italian page a browser
+// in another language only shows the line that offers the English one, until the reader chooses with a flag.
 export function addressLanguageScript(route, lang) {
   const other = languages.find(language => language !== lang);
   return html`<script id="site-language">
@@ -11,8 +12,11 @@ export function addressLanguageScript(route, lang) {
   const query = new URLSearchParams(location.search);
   let asked = query.get('lang');
   query.delete('lang');
-  ${lang === 'it' ? raw(`if (asked !== 'it' && asked !== 'en' && !document.referrer.startsWith(location.origin + '/')) {
-    try { asked = localStorage.getItem('nexus-language') === 'en' ? 'en' : null; } catch {}
+  ${lang === 'it' ? raw(`if (asked !== 'it' && asked !== 'en') {
+    let saved;
+    try { saved = localStorage.getItem('nexus-language'); } catch {}
+    if (saved === 'en' && !document.referrer.startsWith(location.origin + '/')) asked = 'en';
+    else if (saved !== 'it' && !/^it\\b/i.test(navigator.language || 'it')) document.documentElement.dataset.reader = 'en';
   }
   `) : ''}const rest = (query.size ? '?' + query : '') + location.hash;
   if (asked === ${jsonScript(other)}) location.replace(${jsonScript(address(route.path, other))} + rest);
@@ -42,6 +46,10 @@ export function initialLanguageScript(route, copy) {
 })();
 </script>`;
 }
+
+/** Under the header of an Italian page, for a browser in another language (approved on 01/01/2027). */
+export const englishOffer = ({ route, lang }) => lang === 'it'
+  ? html`<aside class="english-offer wrap" lang="en" aria-label="Language"><a href="${address(route.path, 'en')}" hreflang="en">Read this page in English <span aria-hidden="true">→</span></a></aside>` : '';
 
 const flag = lang => html`<img class="lang-flag" src="/assets/images/flag-${lang}.svg" width="24" height="16" alt="" aria-hidden="true" loading="lazy">`;
 const names = { it: 'Italiano', en: 'English' };

@@ -1,6 +1,6 @@
 import profile from '../../data/profile.json' with { type: 'json' };
 import { html, raw } from '../lib/html.mjs';
-import { flagSwitch } from './language-switch.mjs';
+import { englishOffer, flagSwitch } from './language-switch.mjs';
 import { label } from './components.mjs';
 
 // "I miei progetti" on its Software tab, the research page, "Su di me", then the recommendations page.
@@ -29,5 +29,5 @@ export function header({ route, copy, t, lang }) {
   <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-label="navMenu" aria-label="${copy.it.navMenu}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav class="site-nav" id="site-nav" data-label="navSite" aria-label="${copy.it.navSite}">${raw(links)}</nav>
   ${raw(flagSwitch(copy.it.language, { route, lang }))}
-</div></header>`;
+</div></header>${raw(englishOffer({ route, lang }))}`;
 }

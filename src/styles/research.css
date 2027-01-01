@@ -31,7 +31,7 @@
 @media (max-width: 599px) { .tile-text, .tile-body .tile-source, .tile-body .oeis-name { display: none; } }
 /* On a screen with more room the tiles share it, and the scenes grow with them (29/12). */
 @media (max-width: 1199px) {
-  .research-board { display: flex; flex-direction: column; min-height: min(100svh - 199px, 780px); }
+  .research-board { display: flex; flex-direction: column; min-height: min(100svh - 199px - var(--offer, 0px), 780px); }
   .result-tiles { flex: 1; }
 }
 @media (max-width: 599px) and (min-height: 780px) {
@@ -82,7 +82,7 @@ main:has(.result-panel:target, .result-panel :target) .research-board { position
 .result-panel > .detail-links > :first-child { min-height: 48px; padding-inline: 22px; font-size: 16px; }
 @media (min-width: 600px) {
   .research-top h1 { font-size: 32px; }
-  .research-board { min-height: min(100svh - 193px, 1100px); }
+  .research-board { min-height: min(100svh - 193px - var(--offer, 0px), 1100px); }
   .result-tiles { gap: 12px; margin-top: 14px; }
   .tile-scene { flex-basis: 30%; }
   /* A line of text, so the number follows the OEIS name written out on its second line. */

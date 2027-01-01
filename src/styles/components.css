@@ -29,6 +29,14 @@
 .language :is(a, button) { min-width: 44px; display: inline-flex; align-items: center; justify-content: center; opacity: .65; transition: background .2s, opacity .2s; }
 .language :is(a, button):is(:hover, [aria-pressed=true], [aria-current]) { opacity: 1; }
 .lang-flag { display: block; width: 24px; height: 16px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px #ffffff38; }
+/* The line that offers the English edition: one row under the header, only for a browser in another language.
+   The planets make room for it. */
+.english-offer { display: none; }
+html[data-reader=en] { --offer: 44px; }
+html[data-reader=en] .english-offer { display: flex; justify-content: flex-end; height: var(--offer); }
+html[data-reader=en] body::after { top: var(--offer); }
+.english-offer a { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target); color: var(--blue); font-size: 14px; text-decoration: none; }
+.english-offer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .menu-button { display: none; place-items: center; color: var(--paper); }
 .menu-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 :where(.site-header, .site-footer) :is(a, button) { min-height: var(--target); }

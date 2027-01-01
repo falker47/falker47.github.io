@@ -44,8 +44,12 @@ export async function validateEdition(site, { source, elements, route }, diction
     const target = editionOf(new URL(attrs.href, origin).pathname);
     if (target) assert.equal(target.lang, lang, route + ': ' + attrs.href + ' changes language');
   }
+  // The Italian page offers the English one to a browser in another language.
+  const offer = elements.filter(e => e.attrs.class?.startsWith('english-offer'));
+  assert.equal(offer.length, lang === 'it' ? 1 : 0, route + ': offer of the English edition');
   // Same page, other words: the same elements in the same order, with their ids, classes and pictures.
-  const shape = nodes => nodes.filter(e => e.name !== 'script').map(({ name, attrs }) => [name, attrs.id, attrs.class, attrs.src].join(' '));
+  const offered = nodes => { const at = nodes.findIndex(e => e.attrs.class?.startsWith('english-offer')); return at < 0 ? nodes : nodes.toSpliced(at, 3); };
+  const shape = nodes => offered(nodes).filter(e => e.name !== 'script').map(({ name, attrs }) => [name, attrs.id, attrs.class, attrs.src].join(' '));
   const other = await site.document(join(site.root, address(path, lang === 'it' ? 'en' : 'it'), 'index.html'));
   assert.deepEqual(shape(elements), shape(other.elements), route + ': the two editions have the same parts');
   return edition;

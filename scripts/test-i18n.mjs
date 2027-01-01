@@ -56,19 +56,24 @@ test('each route has localized document and sharing titles', () => {
 });
 
 test('the address decides the language: only an earlier address or a saved choice changes edition', async () => {
-  const visit = (path, lang, { search = '', hash = '', saved = null, referrer = '' } = {}) => {
-    const moves = [];
+  const visit = (path, lang, { search = '', hash = '', saved = null, referrer = '', browser = 'en-US' } = {}) => {
+    const moves = [], dataset = {};
     runInNewContext(tags(addressLanguageScript({ path }, lang))[0].body, {
-      URLSearchParams, document: { referrer },
+      URLSearchParams, document: { referrer, documentElement: { dataset } },
       location: { origin, pathname: lang === 'en' ? '/en' + path : path, search, hash, replace(url) { moves.push('go ' + url); } },
       history: { state: null, replaceState(state, title, url) { moves.push('clean ' + url); } },
       localStorage: { getItem(key) { assert.equal(key, 'nexus-language'); if (saved instanceof Error) throw saved; return saved; } },
-      // No rule reads the browser's language: a search engine would be sent away from the Italian pages.
-      get navigator() { throw Error('The browser language must not decide'); },
+      navigator: { language: browser },
     });
+    if (dataset.reader) moves.push('offer ' + dataset.reader);
     return moves;
   };
-  assert.deepEqual(visit('/', 'it'), []);
+  // The browser's language never changes page, or a search engine would be sent away from the Italian ones: it
+  // only shows the line that offers English, until the reader has chosen.
+  assert.deepEqual(visit('/', 'it', { browser: 'it-IT' }), []);
+  assert.deepEqual(visit('/', 'it', { browser: '' }), []);
+  assert.deepEqual(visit('/', 'it', { browser: 'de-DE' }), ['offer en']);
+  assert.deepEqual(visit('/', 'en', { browser: 'it-IT' }), []);
   assert.deepEqual(visit('/', 'en'), []);
   // Addresses of the earlier site keep their other parameters and their fragment.
   assert.deepEqual(visit('/research/', 'it', { search: '?lang=en&x=a%2Bb', hash: '#paper-i' }), ['go /en/research/?x=a%2Bb#paper-i']);
@@ -77,9 +82,9 @@ test('the address decides the language: only an earlier address or a saved choic
   assert.deepEqual(visit('/uses/', 'en', { search: '?lang=en' }), ['clean /en/uses/']);
   // A reader who chose English goes on from a link of another site, not from the Italian flag.
   assert.deepEqual(visit('/', 'it', { saved: 'en', hash: '#ricerca', referrer: 'https://orcid.org/' }), ['go /en/#ricerca']);
-  assert.deepEqual(visit('/', 'it', { saved: 'en', referrer: origin + '/en/' }), []);
+  assert.deepEqual(visit('/', 'it', { saved: 'en', referrer: origin + '/en/' }), ['offer en']);
   assert.deepEqual(visit('/', 'it', { saved: 'it' }), []);
-  assert.deepEqual(visit('/', 'it', { saved: Error('storage denied') }), []);
+  assert.deepEqual(visit('/', 'it', { saved: Error('storage denied') }), ['offer en']);
   assert.deepEqual(visit('/', 'en', { saved: 'it', referrer: 'https://orcid.org/' }), []);
 });
 

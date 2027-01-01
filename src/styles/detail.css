@@ -4,7 +4,7 @@
    768×1024, 1280×720 and 1440×900; the footer stands at the foot of a taller screen. */
 .page:has(> .detail-page) {
   display: flex; flex-direction: column;
-  min-height: calc(100vh - var(--header-height)); min-height: calc(100svh - var(--header-height));
+  min-height: calc(100vh - var(--header-height)); min-height: calc(100svh - var(--header-height) - var(--offer, 0px));
 }
 .page:has(> .detail-page) > .site-footer { margin-top: auto; }
 .detail-page { padding-block: 0 16px; }
